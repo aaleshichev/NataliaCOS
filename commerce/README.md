@@ -34,3 +34,9 @@ The storefront reads:
 The publishable key is created in Medusa Admin after the local database is
 initialized. It is not a secret, but environment configuration keeps each
 deployment connected to the correct Medusa project.
+
+## Railway
+
+Deployment configuration lives in `railway.json`. The principal-facing setup
+and environment checklist is in [`RAILWAY.md`](./RAILWAY.md). Creating or
+funding the actual Railway project is intentionally not automated.
