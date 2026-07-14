@@ -1,7 +1,7 @@
 {
   "Metadata": {
-    "title": "נטליה מילנר",
-    "description": "האתר האישי והחנות של נטליה מילנר, קוסמטיקאית פרא-רפואית בחיפה."
+    "title": "Natalya Beauty — בקרוב",
+    "description": "האתר החדש של Natalya Beauty נמצא כעת בבנייה. החנות המקוונת תיפתח בהמשך."
   },
   "LanguageSwitcher": {
     "label": "בחירת שפה",
@@ -9,7 +9,10 @@
     "ru": "Русский"
   },
   "HomePage": {
-    "title": "נטליה מילנר",
-    "description": "האתר האישי והחנות נמצאים בהקמה."
+    "eyebrow": "בקרוב",
+    "title": "Natalya Beauty",
+    "description": "אנחנו בונות מרחב חדש ליופי, לטיפוח ולגישה האישית של נטליה.",
+    "shopStatus": "החנות המקוונת תיפתח בהמשך",
+    "developmentNote": "האתר נמצא כעת בבנייה"
   }
 }
