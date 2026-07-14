@@ -15,7 +15,7 @@
 | Видео (тип А) | Собственный CDN (Cloudflare R2 / Vercel Blob + CDN) | Короткие атмосферные ролики — элемент дизайна, должны грузиться мгновенно, без стороннего плеера. |
 | Видео (тип Б) | YouTube (unlisted) или Bunny Stream, всегда за facade-компонентом | Содержательные видео — экономит трафик/деньги на хостинге, YouTube попутно растит канал. |
 | Аналитика | GA4 + Meta Pixel за cookie-consent баннером | Требование ретаргетинга из брифа, но с соблюдением consent-first. |
-| Хостинг | Vercel (frontend), Sanity Cloud (CMS), Railway/Render + managed Postgres (Medusa backend) | Frontend и CMS остаются managed; commerce-бэкенд требует своего процесса + БД, поэтому ему нужен полноценный сервер, а не serverless. |
+| Хостинг | Vercel (frontend), Sanity Cloud (CMS), Railway (Medusa backend + Postgres) | Frontend и CMS остаются managed; commerce-бэкенд и БД — оба на Railway (решено), один провайдер для обоих вместо разнесения по сервисам. |
 
 ## i18n
 
@@ -61,10 +61,11 @@
 ## Коммерческая модель (Medusa.js, self-hosted)
 
 - Medusa запускается как отдельный сервис (свой процесс + Postgres),
-  живёт в `/commerce` в этом же репозитории (монорепо). Next.js-витрина
-  обращается к его REST/Store API напрямую — корзина, каталог, заказы,
-  чекаут остаются на нашем домене от начала до конца, без редиректа на
-  сторонний checkout.
+  живёт в `/commerce` в этом же репозитории (монорепо). Продакшн/staging —
+  на Railway (backend-процесс и Postgres в одном проекте Railway).
+  Next.js-витрина обращается к его REST/Store API напрямую — корзина,
+  каталог, заказы, чекаут остаются на нашем домене от начала до конца,
+  без редиректа на сторонний checkout.
 - Товар (`Product`/`ProductVariant`) + собственные поля через Medusa
   metadata: `videoReviewUrl` (тип Б, 30–60 сек), `whyIRecommend` (текст от
   Натальи, тот же голос что и `fromNatalyaBlock`), `skinConcernTags`

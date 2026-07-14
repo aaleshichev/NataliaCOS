@@ -19,9 +19,10 @@ Codex, one ticket per task) is in `docs/TASKS.md`.
   cases, quiz, FAQ, legal pages, the "От Натальи" reusable block.
 - **Commerce**: fully self-hosted, no third-party checkout. Medusa.js
   (open-source commerce engine: products, cart, orders, gift cards, its own
-  admin UI for Natalya) + Postgres, running as its own service. The Next.js
-  storefront talks to it directly — cart and checkout live on our own
-  domain end to end. Payment capture goes through a `PaymentProvider`
+  admin UI for Natalya) + Postgres, running as its own service, hosted on
+  **Railway** (backend process and Postgres in one Railway project). The
+  Next.js storefront talks to it directly — cart and checkout live on our
+  own domain end to end. Payment capture goes through a `PaymentProvider`
   adapter interface (see `docs/ARCHITECTURE.md` §Платежи); no live
   processor is wired in until that's decided — build and test against a
   mock/test provider.
@@ -93,8 +94,9 @@ be finalized unilaterally by an agent:
   processor like Tranzila / Cardcom / PayPlus / Meshulam) — cost, contract,
   and tax/legal-entity implications. Build against the `PaymentProvider`
   adapter with a mock/test provider until this is decided.
-- Provisioning paid production infrastructure (hosting the commerce
-  backend + database, billing plans).
+- Creating/funding the actual Railway account and billing plan for the
+  commerce backend + database (the platform choice — Railway — is
+  settled; the account and payment are still an out-of-band action).
 - Buying the domain and wiring DNS.
 - Choosing the email/WhatsApp marketing tool for the lead-magnet welcome
   sequence (data-handling and cost implications).
