@@ -1,0 +1,37 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalEnv": [
+    "ADMIN_CORS",
+    "AUTH_CORS",
+    "COOKIE_SECRET",
+    "DATABASE_URL",
+    "DISABLE_MEDUSA_ADMIN",
+    "JWT_SECRET",
+    "MEDUSA_BACKEND_URL",
+    "NODE_ENV",
+    "STORE_CORS"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": [".medusa/**"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "start": {
+      "cache": false,
+      "persistent": true
+    },
+    "lint": {
+      "outputs": []
+    },
+    "test": {
+      "outputs": []
+    },
+    "seed": {
+      "outputs": []
+    }
+  }
+}
