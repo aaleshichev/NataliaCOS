@@ -1,90 +1,127 @@
-# Next Task for Codex
+# Next Task for Codex — Stage 1 (MVP)
 
-> This file is the current, standing instruction for whoever (Codex) picks
-> up work in this repository. Read it before doing anything else. When the
-> work described here is fully done, say so in your final report and stop
-> — don't invent new scope. The human/Claude will update this file with
-> the next assignment.
+> This file is the current, standing instruction for Codex in this
+> repository. Stage 0 (issues #1–#8) is done — see `docs/reports/T0.*.md`.
+> Do not redo Stage 0 work. When Stage 1 is fully done, write the final
+> summary (see "When Stage 1 is done") and stop — the human/Claude updates
+> this file with the next assignment.
 
-## Read first
+## Read first, in this order
 
-In repo root / `docs/`:
+1. `CLAUDE.md` — stack, engineering rules, task-report convention, and the
+   decisions that are NOT yours (payment processor, Railway/Vercel
+   accounts and billing, domain, marketing tools, real ad-pixel IDs,
+   final legal copy).
+2. `docs/reports/T0.*.md` — what Stage 0 already built and the open
+   questions it left (e.g. T0.7 Vercel scope is still pending owner
+   action — do not try to fix that yourself).
+3. `docs/ARCHITECTURE.md` — Next.js + Sanity + self-hosted Medusa on
+   Railway, i18n (he RTL default + ru), video strategy, content model.
+4. `docs/DESIGN.md` — **mandatory for every UI ticket in this stage.**
+   Photo treatment, palette rules, the circular "От Натальи" component
+   spec, per-block placement rules, typography (Rubik).
+5. `docs/TASKS.md` — full backlog; this stage is T1.1–T1.15.
+6. `docs/BRIEF.md` — source brand book for copy tone and page content.
 
-- `CLAUDE.md` — stack, engineering rules, task-report convention, and the
-  list of decisions that are NOT yours to make (payment processor,
-  Railway account/billing, domain, marketing tool, ad accounts, final
-  legal copy — see `CLAUDE.md` §"Decisions That Need Natalya / the
-  Principal").
-- `docs/ARCHITECTURE.md` — the concrete architecture: Next.js + TypeScript
-  + Tailwind frontend, Sanity CMS for content, self-hosted Medusa.js
-  commerce (own cart/checkout/data, hosted on Railway with Postgres, no
-  third-party checkout redirect), i18n (Hebrew RTL default + Russian).
-- `docs/TASKS.md` — the full phased backlog (this task is a subset of it).
-- `docs/DESIGN.md` — photo treatment, palette-to-photo rules, and where
-  Natalya's photo/video goes on each page type (hero, the "От Натальи"
-  circular component, product cards, before/after gallery). Follow it for
-  any UI you build that involves her photo, even with placeholder images.
-- `docs/BRIEF.md` — the source brand book, for anything not covered above.
+## How to work: subagents and parallel streams
 
-Do not make architecture decisions that contradict these files. If
-something genuinely isn't covered, follow `CLAUDE.md`'s spirit and say so
-in your report rather than guessing silently.
+Use subagents (parallel worker tasks) where the dependency graph allows.
+Suggested split — one subagent per stream, streams run in parallel:
 
-## The task: Stage 0 — infrastructure, GitHub issues #1–#8
+- **Stream A — Content schemas (do first, it unblocks B and C):**
+  T1.1 — Sanity schemas: `service`, `fromNatalyaBlock`, `legalPage`,
+  FAQ inside `service`. Localized he/ru fields, same-document pattern
+  as `siteSettings`.
+- **Stream B — Design system:** T1.15 (Rubik font, he+ru, via
+  `next/font`, self-hosted) → then T1.3 (`FromNatalyaBlock` component:
+  circular photo/video, first-person text, SVG signature placeholder,
+  brand frame; one component, 7 placement contexts — follow
+  `docs/DESIGN.md` §3.3 exactly: fixed diameter per breakpoint, one
+  accent color for the ring, identical crop standard).
+- **Stream C — Pages (needs A's schemas; can start on layout/markup with
+  mocked data in parallel):**
+  - T1.2 home page hero (Type A background video pattern with a
+    placeholder clip, text overlay with RTL-aware negative space,
+    CTA — see `docs/DESIGN.md` §3.1),
+  - T1.4 services overview + 3–4 service detail pages (video facade,
+    FAQ block, FromNatalyaBlock, CTA),
+  - T1.5 about/philosophy page + trust shelf (certificates),
+  - T1.6 contacts page (map embed, tel:/mailto:, socials).
+- **Stream D — Global components (independent, can run immediately):**
+  - T1.7 floating WhatsApp button (wa.me, per-page prefilled text from
+    Sanity `siteSettings`),
+  - T1.8 🔒 booking embed (Calendly/Acuity behind a configurable env
+    URL — account choice is the principal's),
+  - T1.14 🔒 cookie-consent banner + GA4/Meta Pixel skeleton (IDs via
+    env, nothing real).
+- **Stream E — Quality gates (after C lands; run as a final sequential
+  pass, not parallel with each other):**
+  - T1.9 he/ru + RTL pass on every page,
+  - T1.10 accessibility pass (alt, contrast, keyboard nav, skip links,
+    הצהרת נגישות page),
+  - T1.11 legal pages (draft copy — flag for principal sign-off),
+  - T1.12 JSON-LD LocalBusiness/MedicalBusiness,
+  - T1.13 performance pass (lazy images, facades, LCP < 2.5s mobile).
 
-Implement, in order, each as its own commit/PR:
+Coordination rules for subagents:
 
-1. **#1 [T0.1]** — Bootstrap Next.js (App Router) + TypeScript + Tailwind
-   in `/apps/web`. ESLint + Prettier + strict tsconfig. `npm run build`
-   passes.
-2. **#2 [T0.2]** — i18n routing with `next-intl`: `he` (default, RTL) +
-   `ru`. Language switcher in the layout. `dir` derives from locale, not
-   hardcoded. Use Tailwind logical properties (`ms-`/`me-`/`ps-`/`pe-`)
-   instead of `ml-`/`mr-` anywhere layout needs to mirror.
-3. **#3 [T0.3]** — Sanity Studio in `/sanity`. Only the `siteSettings`
-   schema for now (phone, email, clinic address, socials, default
-   WhatsApp texts, links to legal pages).
-4. **#4 [T0.4]** — Medusa.js in `/commerce` (its own process + Postgres,
-   dev environment). Default `manual`/mock `PaymentProvider`. Connect
-   Next.js to its Store API via env vars — no secrets committed.
-5. **#5 [T0.5]** — Tailwind design tokens: palette (white, soft pink,
-   light grey, turquoise — see `docs/BRIEF.md` §4 and `docs/DESIGN.md`
-   §2), typography (Rubik or equivalent with full Hebrew + Cyrillic
-   coverage — see `docs/DESIGN.md` §4), spacing scale.
-6. **#6 [T0.6]** — GitHub Actions: lint + typecheck + build on every PR.
-7. **#7 [T0.7]** — Deploy the `/apps/web` skeleton to Vercel with preview
-   deployments on PRs.
-8. **#8 [T0.8]** — Configure the Medusa + Postgres deploy to Railway
-   (`railway.json`/config, migrations on deploy, env vars, healthcheck).
-   🔒 If no real Railway account/project exists yet, prepare the
-   deploy-ready config and note in the report what still needs a live
-   account to verify — don't create/fund the account yourself.
+- Each subagent works on its own branch/PR; merge order A → (B, C, D in
+  any order) → E.
+- Subagents must not edit the same files concurrently; shared files
+  (layout, globals.css, messages/*.json) belong to Stream B until it
+  merges, then to whoever needs them next.
+- Every subagent's work still goes through CI (lint, typecheck, build)
+  before merge.
 
-## Hard constraints
+## Design requirements (do not skip)
 
-- No secrets (DB credentials, Sanity write tokens, payment processor
-  keys, ad-pixel IDs) committed anywhere in the repo. `.env.local`
-  (gitignored) + hosting/Sanity env config only.
-- Do not create or fund a real Railway project, do not wire up a real
-  payment processor, do not buy a domain, do not create real Google/Meta
-  Business accounts. Build and verify against dev/mock environments —
-  these are principal decisions, not yours (`CLAUDE.md`).
-- Every page you add ships in both Hebrew and Russian — don't merge a
-  page in only one language.
-- No fabricated urgency and no absolute medical guarantees in any copy,
-  even placeholder copy — see `docs/BRIEF.md` §6.3.10.
+- `docs/DESIGN.md` governs all UI built in this stage, even with
+  placeholder assets. Placeholders must respect the real constraints:
+  circular crop standard for FromNatalyaBlock, negative space for hero
+  overlay, neutral UI (no brand frames) in the before/after gallery.
+- No stock photos of people anywhere — use neutral geometric/blurred
+  placeholders clearly marked as placeholders until Natalya's real
+  photos arrive (T-DESIGN.1 in `docs/DESIGN.md` is still open).
+- Hero, FromNatalyaBlock, and service pages are the design-critical
+  surface of this brand ("личное внимание" is the product). Put your
+  strongest design effort there; check the rendered result at mobile
+  and desktop widths, both locales, before calling them done.
+- All copy in Natalya's first-person voice (`docs/BRIEF.md` §6.4.3), in
+  both languages, no medical guarantees, no fake urgency — even in
+  placeholder copy.
 
-## Required after every ticket
+## Reports — where and how to write them (required)
 
-Commit `docs/reports/<task-id>.md` (e.g. `docs/reports/T0.1.md`) in the
-same PR, using the template in `CLAUDE.md` §Task Reports: what was done,
-files touched, decisions/assumptions, deviations from spec, open
-questions/blockers. A ticket isn't done without this file. Update/close
-the matching GitHub issue too.
+- One report per ticket: `docs/reports/T1.<n>.md`, template in
+  `CLAUDE.md` §Task Reports. Committed in the same PR as the work.
+  A ticket without a report is not done.
+- Subagents write the reports for their own tickets; you (the
+  coordinating agent) verify each report exists and is accurate before
+  merging that PR.
+- When the whole stage is done, additionally write
+  `docs/reports/STAGE1-SUMMARY.md`: which tickets are done / partial /
+  blocked, every open question collected from the per-ticket reports,
+  and what owner actions are pending (Vercel scope, Sanity project ID,
+  Railway project, booking account, processor choice). This summary is
+  what Claude reads first when reviewing your work — keep it complete
+  and honest.
+- Update/close the matching GitHub issue for every ticket.
 
-## When Stage 0 is fully done
+## Hard constraints (unchanged from Stage 0)
 
-Stop. Report which of #1–#8 are done, which are partial/blocked and why,
-and what you'd need to proceed to Stage 1 (Conversion-stage tasks are in
-`docs/TASKS.md` — don't start them until this file is updated to point at
-them).
+- No secrets in the repo. `.env.local` (gitignored) + platform env only.
+- No real accounts/purchases: Vercel scope, Railway project, Sanity
+  project ID, booking account, payment processor, domain, ad accounts —
+  all pending owner action; build behind env/config and note it in the
+  report.
+- Every page ships in Hebrew (RTL) and Russian; don't merge one-language
+  pages.
+- Every image has `alt`; videos need captions (he/ru) before real
+  content ships (placeholder clips are exempt but the caption slot must
+  exist).
+
+## When Stage 1 is done
+
+Stop. Write `docs/reports/STAGE1-SUMMARY.md` as described above. Do not
+start Stage 2 (quiz, lead magnet, problem pages) until this file is
+updated to point at it.
