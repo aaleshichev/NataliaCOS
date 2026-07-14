@@ -14,6 +14,11 @@ Self-hosted Medusa v2 backend and Admin. It runs as its own process from
 4. Run migrations with `npm run db:migrate`.
 5. Start the backend and Admin with `npm run dev`.
 
+The development PostgreSQL service is exposed on host port `5433` by default.
+This avoids silently connecting to a separately installed PostgreSQL instance
+that commonly occupies the standard host port `5432`; the container still uses
+PostgreSQL's internal port `5432`.
+
 Medusa listens on `http://localhost:9000`; its built-in health endpoint is
 `GET /health` and Admin is served from `/app`.
 
