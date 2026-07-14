@@ -17,9 +17,14 @@ Codex, one ticket per task) is in `docs/TASKS.md`.
 - **Content (editable by Natalya)**: Sanity CMS (Sanity Studio as the
   editor UI) — services, blog/video entries, testimonials, before/after
   cases, quiz, FAQ, legal pages, the "От Натальи" reusable block.
-- **Commerce**: Shopify, headless via the Storefront API. Shopify Admin is
-  the product/inventory/order/payment/gift-card management UI for Natalya;
-  the storefront UI itself is fully custom in Next.js.
+- **Commerce**: fully self-hosted, no third-party checkout. Medusa.js
+  (open-source commerce engine: products, cart, orders, gift cards, its own
+  admin UI for Natalya) + Postgres, running as its own service. The Next.js
+  storefront talks to it directly — cart and checkout live on our own
+  domain end to end. Payment capture goes through a `PaymentProvider`
+  adapter interface (see `docs/ARCHITECTURE.md` §Платежи); no live
+  processor is wired in until that's decided — build and test against a
+  mock/test provider.
 - **Booking**: Calendly or Acuity Scheduling, embedded, single location
   (Haifa).
 - **i18n**: Hebrew (RTL, default) + Russian, English optional later. Routed
@@ -34,9 +39,9 @@ Codex, one ticket per task) is in `docs/TASKS.md`.
 ## Engineering Rules
 
 - TypeScript everywhere; no `any` without a comment explaining why.
-- No secrets (Shopify Admin API tokens, Sanity write tokens, ad-pixel IDs
-  tied to a live account, payment credentials) committed to the repo. Use
-  `.env.local` (gitignored) and Vercel/Sanity/Shopify environment config.
+- No secrets (database credentials, Sanity write tokens, ad-pixel IDs tied
+  to a live account, payment processor keys) committed to the repo. Use
+  `.env.local` (gitignored) and the hosting/Sanity environment config.
 - Every page ships in Hebrew (RTL) and Russian before it's considered done;
   don't merge a page in only one language.
 - Every image needs `alt` text; every video needs captions (he/ru) before
@@ -47,13 +52,49 @@ Codex, one ticket per task) is in `docs/TASKS.md`.
 - Run lint/typecheck/build after meaningful changes (exact commands land in
   `package.json` once the scaffold exists — see `docs/TASKS.md` T0.1).
 
+## Task Reports
+
+After finishing any ticket (whether tracked as a GitHub issue or given as a
+direct prompt), write a report to `docs/reports/<task-id>.md` (e.g.
+`docs/reports/T0.1.md`) and commit it in the same PR/commit as the work.
+Use this template:
+
+```markdown
+# T0.1 — Bootstrap Next.js app
+
+Status: done | partial | blocked
+Date: YYYY-MM-DD
+
+## What was done
+- ...
+
+## Files touched
+- ...
+
+## Decisions / assumptions made
+- ...
+
+## Deviations from the spec in docs/TASKS.md or docs/ARCHITECTURE.md
+- ... (or "none")
+
+## Open questions / blockers
+- ... (or "none")
+```
+
+This is how progress gets tracked across sessions — don't skip it, and
+don't fold multiple tasks into one report file.
+
 ## Decisions That Need Natalya / the Principal, Not Just Code
 
 These are business-external, cost-bearing, or hard-to-reverse and should not
 be finalized unilaterally by an agent:
 
-- Creating the live Shopify store (billing plan, payment gateway, tax/legal
-  entity details).
+- Choosing and activating a real payment processor (Stripe, or an Israeli
+  processor like Tranzila / Cardcom / PayPlus / Meshulam) — cost, contract,
+  and tax/legal-entity implications. Build against the `PaymentProvider`
+  adapter with a mock/test provider until this is decided.
+- Provisioning paid production infrastructure (hosting the commerce
+  backend + database, billing plans).
 - Buying the domain and wiring DNS.
 - Choosing the email/WhatsApp marketing tool for the lead-magnet welcome
   sequence (data-handling and cost implications).
