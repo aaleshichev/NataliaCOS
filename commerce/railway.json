@@ -1,0 +1,18 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "build": {
+    "builder": "RAILPACK",
+    "watchPatterns": ["/commerce/**"],
+    "buildCommand": "npm run build && npm install --prefix apps/backend/.medusa/server --omit=dev --no-audit --no-fund"
+  },
+  "deploy": {
+    "preDeployCommand": "npm run predeploy --prefix apps/backend/.medusa/server",
+    "startCommand": "npm run start --prefix apps/backend/.medusa/server",
+    "healthcheckPath": "/health",
+    "healthcheckTimeout": 300,
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 10,
+    "overlapSeconds": 30,
+    "drainingSeconds": 30
+  }
+}
