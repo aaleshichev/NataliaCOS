@@ -10,10 +10,10 @@ export default async function HomePage({ params }: HomePageProps) {
   const t = await getTranslations("HomePage");
 
   return (
-    <main className="flex min-h-[calc(100vh-5rem)] items-center justify-center ps-6 pe-6 text-center">
+    <main className="bg-brand-pink/40 flex min-h-[calc(100vh-5rem)] items-center justify-center py-section ps-page pe-page text-center">
       <div className="max-w-xl">
-        <h1 className="text-4xl font-semibold tracking-tight">{t("title")}</h1>
-        <p className="mt-4 text-lg text-foreground/70">{t("description")}</p>
+        <h1 className="text-display text-brand-ink">{t("title")}</h1>
+        <p className="text-body-lg text-brand-ink-muted mt-content">{t("description")}</p>
       </div>
     </main>
   );
