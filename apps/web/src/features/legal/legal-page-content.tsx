@@ -10,12 +10,18 @@ type LegalPageContentProps = {
 
 export function LegalPageContent({ copy, locale }: LegalPageContentProps) {
   return (
-    <main>
+    <main data-fragment-focus data-legal-status="draft" id="main-content" tabIndex={-1}>
       <section className="bg-brand-pink/40 ps-page pe-page py-section">
         <div className="mx-auto max-w-4xl text-start">
-          <p className="rounded-2xl border border-brand-turquoise-strong/30 bg-brand-white/80 p-4 text-sm font-semibold leading-6 text-brand-ink">
-            {copy.draftLabel}
-          </p>
+          <aside
+            aria-label={copy.versionLabel}
+            className="rounded-2xl border-2 border-amber-800/35 bg-amber-50 p-4 text-sm leading-6 text-amber-950"
+          >
+            <p className="font-bold">{copy.draftLabel}</p>
+            <p className="mt-1">
+              {copy.versionLabel} · {copy.lastUpdatedLabel}
+            </p>
+          </aside>
           <h1 className="mt-content text-display text-brand-ink text-balance">{copy.title}</h1>
           <p className="mt-content text-body-lg text-brand-ink-muted">{copy.introduction}</p>
         </div>

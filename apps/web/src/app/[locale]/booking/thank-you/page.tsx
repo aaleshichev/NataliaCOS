@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 
 import { FromNatalyaBlock } from "@/components/from-natalya";
 import type { FromNatalyaBlockData } from "@/components/from-natalya";
+import { getLegalNavigationCopy } from "@/content/legal";
 import { getStorefrontCopy, isServiceSlug, isStorefrontLocale } from "@/content/storefront";
 import { getBookingProviderMode } from "@/lib/booking/provider";
 import { getFromNatalyaLabels } from "@/lib/from-natalya-labels";
@@ -78,9 +79,10 @@ export default async function BookingThankYouPage({
     },
   };
   const providerMode = getBookingProviderMode();
+  const legalCopy = getLegalNavigationCopy(locale);
 
   return (
-    <main>
+    <main data-fragment-focus id="main-content" tabIndex={-1}>
       <section className="bg-brand-pink/40 ps-page pe-page py-section">
         <div className="mx-auto max-w-4xl text-start">
           <p className="text-caption font-semibold tracking-[0.18em] text-brand-turquoise-strong uppercase">
@@ -136,6 +138,12 @@ export default async function BookingThankYouPage({
                 href={`/${locale}/contact#contact-details`}
               >
                 {thankYou("contactLabel")}
+              </Link>
+              <Link
+                className="inline-flex min-h-11 items-center justify-center px-2 py-3 font-semibold text-brand-turquoise-strong underline decoration-brand-turquoise-strong/45 underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand-turquoise-strong"
+                href={`/${locale}/legal/privacy`}
+              >
+                {legalCopy.privacy}
               </Link>
             </div>
           </div>

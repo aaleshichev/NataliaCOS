@@ -25,9 +25,9 @@ export function TrustShelf({ title, introduction, shared }: TrustShelfProps) {
         <p className="mt-cluster max-w-3xl text-body-lg text-brand-ink-muted">{introduction}</p>
       </div>
 
-      <div className="mt-content grid gap-5 md:grid-cols-3">
+      <ul className="mt-content grid list-none gap-5 md:grid-cols-3">
         {placeholders.map((label, index) => (
-          <article
+          <li
             key={label}
             data-certificate-placeholder="true"
             className="rounded-[2rem] border border-brand-ink/10 bg-brand-white p-6 text-start shadow-[0_1rem_4rem_rgba(31,51,49,0.05)]"
@@ -50,16 +50,16 @@ export function TrustShelf({ title, introduction, shared }: TrustShelfProps) {
                 className="absolute start-[23%] end-[31%] top-[46%] h-px bg-brand-ink/10"
               />
               <span className="absolute end-[18%] bottom-[14%] flex size-10 items-center justify-center rounded-full border border-brand-turquoise/50 bg-brand-pink text-xs font-semibold text-brand-turquoise-strong">
-                {index + 1}
+                <bdi dir="ltr">{index + 1}</bdi>
               </span>
             </div>
             <p className="mt-5 font-semibold text-brand-ink">{label}</p>
             <p className="mt-2 text-caption text-brand-ink-muted">
               {shared.certificatePlaceholder}
             </p>
-          </article>
+          </li>
         ))}
-      </div>
+      </ul>
 
       <a
         href={MESOESTETIC_PROFILE}

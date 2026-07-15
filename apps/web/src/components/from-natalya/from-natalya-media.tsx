@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useId, useRef } from "react";
+import { useId, useRef, useState } from "react";
 
 import type { Locale } from "@/i18n/routing";
 
@@ -12,6 +12,10 @@ type FromNatalyaMediaProps = {
   locale: Locale;
   media: FromNatalyaMedia;
 };
+
+function hasBilingualCaptions(media: FromNatalyaMedia) {
+  return Boolean(media.captions?.he?.src?.trim() && media.captions?.ru?.src?.trim());
+}
 
 function PlayIcon() {
   return (
@@ -47,9 +51,9 @@ function GeometricPortraitPlaceholder({ badge, label }: { badge: string; label: 
       />
       <span
         aria-hidden="true"
-        className="absolute start-1/2 top-1/2 size-12 -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[1rem] border border-brand-white/90 bg-brand-white/70"
+        className="absolute left-1/2 top-1/2 size-12 -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[1rem] border border-brand-white/90 bg-brand-white/70"
       />
-      <span className="absolute start-1/2 top-1 -translate-x-1/2 rounded-full border border-brand-turquoise/20 bg-brand-white/90 px-2 py-0.5 text-[0.55rem] font-semibold tracking-[0.08em] text-brand-turquoise-strong uppercase">
+      <span className="absolute left-1/2 top-1 -translate-x-1/2 rounded-full border border-brand-turquoise/20 bg-brand-white/90 px-2 py-0.5 text-[0.55rem] font-semibold tracking-[0.08em] text-brand-turquoise-strong uppercase">
         {badge}
       </span>
     </div>
@@ -63,7 +67,7 @@ function CircularPreview({ labels, locale, media }: FromNatalyaMediaProps) {
     return (
       <GeometricPortraitPlaceholder
         badge={labels.placeholderBadge}
-        label={labels.portraitPlaceholder}
+        label={media.kind === "video" ? labels.videoPlaceholder : labels.portraitPlaceholder}
       />
     );
   }
@@ -89,18 +93,32 @@ export function FromNatalyaMediaView({ labels, locale, media }: FromNatalyaMedia
   const videoRef = useRef<HTMLVideoElement>(null);
   const titleId = useId();
   const descriptionId = useId();
-  const hasVideoFacade = media.kind === "video";
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const isVideoReady = Boolean(
+    media.kind === "video" &&
+    media.video?.src?.trim() &&
+    media.poster?.src?.trim() &&
+    hasBilingualCaptions(media),
+  );
 
   const openVideo = () => {
-    dialogRef.current?.showModal();
+    const dialog = dialogRef.current;
+
+    if (!dialog) {
+      return;
+    }
+
+    dialog.showModal();
+    setIsDialogOpen(true);
   };
 
   const closeVideo = () => {
     dialogRef.current?.close();
   };
 
-  const pauseVideo = () => {
+  const handleDialogClose = () => {
     videoRef.current?.pause();
+    setIsDialogOpen(false);
   };
 
   const preview = (
@@ -111,12 +129,17 @@ export function FromNatalyaMediaView({ labels, locale, media }: FromNatalyaMedia
 
   return (
     <>
-      <div className="size-24 shrink-0 rounded-full border-[3px] border-brand-turquoise bg-brand-white p-1 shadow-[0_1rem_3rem_rgba(31,51,49,0.12)] sm:size-32">
-        {hasVideoFacade ? (
+      <div
+        className="size-24 shrink-0 rounded-full border-[3px] border-brand-turquoise bg-brand-white p-1 shadow-[0_1rem_3rem_rgba(31,51,49,0.12)] sm:size-32"
+        data-from-natalya-video={
+          media.kind === "video" ? (isVideoReady ? "ready" : "placeholder") : "not-video"
+        }
+      >
+        {isVideoReady ? (
           <button
             aria-haspopup="dialog"
             aria-label={labels.playVideo}
-            className="group relative size-full cursor-pointer rounded-full outline-none focus-visible:ring-4 focus-visible:ring-brand-turquoise/35"
+            className="group relative size-full cursor-pointer rounded-full focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand-turquoise-strong"
             onClick={openVideo}
             type="button"
           >
@@ -133,12 +156,12 @@ export function FromNatalyaMediaView({ labels, locale, media }: FromNatalyaMedia
         )}
       </div>
 
-      {hasVideoFacade ? (
+      {isVideoReady ? (
         <dialog
           aria-describedby={descriptionId}
           aria-labelledby={titleId}
-          className="m-auto max-h-[calc(100dvh-2rem)] w-[min(92vw,34rem)] rounded-[2rem] border border-brand-turquoise/25 bg-brand-white p-0 text-brand-ink shadow-[0_2rem_8rem_rgba(31,51,49,0.28)] backdrop:bg-brand-ink/55"
-          onClose={pauseVideo}
+          className="m-auto max-h-[calc(100dvh-2rem)] w-[min(92vw,34rem)] overflow-y-auto rounded-[2rem] border border-brand-turquoise/25 bg-brand-white p-0 text-brand-ink shadow-[0_2rem_8rem_rgba(31,51,49,0.28)] backdrop:bg-brand-ink/55"
+          onClose={handleDialogClose}
           ref={dialogRef}
         >
           <div className="flex items-center justify-between gap-4 border-b border-brand-gray px-5 py-4">
@@ -156,7 +179,7 @@ export function FromNatalyaMediaView({ labels, locale, media }: FromNatalyaMedia
           </div>
 
           <div className="p-5">
-            {media.video?.src ? (
+            {isDialogOpen && media.video?.src ? (
               <video
                 className="mx-auto max-h-[60dvh] w-full rounded-[1.5rem] bg-brand-ink object-contain"
                 controls

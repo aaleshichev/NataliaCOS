@@ -11,7 +11,7 @@ export function ServiceOverviewPageContent({ locale }: ServiceOverviewPageConten
   const copy = getStorefrontCopy(locale);
 
   return (
-    <main>
+    <main data-fragment-focus id="main-content" tabIndex={-1}>
       <section className="relative isolate overflow-hidden bg-brand-pink/40 ps-page pe-page py-section">
         <div
           aria-hidden="true"

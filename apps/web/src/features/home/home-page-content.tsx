@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { BookingCtaLink } from "@/components/integrations/booking-cta-link";
-import { TypeAHero } from "@/components/media/type-a-hero";
+import { TypeAHero, type TypeACaptionTrack } from "@/components/media/type-a-hero";
 import { getStorefrontCopy, serviceSlugs, type StorefrontLocale } from "@/content/storefront";
 import { TrustShelf } from "@/features/about/trust-shelf";
 import { ServiceCard } from "@/features/services/service-card";
@@ -10,6 +10,7 @@ import { ServiceCard } from "@/features/services/service-card";
 type HomePageContentProps = {
   locale: StorefrontLocale;
   fromNatalyaBlock: ReactNode;
+  heroCaptions?: readonly TypeACaptionTrack[];
   heroVideoSrc?: string;
   heroPosterSrc?: string;
 };
@@ -17,18 +18,23 @@ type HomePageContentProps = {
 export function HomePageContent({
   locale,
   fromNatalyaBlock,
+  heroCaptions,
   heroVideoSrc,
   heroPosterSrc,
 }: HomePageContentProps) {
   const copy = getStorefrontCopy(locale);
 
   return (
-    <main>
+    <main data-fragment-focus id="main-content" tabIndex={-1}>
       <TypeAHero
+        captions={heroCaptions}
         eyebrow={copy.home.eyebrow}
         title={copy.home.title}
         introduction={copy.home.introduction}
+        locale={locale}
+        pauseLabel={copy.home.heroPause}
         placeholderLabel={copy.home.heroPlaceholder}
+        playLabel={copy.home.heroPlay}
         videoSrc={heroVideoSrc}
         posterSrc={heroPosterSrc}
         primaryAction={<BookingCtaLink locale={locale} label={copy.home.primaryCta} tone="light" />}

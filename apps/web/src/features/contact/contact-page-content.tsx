@@ -27,9 +27,11 @@ type ContactItemProps = {
   title: string;
   value: string;
   href?: string;
+  valueDirection?: "ltr";
+  pending?: boolean;
 };
 
-function ContactItem({ title, value, href }: ContactItemProps) {
+function ContactItem({ title, value, href, valueDirection, pending = false }: ContactItemProps) {
   return (
     <article className="rounded-[1.5rem] border border-brand-ink/10 bg-brand-white p-5 text-start shadow-[0_1rem_3rem_rgba(31,51,49,0.05)]">
       <h2 className="text-caption font-semibold tracking-[0.12em] text-brand-turquoise-strong uppercase">
@@ -40,10 +42,13 @@ function ContactItem({ title, value, href }: ContactItemProps) {
           href={href}
           className="mt-3 inline-flex min-h-11 items-center font-semibold text-brand-ink underline decoration-brand-turquoise/50 underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand-turquoise"
         >
-          {value}
+          <bdi dir={valueDirection}>{value}</bdi>
         </a>
       ) : (
-        <p data-contact-config="pending" className="mt-3 leading-7 text-brand-ink-muted">
+        <p
+          data-contact-config={pending ? "pending" : undefined}
+          className="mt-3 leading-7 text-brand-ink-muted"
+        >
           {value}
         </p>
       )}
@@ -55,7 +60,7 @@ export function ContactPageContent({ booking, locale, copy, runtime }: ContactPa
   const contact = copy.contact;
 
   return (
-    <main>
+    <main data-fragment-focus id="main-content" tabIndex={-1}>
       <section className="relative isolate overflow-hidden bg-brand-pink/40 ps-page pe-page py-section">
         <div
           aria-hidden="true"
@@ -72,19 +77,36 @@ export function ContactPageContent({ booking, locale, copy, runtime }: ContactPa
         </div>
       </section>
 
-      <section id="contact-details" className="scroll-mt-8 ps-page pe-page py-section">
+      <section
+        className="scroll-mt-8 ps-page pe-page py-section"
+        data-fragment-focus
+        id="contact-details"
+        tabIndex={-1}
+      >
         <div className="mx-auto grid max-w-[90rem] gap-5 md:grid-cols-2 xl:grid-cols-4">
-          <ContactItem title={contact.addressTitle} value={contact.address} />
-          <ContactItem title={contact.hoursTitle} value={contact.hours} />
+          <ContactItem
+            title={contact.addressTitle}
+            value={runtime.addressLabel ?? contact.address}
+            pending={!runtime.addressLabel}
+          />
+          <ContactItem
+            title={contact.hoursTitle}
+            value={runtime.hoursLabel ?? contact.hours}
+            pending={!runtime.hoursLabel}
+          />
           <ContactItem
             title={contact.phoneTitle}
             value={runtime.phoneLabel ?? contact.phonePending}
             href={runtime.phoneHref}
+            valueDirection={runtime.phoneLabel ? "ltr" : undefined}
+            pending={!runtime.phoneHref}
           />
           <ContactItem
             title={contact.emailTitle}
             value={runtime.emailLabel ?? contact.emailPending}
             href={runtime.emailHref}
+            valueDirection={runtime.emailLabel ? "ltr" : undefined}
+            pending={!runtime.emailHref}
           />
         </div>
       </section>
@@ -111,7 +133,7 @@ export function ContactPageContent({ booking, locale, copy, runtime }: ContactPa
                     <a
                       href={runtime.facebookUrl}
                       rel="noreferrer"
-                      className="inline-flex min-h-11 items-center font-semibold text-brand-turquoise-strong underline underline-offset-4"
+                      className="inline-flex min-h-11 items-center font-semibold text-brand-turquoise-strong underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-turquoise-strong"
                     >
                       Facebook
                     </a>
@@ -126,7 +148,7 @@ export function ContactPageContent({ booking, locale, copy, runtime }: ContactPa
                     <a
                       href={runtime.threadsUrl}
                       rel="noreferrer"
-                      className="inline-flex min-h-11 items-center font-semibold text-brand-turquoise-strong underline underline-offset-4"
+                      className="inline-flex min-h-11 items-center font-semibold text-brand-turquoise-strong underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-turquoise-strong"
                     >
                       Threads
                     </a>
@@ -136,6 +158,17 @@ export function ContactPageContent({ booking, locale, copy, runtime }: ContactPa
                     </span>
                   )}
                 </li>
+                {runtime.youtubeUrl ? (
+                  <li>
+                    <a
+                      href={runtime.youtubeUrl}
+                      rel="noreferrer"
+                      className="inline-flex min-h-11 items-center font-semibold text-brand-turquoise-strong underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand-turquoise"
+                    >
+                      YouTube
+                    </a>
+                  </li>
+                ) : null}
               </ul>
             </div>
           </div>
@@ -150,7 +183,13 @@ export function ContactPageContent({ booking, locale, copy, runtime }: ContactPa
         </div>
       </section>
 
-      <section id="booking" className="scroll-mt-8 bg-brand-ink ps-page pe-page py-section">
+      <section
+        className="scroll-mt-8 bg-brand-ink ps-page pe-page py-section"
+        data-fragment-focus
+        data-focus-self-dark
+        id="booking"
+        tabIndex={-1}
+      >
         <div className="mx-auto max-w-5xl">
           <BookingModule
             copy={booking.copy}

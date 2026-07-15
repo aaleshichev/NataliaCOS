@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type MapConsentFacadeProps = {
   title: string;
@@ -20,11 +20,22 @@ export function MapConsentFacade({
   embedUrl,
 }: MapConsentFacadeProps) {
   const [hasConsent, setHasConsent] = useState(false);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+
+  useEffect(() => {
+    if (!hasConsent) {
+      return;
+    }
+
+    const frame = window.requestAnimationFrame(() => iframeRef.current?.focus());
+    return () => window.cancelAnimationFrame(frame);
+  }, [hasConsent]);
 
   if (hasConsent && embedUrl) {
     return (
       <div className="aspect-[4/3] overflow-hidden rounded-[2rem] border border-brand-ink/10 bg-brand-gray shadow-[0_2rem_6rem_rgba(31,51,49,0.08)] sm:aspect-video">
         <iframe
+          ref={iframeRef}
           src={embedUrl}
           title={frameTitle}
           className="size-full border-0"
@@ -54,7 +65,7 @@ export function MapConsentFacade({
             type="button"
             onClick={() => setHasConsent(true)}
             disabled={!embedUrl}
-            className="mt-5 inline-flex min-h-12 items-center justify-center rounded-full bg-brand-ink px-6 py-3 text-sm font-semibold text-brand-white transition hover:bg-brand-turquoise-strong focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand-turquoise disabled:cursor-not-allowed disabled:bg-brand-ink/55"
+            className="mt-5 inline-flex min-h-12 items-center justify-center rounded-full bg-brand-ink px-6 py-3 text-sm font-semibold text-brand-white transition hover:bg-brand-turquoise-strong focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand-turquoise-strong disabled:cursor-not-allowed disabled:bg-brand-ink/55"
           >
             {embedUrl ? buttonLabel : unavailableLabel}
           </button>

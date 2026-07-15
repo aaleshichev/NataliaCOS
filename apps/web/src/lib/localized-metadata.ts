@@ -11,6 +11,7 @@ export function localizedAlternates(
     languages: {
       he: `/he${path}`,
       ru: `/ru${path}`,
+      "x-default": `/he${path}`,
     },
   };
 }

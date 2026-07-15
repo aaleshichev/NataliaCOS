@@ -46,3 +46,22 @@ body {
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
 }
+
+h1,
+h2,
+h3 {
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+:where(a, button, input, select, textarea, summary, iframe, [tabindex]):focus-visible {
+  outline: 3px solid var(--color-brand-turquoise-strong) !important;
+  outline-offset: 3px !important;
+}
+
+[data-focus-surface="dark"]
+  :where(a, button, input, select, textarea, summary, iframe, [tabindex]):focus-visible,
+[data-focus-surface="dark"]:focus-visible,
+[data-focus-self-dark]:focus-visible {
+  outline-color: var(--color-brand-white) !important;
+}

@@ -2,14 +2,16 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { BookingCtaLink } from "@/components/integrations/booking-cta-link";
-import { VideoFacade } from "@/components/media/video-facade";
+import { VideoFacade, type VideoCaptionLink } from "@/components/media/video-facade";
 import type { ServiceCopy, StorefrontCopy, StorefrontLocale } from "@/content/storefront";
+import { getLegalNavigationCopy } from "@/content/legal";
 
 type ServiceDetailPageContentProps = {
   locale: StorefrontLocale;
   service: ServiceCopy;
   shared: StorefrontCopy["shared"];
   fromNatalyaBlock: ReactNode;
+  videoCaptions?: readonly VideoCaptionLink[];
   videoEmbedUrl?: string;
 };
 
@@ -18,8 +20,10 @@ export function ServiceDetailPageContent({
   service,
   shared,
   fromNatalyaBlock,
+  videoCaptions,
   videoEmbedUrl,
 }: ServiceDetailPageContentProps) {
+  const legalCopy = getLegalNavigationCopy(locale);
   const sections = [
     { title: shared.whoTitle, body: service.who },
     { title: shared.howTitle, body: service.how },
@@ -27,7 +31,7 @@ export function ServiceDetailPageContent({
   ];
 
   return (
-    <main>
+    <main data-fragment-focus id="main-content" tabIndex={-1}>
       <section className="relative isolate overflow-hidden bg-brand-pink/40 ps-page pe-page py-section">
         <div
           aria-hidden="true"
@@ -50,15 +54,22 @@ export function ServiceDetailPageContent({
           <div className="mt-content flex flex-col items-start gap-3 sm:flex-row sm:items-center">
             <BookingCtaLink locale={locale} label={shared.bookService} service={service.slug} />
             <p className="rounded-full bg-brand-white px-5 py-3 text-sm font-semibold text-brand-ink shadow-sm">
-              {shared.priceFrom}
+              <bdi>{shared.priceFrom}</bdi>
             </p>
           </div>
+          <Link
+            className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-brand-turquoise-strong underline decoration-brand-turquoise-strong/45 underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand-turquoise-strong"
+            href={`/${locale}/legal/medical-disclaimer`}
+          >
+            {legalCopy.medicalDisclaimer}
+          </Link>
         </div>
       </section>
 
       <section className="ps-page pe-page py-section" aria-label={service.videoTitle}>
         <div className="mx-auto max-w-5xl">
           <VideoFacade
+            captions={videoCaptions}
             title={service.videoTitle}
             placeholderLabel={shared.videoPlaceholder}
             playLabel={shared.playVideo}
@@ -75,7 +86,9 @@ export function ServiceDetailPageContent({
               key={section.title}
               className="rounded-[2rem] border border-brand-white bg-brand-white/80 p-6 text-start shadow-[0_1rem_4rem_rgba(31,51,49,0.05)] sm:p-8"
             >
-              <p className="text-caption font-semibold text-brand-turquoise-strong">0{index + 1}</p>
+              <p className="text-caption font-semibold text-brand-turquoise-strong">
+                <bdi dir="ltr">0{index + 1}</bdi>
+              </p>
               <h2 className="mt-3 text-2xl font-semibold text-brand-ink">{section.title}</h2>
               <p className="mt-4 leading-7 text-brand-ink-muted">{section.body}</p>
             </article>
@@ -109,7 +122,10 @@ export function ServiceDetailPageContent({
         </div>
       </section>
 
-      <section className="bg-brand-ink ps-page pe-page py-section text-brand-white">
+      <section
+        className="bg-brand-ink ps-page pe-page py-section text-brand-white"
+        data-focus-surface="dark"
+      >
         <div className="mx-auto flex max-w-4xl flex-col items-start gap-content text-start">
           <h2 className="text-heading">{service.name}</h2>
           <p className="max-w-2xl text-body-lg text-brand-white/80">{service.summary}</p>

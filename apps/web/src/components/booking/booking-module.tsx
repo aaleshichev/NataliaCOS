@@ -38,6 +38,7 @@ export type BookingModuleCopy = {
   slotLegend: string;
   slotsError: string;
   slotsLoading: string;
+  slotsReady: string;
   submitLabel: string;
   submittingLabel: string;
   successDescription: string;
@@ -232,7 +233,9 @@ export function BookingModule({
           </div>
           <div>
             <dt className="text-sm font-semibold text-brand-ink-muted">{copy.successTimeLabel}</dt>
-            <dd className="mt-1 font-semibold text-brand-ink">{formattedStart}</dd>
+            <dd className="mt-1 font-semibold text-brand-ink">
+              <bdi>{formattedStart}</bdi>
+            </dd>
           </div>
         </dl>
         {success.providerMode === "mock" ? (
@@ -417,12 +420,22 @@ export function BookingModule({
         </div>
 
         {serviceId && date ? (
-          <fieldset aria-describedby={statusId} className="grid gap-3">
+          <fieldset
+            aria-busy={slotsStatus === "loading"}
+            aria-describedby={statusId}
+            className="grid gap-3"
+          >
             <legend className="font-semibold text-brand-ink">{copy.slotLegend}</legend>
             <div aria-live="polite" className="min-h-6 text-sm text-brand-ink-muted" id={statusId}>
               {slotsStatus === "loading" ? copy.slotsLoading : null}
               {slotsStatus === "error" ? copy.slotsError : null}
               {slotsStatus === "ready" && slots.length === 0 ? copy.noSlots : null}
+              {slotsStatus === "ready" && slots.length > 0
+                ? copy.slotsReady.replace(
+                    "{count}",
+                    new Intl.NumberFormat(locale === "he" ? "he-IL" : "ru-RU").format(slots.length),
+                  )
+                : null}
             </div>
             {slots.length > 0 ? (
               <div className="flex flex-wrap gap-3">

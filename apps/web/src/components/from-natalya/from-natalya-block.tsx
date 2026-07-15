@@ -14,6 +14,7 @@ export type FromNatalyaBlockProps = {
 export function FromNatalyaBlock({ block, className, labels, locale }: FromNatalyaBlockProps) {
   return (
     <aside
+      aria-label={labels.eyebrow}
       className={[
         "relative isolate overflow-hidden rounded-[2rem] border border-brand-turquoise/20 bg-brand-pink/55 px-6 py-8 shadow-[0_1.5rem_5rem_rgba(31,51,49,0.08)] sm:rounded-[2.5rem] sm:px-10 sm:py-10",
         className,

@@ -1,6 +1,7 @@
 const INSTAGRAM_FALLBACK = "https://www.instagram.com/natalya_milner/";
 
 export type ContactRuntimeConfig = {
+  addressLabel?: string;
   phoneLabel?: string;
   phoneHref?: string;
   whatsappPhone?: string;
@@ -9,7 +10,9 @@ export type ContactRuntimeConfig = {
   mapEmbedUrl?: string;
   instagramUrl: string;
   facebookUrl?: string;
+  hoursLabel?: string;
   threadsUrl?: string;
+  youtubeUrl?: string;
 };
 
 function cleanPhone(value?: string): { dialable: string; label: string; href: string } | undefined {

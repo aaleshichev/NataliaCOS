@@ -10,6 +10,8 @@ import { getBookingDateBounds } from "@/lib/booking/time-zone";
 import { bookingServiceIds } from "@/lib/booking/types";
 import { getContactRuntimeConfig } from "@/lib/contact-config";
 import { localizedAlternates } from "@/lib/localized-metadata";
+import { getPublishedSeoSiteSettings } from "@/lib/sanity/site-settings";
+import { getPublishedContactOverrides } from "@/lib/seo/site-settings-data";
 
 type ContactPageProps = {
   params: Promise<{ locale: string }>;
@@ -41,7 +43,14 @@ export default async function ContactPage({ params, searchParams }: ContactPageP
 
   setRequestLocale(locale);
   const copy = getStorefrontCopy(locale);
-  const booking = await getTranslations({ locale, namespace: "Booking" });
+  const [booking, seoSettings] = await Promise.all([
+    getTranslations({ locale, namespace: "Booking" }),
+    getPublishedSeoSiteSettings(),
+  ]);
+  const runtime = {
+    ...getContactRuntimeConfig(),
+    ...getPublishedContactOverrides(seoSettings, locale),
+  };
   const serviceSlug = typeof query.service === "string" ? query.service : undefined;
   const selectedService =
     serviceSlug && isServiceSlug(serviceSlug) ? copy.services[serviceSlug] : undefined;
@@ -51,7 +60,7 @@ export default async function ContactPage({ params, searchParams }: ContactPageP
     <ContactPageContent
       locale={locale}
       copy={copy}
-      runtime={getContactRuntimeConfig()}
+      runtime={runtime}
       booking={{
         copy: {
           bookingFailed: booking("bookingFailed"),
@@ -80,6 +89,7 @@ export default async function ContactPage({ params, searchParams }: ContactPageP
           slotLegend: booking("slotLegend"),
           slotsError: booking("slotsError"),
           slotsLoading: booking("slotsLoading"),
+          slotsReady: booking("slotsReady", { count: "{count}" }),
           submitLabel: booking("submitLabel"),
           submittingLabel: booking("submittingLabel"),
           successDescription: booking("successDescription"),

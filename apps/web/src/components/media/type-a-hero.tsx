@@ -1,67 +1,91 @@
 import type { ReactNode } from "react";
 
-type CaptionTrack = {
-  src: string;
-  srcLang: "he" | "ru";
-  label: string;
-};
+import { TypeAHeroMedia, type TypeACaptionTrack } from "@/components/media/type-a-hero-media";
+
+export type { TypeACaptionTrack } from "@/components/media/type-a-hero-media";
 
 type TypeAHeroProps = {
+  captions?: readonly TypeACaptionTrack[];
   eyebrow: string;
-  title: string;
   introduction: string;
+  locale: "he" | "ru";
+  pauseLabel: string;
   placeholderLabel: string;
+  playLabel: string;
+  posterSrc?: string;
   primaryAction: ReactNode;
   secondaryAction: ReactNode;
+  title: string;
   videoSrc?: string;
-  posterSrc?: string;
-  captions?: readonly CaptionTrack[];
 };
 
+type CompleteTypeAMedia = {
+  captions: readonly [TypeACaptionTrack, TypeACaptionTrack];
+  posterSrc: string;
+  videoSrc: string;
+};
+
+function getCompleteMedia(
+  videoSrc: string | undefined,
+  posterSrc: string | undefined,
+  captions: readonly TypeACaptionTrack[],
+): CompleteTypeAMedia | null {
+  const normalizedVideoSrc = videoSrc?.trim();
+  const normalizedPosterSrc = posterSrc?.trim();
+  const hebrewCaption = captions.find((caption) => caption.srcLang === "he" && caption.src.trim());
+  const russianCaption = captions.find((caption) => caption.srcLang === "ru" && caption.src.trim());
+
+  if (!normalizedVideoSrc || !normalizedPosterSrc || !hebrewCaption || !russianCaption) {
+    return null;
+  }
+
+  return {
+    captions: [
+      { ...hebrewCaption, src: hebrewCaption.src.trim() },
+      { ...russianCaption, src: russianCaption.src.trim() },
+    ],
+    posterSrc: normalizedPosterSrc,
+    videoSrc: normalizedVideoSrc,
+  };
+}
+
 export function TypeAHero({
+  captions = [],
   eyebrow,
-  title,
   introduction,
+  locale,
+  pauseLabel,
   placeholderLabel,
+  playLabel,
+  posterSrc,
   primaryAction,
   secondaryAction,
+  title,
   videoSrc,
-  posterSrc,
-  captions = [],
 }: TypeAHeroProps) {
+  const media = getCompleteMedia(videoSrc, posterSrc, captions);
+
   return (
     <section
       aria-labelledby="home-hero-title"
-      data-type-a-video={videoSrc ? "connected" : "placeholder"}
       className="relative isolate min-h-[calc(100svh-5rem)] overflow-hidden bg-brand-ink"
+      data-focus-surface="dark"
+      data-type-a-video={media ? "connected" : "placeholder"}
     >
-      {videoSrc ? (
-        <video
-          className="absolute inset-0 size-full object-cover"
-          muted
-          autoPlay
-          loop
-          playsInline
-          preload="metadata"
-          poster={posterSrc}
-          aria-hidden="true"
-        >
-          <source src={videoSrc} type="video/mp4" />
-          {captions.map((caption) => (
-            <track
-              key={caption.srcLang}
-              src={caption.src}
-              kind="captions"
-              srcLang={caption.srcLang}
-              label={caption.label}
-            />
-          ))}
-        </video>
+      {media ? (
+        <TypeAHeroMedia
+          captions={media.captions}
+          locale={locale}
+          pauseLabel={pauseLabel}
+          playLabel={playLabel}
+          posterSrc={media.posterSrc}
+          videoSrc={media.videoSrc}
+        />
       ) : (
         <div
-          role="img"
           aria-label={placeholderLabel}
           className="absolute inset-0 overflow-hidden bg-brand-gray"
+          role="img"
         >
           <div
             aria-hidden="true"
@@ -80,7 +104,7 @@ export function TypeAHero({
 
       <div aria-hidden="true" className="absolute inset-0 bg-black/60" />
 
-      {!videoSrc ? (
+      {!media ? (
         <p className="absolute end-page bottom-8 z-10 max-w-xs rounded-full border border-brand-white/50 bg-black/70 px-4 py-2 text-caption font-medium text-brand-white shadow-sm backdrop-blur-sm">
           {placeholderLabel}
         </p>

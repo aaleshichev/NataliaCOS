@@ -31,6 +31,8 @@ type HomeCopy = {
   readonly primaryCta: string;
   readonly secondaryCta: string;
   readonly heroPlaceholder: string;
+  readonly heroPause: string;
+  readonly heroPlay: string;
   readonly philosophyEyebrow: string;
   readonly philosophyTitle: string;
   readonly philosophyBody: string;
@@ -123,6 +125,8 @@ export type StorefrontCopy = {
 const copyByLocale: Record<StorefrontLocale, StorefrontCopy> = {
   he: {
     home: {
+      heroPause: "השהיית סרטון הרקע",
+      heroPlay: "הפעלת סרטון הרקע",
       eyebrow: "קוסמטיקאית פרא־רפואית בחיפה",
       title: "העור שלך. הסיפור שלך. תשומת הלב שלי.",
       introduction:
@@ -347,6 +351,8 @@ const copyByLocale: Record<StorefrontLocale, StorefrontCopy> = {
   },
   ru: {
     home: {
+      heroPause: "Приостановить фоновое видео",
+      heroPlay: "Включить фоновое видео",
       eyebrow: "Парамедицинский косметолог в Хайфе",
       title: "Ваша кожа. Ваша история. Моё внимание.",
       introduction:

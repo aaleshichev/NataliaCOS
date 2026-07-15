@@ -3,6 +3,7 @@ import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import { getStorefrontCopy, isStorefrontLocale } from "@/content/storefront";
+import type { VideoCaptionLink } from "@/components/media/video-facade";
 import { AboutPageContent } from "@/features/about/about-page-content";
 import { localizedAlternates } from "@/lib/localized-metadata";
 
@@ -34,10 +35,27 @@ export default async function AboutPage({ params }: AboutPageProps) {
   }
 
   setRequestLocale(locale);
+  const journeyVideoCaptions = [
+    process.env.NATALYA_JOURNEY_VIDEO_CAPTIONS_HE_URL
+      ? {
+          href: process.env.NATALYA_JOURNEY_VIDEO_CAPTIONS_HE_URL,
+          label: "עברית",
+          lang: "he" as const,
+        }
+      : null,
+    process.env.NATALYA_JOURNEY_VIDEO_CAPTIONS_RU_URL
+      ? {
+          href: process.env.NATALYA_JOURNEY_VIDEO_CAPTIONS_RU_URL,
+          label: "Русский",
+          lang: "ru" as const,
+        }
+      : null,
+  ].filter((caption): caption is VideoCaptionLink => caption !== null);
 
   return (
     <AboutPageContent
       locale={locale}
+      journeyVideoCaptions={journeyVideoCaptions}
       journeyVideoEmbedUrl={process.env.NATALYA_JOURNEY_VIDEO_EMBED_URL}
     />
   );

@@ -11,6 +11,8 @@ type LegalPageProps = {
   params: Promise<{ locale: string; slug: string }>;
 };
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return ["he", "ru"].flatMap((locale) => legalSlugs.map((slug) => ({ locale, slug })));
 }
