@@ -3,6 +3,7 @@ const INSTAGRAM_FALLBACK = "https://www.instagram.com/natalya_milner/";
 export type ContactRuntimeConfig = {
   phoneLabel?: string;
   phoneHref?: string;
+  whatsappPhone?: string;
   emailLabel?: string;
   emailHref?: string;
   mapEmbedUrl?: string;
@@ -11,7 +12,7 @@ export type ContactRuntimeConfig = {
   threadsUrl?: string;
 };
 
-function cleanPhone(value?: string): { label: string; href: string } | undefined {
+function cleanPhone(value?: string): { dialable: string; label: string; href: string } | undefined {
   const label = value?.trim();
 
   if (!label) {
@@ -24,7 +25,7 @@ function cleanPhone(value?: string): { label: string; href: string } | undefined
     return undefined;
   }
 
-  return { label, href: `tel:${dialable}` };
+  return { dialable, label, href: `tel:${dialable}` };
 }
 
 function cleanEmail(value?: string): { label: string; href: string } | undefined {
@@ -68,6 +69,7 @@ export function getContactRuntimeConfig(): ContactRuntimeConfig {
   return {
     phoneLabel: phone?.label,
     phoneHref: phone?.href,
+    whatsappPhone: phone?.dialable,
     emailLabel: email?.label,
     emailHref: email?.href,
     mapEmbedUrl: safeHttpsUrl(process.env.NATALYA_GOOGLE_MAPS_EMBED_URL, ["google.com"]),

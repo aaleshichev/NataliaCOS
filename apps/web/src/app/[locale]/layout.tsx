@@ -4,10 +4,15 @@ import Link from "next/link";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
+import { ConsentAnalytics } from "@/components/analytics/consent-analytics";
+import { RouteAwareWhatsApp } from "@/components/contact/route-aware-whatsapp";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { CookieConsent } from "@/components/privacy/cookie-consent";
 import { SiteNavigation } from "@/components/site-navigation";
 import { routing } from "@/i18n/routing";
+import { getContactRuntimeConfig } from "@/lib/contact-config";
 
 import "../globals.css";
 
@@ -55,7 +60,12 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   }
 
   setRequestLocale(locale);
-  const [messages, navigation] = await Promise.all([getMessages(), getTranslations("Navigation")]);
+  const [messages, navigation, consent] = await Promise.all([
+    getMessages(),
+    getTranslations("Navigation"),
+    getTranslations("CookieConsent"),
+  ]);
+  const contactRuntime = getContactRuntimeConfig();
   const direction = locale === "he" ? "rtl" : "ltr";
 
   return (
@@ -88,6 +98,22 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
             </div>
           </header>
           {children}
+          <Suspense fallback={null}>
+            <RouteAwareWhatsApp locale={locale} phone={contactRuntime.whatsappPhone} />
+          </Suspense>
+          <Suspense fallback={null}>
+            <ConsentAnalytics />
+          </Suspense>
+          <CookieConsent
+            copy={{
+              acceptLabel: consent("acceptLabel"),
+              description: consent("description"),
+              privacyLabel: consent("privacyLabel"),
+              rejectLabel: consent("rejectLabel"),
+              settingsLabel: consent("settingsLabel"),
+              title: consent("title"),
+            }}
+          />
         </NextIntlClientProvider>
       </body>
     </html>

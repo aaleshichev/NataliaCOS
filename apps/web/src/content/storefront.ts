@@ -196,7 +196,8 @@ const copyByLocale: Record<StorefrontLocale, StorefrontCopy> = {
       mapUnavailable: "קישור המפה יתווסף לאחר אישור הכתובת",
       mapFrameTitle: "מפת הקליניקה של נטליה מילנר בחיפה",
       bookingTitle: "קביעת תור",
-      bookingBody: "מודול ההזמנה יופיע כאן לאחר שנבחר חשבון Calendly או Acuity ונחבר כתובת מאושרת.",
+      bookingBody:
+        "אפשר לפתוח את היומן רק כשרוצים לבחור מועד. הפגישה מתקיימת איתי בקליניקה בחיפה, ואם הגעת מעמוד טיפול הבחירה מוצגת כאן לפני פתיחת היומן.",
     },
     shared: {
       servicesEyebrow: "הטיפולים שלי",
@@ -421,7 +422,7 @@ const copyByLocale: Record<StorefrontLocale, StorefrontCopy> = {
       mapFrameTitle: "Карта клиники Натальи Мильнер в Хайфе",
       bookingTitle: "Запись на приём",
       bookingBody:
-        "Модуль записи появится здесь после выбора аккаунта Calendly или Acuity и подключения утверждённого URL.",
+        "Откройте календарь, когда будете готовы выбрать время. Встреча проходит со мной в клинике в Хайфе, а выбранная услуга остаётся перед вами до открытия календаря.",
     },
     shared: {
       servicesEyebrow: "Мои услуги",

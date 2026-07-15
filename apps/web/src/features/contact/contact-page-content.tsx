@@ -1,3 +1,8 @@
+import {
+  BookingFacade,
+  type BookingFacadeCopy,
+  type BookingServiceContext,
+} from "@/components/booking/booking-facade";
 import { MapConsentFacade } from "@/components/contact/map-consent-facade";
 import type { StorefrontCopy, StorefrontLocale } from "@/content/storefront";
 import type { ContactRuntimeConfig } from "@/lib/contact-config";
@@ -6,6 +11,8 @@ type ContactPageContentProps = {
   locale: StorefrontLocale;
   copy: StorefrontCopy;
   runtime: ContactRuntimeConfig;
+  bookingCopy: BookingFacadeCopy;
+  selectedService?: BookingServiceContext;
 };
 
 type ContactItemProps = {
@@ -36,7 +43,13 @@ function ContactItem({ title, value, href }: ContactItemProps) {
   );
 }
 
-export function ContactPageContent({ locale, copy, runtime }: ContactPageContentProps) {
+export function ContactPageContent({
+  locale,
+  copy,
+  runtime,
+  bookingCopy,
+  selectedService,
+}: ContactPageContentProps) {
   const contact = copy.contact;
 
   return (
@@ -57,7 +70,7 @@ export function ContactPageContent({ locale, copy, runtime }: ContactPageContent
         </div>
       </section>
 
-      <section className="ps-page pe-page py-section">
+      <section id="contact-details" className="scroll-mt-8 ps-page pe-page py-section">
         <div className="mx-auto grid max-w-[90rem] gap-5 md:grid-cols-2 xl:grid-cols-4">
           <ContactItem title={contact.addressTitle} value={contact.address} />
           <ContactItem title={contact.hoursTitle} value={contact.hours} />
@@ -136,17 +149,14 @@ export function ContactPageContent({ locale, copy, runtime }: ContactPageContent
       </section>
 
       <section id="booking" className="scroll-mt-8 bg-brand-ink ps-page pe-page py-section">
-        <div
-          data-booking-integration="pending-stream-d"
-          className="mx-auto max-w-4xl rounded-[2rem] border border-brand-white/20 bg-brand-white/5 p-7 text-start text-brand-white sm:p-10"
-        >
-          <p className="text-caption font-semibold tracking-[0.16em] text-brand-pink uppercase">
-            {locale === "he" ? "חיפה" : "Хайфа"}
-          </p>
-          <h2 className="mt-3 text-heading">{contact.bookingTitle}</h2>
-          <p className="mt-cluster max-w-2xl text-body-lg text-brand-white/75">
-            {contact.bookingBody}
-          </p>
+        <div className="mx-auto max-w-5xl">
+          <BookingFacade
+            copy={bookingCopy}
+            fallbackHref={`/${locale}/contact#contact-details`}
+            locale={locale}
+            pageKey="contact"
+            selectedService={selectedService}
+          />
         </div>
       </section>
     </main>
