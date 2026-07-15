@@ -41,6 +41,7 @@ export function HomePageContent({
         secondaryAction={
           <Link
             href={`/${locale}/services`}
+            prefetch={false}
             className="inline-flex min-h-12 items-center justify-center rounded-full border border-brand-white/65 bg-transparent px-6 py-3 text-sm font-semibold text-brand-white transition hover:bg-brand-white hover:text-brand-ink focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand-turquoise"
           >
             {copy.home.secondaryCta}

@@ -54,6 +54,7 @@ export function LanguageSwitcher({ activeLocale, copy }: LanguageSwitcherProps) 
           <li key={locale}>
             <Link
               href={`${localizePath(pathname, locale)}${query ? `?${query}` : ""}${hash}`}
+              prefetch={false}
               hrefLang={locale}
               lang={locale}
               dir={locale === "he" ? "rtl" : "ltr"}

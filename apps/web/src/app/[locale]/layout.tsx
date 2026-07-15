@@ -113,6 +113,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
           <div className="mx-auto grid w-full max-w-[90rem] grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 ps-page pe-page py-3 md:grid-cols-[auto_1fr_auto]">
             <Link
               href={`/${locale}`}
+              prefetch={false}
               className="text-lg font-semibold tracking-[-0.02em] text-brand-ink focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand-turquoise"
             >
               <bdi dir="ltr">Natalya Milner</bdi>

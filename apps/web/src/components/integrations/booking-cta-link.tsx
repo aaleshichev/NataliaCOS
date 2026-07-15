@@ -19,6 +19,7 @@ export function BookingCtaLink({ locale, label, service, tone = "dark" }: Bookin
   return (
     <Link
       href={`/${locale}/contact${search}#booking`}
+      prefetch={false}
       data-booking-integration="custom-calendar"
       className={`inline-flex min-h-12 items-center justify-center rounded-full border px-6 py-3 text-sm font-semibold transition focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand-turquoise ${toneClass}`}
     >

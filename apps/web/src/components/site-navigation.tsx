@@ -33,6 +33,7 @@ export function SiteNavigation({ locale, labels }: SiteNavigationProps) {
           <li key={item.href}>
             <Link
               href={item.href}
+              prefetch={false}
               className="inline-flex min-h-11 items-center rounded-full px-3 py-2 text-sm font-medium text-brand-ink transition hover:bg-brand-gray focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-turquoise"
             >
               {item.label}
