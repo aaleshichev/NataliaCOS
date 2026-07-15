@@ -29,8 +29,11 @@ Codex, one ticket per task) is in `docs/TASKS.md`.
   adapter interface (see `docs/ARCHITECTURE.md` §Платежи); no live
   processor is wired in until that's decided — build and test against a
   mock/test provider.
-- **Booking**: Calendly or Acuity Scheduling, embedded, single location
-  (Haifa).
+- **Booking**: custom in-house booking module (no Calendly/Acuity).
+  Google Calendar is the availability source and storage via a
+  `CalendarProvider` adapter (mock provider until the principal supplies
+  Google credentials). Single location (Haifa), timezone Asia/Jerusalem.
+  See `docs/ARCHITECTURE.md` §Запись на приём.
 - **i18n**: Hebrew (RTL, default) + Russian, English optional later. Routed
   via locale segments, `next-intl`.
 - **Video**: two-tier strategy — see `docs/ARCHITECTURE.md` §Video.
@@ -100,6 +103,10 @@ be finalized unilaterally by an agent:
 - Creating/funding the actual Railway account and billing plan for the
   commerce backend + database (the platform choice — Railway — is
   settled; the account and payment are still an out-of-band action).
+- Creating the Google Cloud project and Google Calendar credentials
+  (OAuth/service account) for the booking module, and choosing which
+  Google account's calendar is the source of truth. Build against the
+  `CalendarProvider` mock until then.
 - Buying the domain and wiring DNS.
 - Choosing the email/WhatsApp marketing tool for the lead-magnet welcome
   sequence (data-handling and cost implications).

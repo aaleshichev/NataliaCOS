@@ -47,13 +47,18 @@ Suggested split — one subagent per stream, streams run in parallel:
     FAQ block, FromNatalyaBlock, CTA),
   - T1.5 about/philosophy page + trust shelf (certificates),
   - T1.6 contacts page (map embed, tel:/mailto:, socials).
-- **Stream D — Global components (independent, can run immediately):**
-  - T1.7 floating WhatsApp button (wa.me, per-page prefilled text from
-    Sanity `siteSettings`),
-  - T1.8 🔒 booking embed (Calendly/Acuity behind a configurable env
-    URL — account choice is the principal's),
-  - T1.14 🔒 cookie-consent banner + GA4/Meta Pixel skeleton (IDs via
-    env, nothing real).
+- **Stream D — Global components:** T1.7, T1.8 (superseded), T1.14 —
+  **done** (PR #35 merged). New in this stream:
+  - **T1.16 🔒 custom booking module** — the owner decided against
+    Calendly/Acuity; we build our own booking with Google Calendar as
+    the availability source. Full spec: `docs/ARCHITECTURE.md` §Запись
+    на приём. `CalendarProvider` adapter (mock + google), server-side
+    route handlers (no Google keys in the client), service→date→slot→
+    contact flow, double-booking guard, slot rules in config,
+    thank-you page with FromNatalyaBlock, he/ru. Build and verify
+    everything against the mock provider — Google Cloud credentials
+    and calendar choice are the principal's; wire the booking UI into
+    the existing booking CTAs from PR #35.
 - **Stream E — Quality gates (after C lands; run as a final sequential
   pass, not parallel with each other):**
   - T1.9 he/ru + RTL pass on every page,
