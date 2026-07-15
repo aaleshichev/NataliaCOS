@@ -40,6 +40,7 @@ export function ServiceDetailPageContent({
         <div className="mx-auto max-w-5xl text-start">
           <Link
             href={`/${locale}/services`}
+            prefetch={false}
             className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-turquoise-strong underline decoration-brand-turquoise/50 underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand-turquoise"
           >
             {shared.backToServices}
@@ -60,6 +61,7 @@ export function ServiceDetailPageContent({
           <Link
             className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-brand-turquoise-strong underline decoration-brand-turquoise-strong/45 underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand-turquoise-strong"
             href={`/${locale}/legal/medical-disclaimer`}
+            prefetch={false}
           >
             {legalCopy.medicalDisclaimer}
           </Link>
