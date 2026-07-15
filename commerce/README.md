@@ -40,6 +40,47 @@ The publishable key is created in Medusa Admin after the local database is
 initialized. It is not a secret, but environment configuration keeps each
 deployment connected to the correct Medusa project.
 
+## Product metadata and editorial precedence
+
+The JSON-safe Medusa metadata contract lives in
+`apps/backend/src/lib/product-metadata.ts`. Medusa owns price, inventory,
+variants, categories, bundle composition, and the language-neutral product
+handle. Sanity owns Natalya's editorial product content through a
+`productEnrichment` document joined by that handle.
+
+This backend contract is intentionally identical to the storefront parser in
+`apps/web/src/lib/commerce/metadata.ts`: schema version, `testCatalog`, brand,
+concern and skin-type taxonomies, `natalyaChoice`, `productKind`, bilingual
+title / summary / audience / ingredients / INCI / usage / contraindications,
+three to five bilingual FAQ entries, and optional handle-based bundle
+components. Category axes use the canonical `brand`, `concern`, and
+`collection` values. Changing these names in only one package causes the
+storefront to reject Medusa products and is therefore a cross-package breaking
+change.
+
+`videoReviewUrl` and `whyIRecommend` remain optional, deprecated Medusa
+metadata fields only for compatibility with legacy records. When both systems
+contain values, the storefront must use Sanity for the video review,
+"Why I recommend it" copy, and curated cross-sell. New editorial updates must
+not be written to Medusa metadata.
+
+The deterministic development-only shape in
+`apps/backend/src/migration-scripts/test-catalog.ts` uses ILS prices,
+inventory quantities, and the brand / concern / collection category axes. Its
+six handles are the same handles used by storefront fixtures and smoke checks.
+Every entry
+also carries the typed `skinTypeTags` taxonomy used by the storefront's skin
+type filter. Every entry is explicitly marked `[TEST]`, carries a bilingual
+no-sale / no-claims notice,
+and must never be represented as a real clinic product or recommendation.
+The TEST gift-card record exercises the shared data shape only; it is not proof
+that a native Medusa gift-card purchase flow has been deployed.
+
+`contracts/test-catalog-serum-metadata.fixture.json` is the dependency-free
+cross-package parser contract. Backend tests compare the first deterministic
+seed row to the complete JSON object, and storefront tests parse that same file.
+Do not copy the object into a second fixture.
+
 ## Railway
 
 Deployment configuration lives in `railway.json`. The principal-facing setup

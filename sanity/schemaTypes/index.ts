@@ -12,6 +12,7 @@ import {
   localizedText,
 } from "./objects/localized";
 import { videoFacade } from "./objects/videoFacade";
+import { productEnrichment } from "./productEnrichment";
 import { service } from "./service";
 import { siteSettings } from "./siteSettings";
 
@@ -28,6 +29,7 @@ export const schemaTypes = [
   beforeAfterCase,
   certificate,
   service,
+  productEnrichment,
   fromNatalyaBlock,
   legalPage,
 ];
