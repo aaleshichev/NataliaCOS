@@ -1,6 +1,6 @@
 # Hosting — Netlify
 
-Last verified: 2026-07-15
+Last verified: 2026-07-15 20:52 (Asia/Jerusalem)
 
 ## Active production site
 
@@ -15,12 +15,24 @@ Last verified: 2026-07-15
 | Canonical repository | `topbnia-prog/Natalya-Milner`                |
 | Production branch    | `main`                                       |
 
-The public Netlify site API showed final application deploy `6a57bd55f8f98c0009528c3d` in `ready`
-state at commit `a9fdc259d2ab4f5aba85bcc1091db63cc50ee9df`. That exact commit matched `main` during the
-production smoke checkpoint, confirming that auto-deploy from `main` is functioning. All 16 public
-HE/RU routes returned HTTP 200, and the committed three-cold-run Lighthouse gate passed on home and
-one service page. The public endpoint does not expose private repository/build connection fields,
-so a dashboard owner should still confirm the repository selector before changing the connection.
+The public Netlify site API shows published application deploy `6a57bd55f8f98c0009528c3d` in
+`ready` state at commit `a9fdc259d2ab4f5aba85bcc1091db63cc50ee9df`. Current `main` at this
+verification is `48e3659866dc5f79dfa38d1f8e3f2a6361f44a16`, so the exact SHA comparison is a
+**mismatch**. The diff is documentation/screenshots only: `apps/web` and `netlify.toml` are
+identical between the published SHA and `main`, so the live application code is current.
+
+Netlify created production event `6a57c0ed369e0e0008c5a32e` for `48e3659`, but its raw public API
+state is `error` and it was not published. It ended in about four seconds before the Next.js plugin
+ran. The matching preview's GitHub status says `Deploy Preview canceled.` This is the expected
+base-directory skip for a commit with no changes under `apps/web`, not an application build
+failure. The raw non-green event is nevertheless recorded here and in `docs/STATUS.md` so the
+reviewer does not have to infer it.
+
+All 27 public endpoint checks passed (26 HTTP 200 pages plus the working root redirect). The latest
+three-cold-run mobile Lighthouse gate passed on home and one service page. Repeated production and
+preview events from the canonical repository confirm that the Git connection and `main` production
+branch are functioning. The public endpoint does not expose private dashboard selector fields, so
+an owner should still inspect those fields before changing the connection.
 
 The generated site name is safe but not branded. The owner may rename it to `natalya-milner` (or a
 similar available slug) in the same dedicated team; no custom domain has been purchased or attached.
@@ -45,9 +57,12 @@ access token is committed, and none is required for Git-connected production bui
 
 Only names are recorded here. No value or secret should ever be copied into this document.
 
-### Confirmed repository/build setting
+### Confirmed as set
 
 - `NODE_VERSION` — set to `22` in `netlify.toml`.
+- Confirmed Netlify dashboard application-variable names: **not observable through the public API**.
+  No Netlify token or local `.netlify` link is stored in this repository, so no other name is
+  claimed as set without evidence.
 
 ### Application variables supported by Stage 1
 
@@ -76,9 +91,10 @@ Only names are recorded here. No value or secret should ever be copied into this
 - Future commerce (not active): `NEXT_PUBLIC_MEDUSA_BACKEND_URL`,
   `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY`.
 
-The public API cannot reveal dashboard environment variables, by design. Live behavior currently
-shows the safe `mock` booking mode and placeholders for unverified contact/media/CMS data. Therefore
-the exact dashboard presence of application variables is **not claimed as verified**. Owner values
+The list above is an inventory of supported names, not a claim that they are present in the
+dashboard. Live behavior currently shows the safe `mock` booking mode and placeholders for
+unverified contact/media/CMS data. Therefore the exact dashboard presence of application variables
+is **not claimed as verified**. Owner values
 must be entered only after they are confirmed and only in the dedicated Natalya Milner Netlify site.
 Indexing remains fail-closed unless both the production deployment context and
 `NATALYA_ALLOW_INDEXING=true` are present. Real media also remains fail-closed until its poster and
@@ -105,4 +121,5 @@ both language caption values are complete.
 
 - [Netlify Next.js overview](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/)
 - [Netlify monorepo build configuration](https://docs.netlify.com/build/configure-builds/monorepos/)
+- [Netlify ignore-build behavior](https://docs.netlify.com/build/configure-builds/ignore-builds/)
 - [Netlify file-based build plugins](https://docs.netlify.com/extend/install-and-use/build-plugins/#file-based-installation)

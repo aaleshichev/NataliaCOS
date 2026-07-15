@@ -6,6 +6,12 @@ import path from "node:path";
 import process from "node:process";
 
 const serviceSlugs = ["acne", "pigmentation", "longevity", "laser"];
+const legalSlugs = [
+  "privacy",
+  "medical-disclaimer",
+  "photo-consent",
+  "accessibility",
+];
 const locales = ["he", "ru"];
 const lighthouseVersion = "12.8.2";
 const lighthouseRunCount = 3;
@@ -99,13 +105,15 @@ function readArguments(argv) {
   };
 }
 
-function publicRoutes() {
+function localizedPublicRoutes() {
   return locales.flatMap((locale) => [
     `/${locale}`,
     `/${locale}/services`,
     ...serviceSlugs.map((slug) => `/${locale}/services/${slug}`),
     `/${locale}/about`,
     `/${locale}/contact`,
+    `/${locale}/booking/thank-you`,
+    ...legalSlugs.map((slug) => `/${locale}/legal/${slug}`),
   ]);
 }
 
@@ -115,12 +123,66 @@ async function fetchWithTimeout(url, init = {}, timeoutMs = 20_000) {
 
   try {
     return await fetch(url, {
-      ...init,
       redirect: "follow",
+      ...init,
       signal: controller.signal,
     });
   } finally {
     clearTimeout(timeout);
+  }
+}
+
+async function checkRootRedirect(siteUrl) {
+  const startedAt = performance.now();
+
+  try {
+    const response = await fetchWithTimeout(new URL("/", siteUrl), {
+      headers: { "user-agent": "Natalya-Milner-live-smoke/1.0" },
+      redirect: "manual",
+    });
+    const location = response.headers.get("location");
+    const isRedirect = [301, 302, 303, 307, 308].includes(response.status);
+    let targetStatus;
+    let targetUrl;
+
+    if (location) {
+      const target = new URL(location, siteUrl);
+      targetUrl = target.toString();
+
+      const targetResponse = await fetchWithTimeout(target, {
+        headers: { "user-agent": "Natalya-Milner-live-smoke/1.0" },
+      });
+      targetStatus = targetResponse.status;
+    }
+
+    const expectedTarget = location
+      ? new URL(location, siteUrl).pathname === "/he"
+      : false;
+
+    return {
+      elapsedMs: Math.round(performance.now() - startedAt),
+      isRootRedirect: true,
+      location,
+      ok:
+        isRedirect &&
+        expectedTarget &&
+        targetStatus !== undefined &&
+        targetStatus >= 200 &&
+        targetStatus < 400,
+      route: "/",
+      status: response.status,
+      targetStatus,
+      targetUrl,
+    };
+  } catch (error) {
+    return {
+      elapsedMs: Math.round(performance.now() - startedAt),
+      error: error instanceof Error ? error.message : String(error),
+      isRootRedirect: true,
+      ok: false,
+      route: "/",
+      status: 0,
+    };
   }
 }
 
@@ -150,51 +212,200 @@ async function checkRoute(siteUrl, route) {
   }
 }
 
-async function readNetlifyDeployment(siteId) {
-  if (!siteId) {
-    return { note: "Netlify site ID was not supplied." };
+function normalizeNetlifyDeploy(deployment) {
+  if (!deployment || typeof deployment !== "object") {
+    return {};
   }
 
-  try {
-    const response = await fetchWithTimeout(
-      `https://api.netlify.com/api/v1/sites/${encodeURIComponent(siteId)}`,
-    );
-
-    if (!response.ok) {
-      return {
-        note: `Netlify public site API returned HTTP ${response.status}.`,
-      };
-    }
-
-    const site = await response.json();
-    const deployment = site.published_deploy;
-
-    return {
-      deployId: typeof deployment?.id === "string" ? deployment.id : undefined,
-      deployedSha:
-        typeof deployment?.commit_ref === "string"
-          ? deployment.commit_ref
-          : undefined,
-      state:
-        typeof deployment?.state === "string"
-          ? deployment.state
-          : typeof site.state === "string"
-            ? site.state
-            : undefined,
-    };
-  } catch (error) {
-    return { note: error instanceof Error ? error.message : String(error) };
-  }
+  return {
+    branch:
+      typeof deployment.branch === "string" ? deployment.branch : undefined,
+    commitRef:
+      typeof deployment.commit_ref === "string"
+        ? deployment.commit_ref
+        : undefined,
+    context:
+      typeof deployment.context === "string" ? deployment.context : undefined,
+    createdAt:
+      typeof deployment.created_at === "string"
+        ? deployment.created_at
+        : undefined,
+    id: typeof deployment.id === "string" ? deployment.id : undefined,
+    publishedAt:
+      typeof deployment.published_at === "string"
+        ? deployment.published_at
+        : undefined,
+    state: typeof deployment.state === "string" ? deployment.state : undefined,
+  };
 }
 
-function sameCommit(expectedSha, deployedSha) {
+async function fetchNetlifyJson(url, label) {
+  const response = await fetchWithTimeout(url);
+
+  if (!response.ok) {
+    throw new Error(`${label} returned HTTP ${response.status}.`);
+  }
+
+  return response.json();
+}
+
+async function readNetlifyDeployment(siteId) {
+  const notes = [];
+
+  if (!siteId) {
+    return {
+      latestProduction: {},
+      notes: ["Netlify site ID was not supplied."],
+      published: {},
+    };
+  }
+
+  const encodedSiteId = encodeURIComponent(siteId);
+  const [siteResult, deploysResult] = await Promise.allSettled([
+    fetchNetlifyJson(
+      `https://api.netlify.com/api/v1/sites/${encodedSiteId}`,
+      "Netlify public site API",
+    ),
+    fetchNetlifyJson(
+      `https://api.netlify.com/api/v1/sites/${encodedSiteId}/deploys?per_page=20`,
+      "Netlify public deploy-list API",
+    ),
+  ]);
+
+  let published = {};
+  if (siteResult.status === "fulfilled") {
+    published = normalizeNetlifyDeploy(siteResult.value?.published_deploy);
+    if (!published.id) {
+      notes.push("The site API did not expose a published deploy.");
+    }
+  } else {
+    notes.push(
+      siteResult.reason instanceof Error
+        ? siteResult.reason.message
+        : String(siteResult.reason),
+    );
+  }
+
+  let latestProduction = {};
+  if (deploysResult.status === "fulfilled") {
+    if (Array.isArray(deploysResult.value)) {
+      const productionDeploys = deploysResult.value
+        .filter((deploy) => deploy?.context === "production")
+        .sort(
+          (left, right) =>
+            Date.parse(right.created_at ?? "") -
+            Date.parse(left.created_at ?? ""),
+        );
+      latestProduction = normalizeNetlifyDeploy(productionDeploys[0]);
+      if (!latestProduction.id) {
+        notes.push("The deploy list did not contain a production event.");
+      }
+    } else {
+      notes.push("The Netlify deploy-list response was not an array.");
+    }
+  } else {
+    notes.push(
+      deploysResult.reason instanceof Error
+        ? deploysResult.reason.message
+        : String(deploysResult.reason),
+    );
+  }
+
+  return { latestProduction, notes, published };
+}
+
+function runGit(arguments_) {
+  return spawnSync("git", arguments_, {
+    cwd: process.cwd(),
+    encoding: "utf8",
+    maxBuffer: 1024 * 1024,
+    windowsHide: true,
+  });
+}
+
+function resolveGitCommit(reference) {
+  const result = runGit(["rev-parse", "--verify", `${reference}^{commit}`]);
+  const sha = result.stdout?.trim();
+
+  return result.status === 0 && /^[a-f\d]{40}$/i.test(sha) ? sha : undefined;
+}
+
+function resolveExpectedCommit(explicitSha) {
+  if (explicitSha) {
+    return {
+      sha: resolveGitCommit(explicitSha) ?? explicitSha.toLowerCase(),
+      source: "--expected-sha override",
+    };
+  }
+
+  for (const reference of ["main", "origin/main"]) {
+    const sha = resolveGitCommit(reference);
+    if (sha) {
+      return { sha, source: `local Git ref ${reference}` };
+    }
+  }
+
+  throw new Error(
+    "Could not resolve the expected commit from local main or origin/main. Supply --expected-sha explicitly.",
+  );
+}
+
+function exactCommitMatch(expectedSha, deployedSha) {
   if (!expectedSha || !deployedSha) {
     return undefined;
   }
 
-  const expected = expectedSha.trim().toLowerCase();
-  const deployed = deployedSha.trim().toLowerCase();
-  return expected.startsWith(deployed) || deployed.startsWith(expected);
+  return expectedSha.trim().toLowerCase() === deployedSha.trim().toLowerCase();
+}
+
+function compareDeployRelevantContent(deployedSha, expectedSha) {
+  if (!deployedSha || !expectedSha) {
+    return {
+      note: "A deployed or expected commit SHA is unavailable.",
+    };
+  }
+
+  if (!/^[a-f\d]{7,40}$/i.test(deployedSha)) {
+    return { note: "The deployed commit SHA is not a valid Git revision." };
+  }
+
+  if (exactCommitMatch(expectedSha, deployedSha)) {
+    return { differs: false };
+  }
+
+  const deployedCommit = resolveGitCommit(deployedSha);
+  const expectedCommit = resolveGitCommit(expectedSha);
+  if (!deployedCommit || !expectedCommit) {
+    return {
+      note: "One or both commits are missing from the local Git object database, so deploy-relevant content could not be compared.",
+    };
+  }
+
+  const result = runGit([
+    "diff",
+    "--quiet",
+    "--exit-code",
+    deployedCommit,
+    expectedCommit,
+    "--",
+    ":(top)apps/web",
+    ":(top)netlify.toml",
+  ]);
+
+  if (result.status === 0) {
+    return { differs: false };
+  }
+
+  if (result.status === 1) {
+    return { differs: true };
+  }
+
+  return {
+    note:
+      result.stderr?.trim() ||
+      result.error?.message ||
+      `git diff exited with status ${String(result.status)}.`,
+  };
 }
 
 async function pathExists(candidate) {
@@ -469,12 +680,31 @@ function seconds(milliseconds) {
 
 function renderReport({
   deployment,
-  expectedSha,
+  deployRelevantComparison,
+  expectedCommit,
   lighthouse,
   routes,
+  siteId,
   siteUrl,
 }) {
-  const commitMatch = sameCommit(expectedSha, deployment.deployedSha);
+  const published = deployment.published;
+  const latestProduction = deployment.latestProduction;
+  const commitMatch = exactCommitMatch(expectedCommit.sha, published.commitRef);
+  const rootRedirect = routes.find((route) => route.isRootRedirect);
+  const contentComparison =
+    deployRelevantComparison.differs === undefined
+      ? `not available${deployRelevantComparison.note ? ` — ${cell(deployRelevantComparison.note)}` : ""}`
+      : deployRelevantComparison.differs
+        ? "DIFFERS"
+        : "identical";
+  const effectiveAppState =
+    deployRelevantComparison.differs === false
+      ? commitMatch
+        ? "current"
+        : "current (the SHA mismatch is outside `apps/web` and `netlify.toml`)"
+      : deployRelevantComparison.differs
+        ? "STALE"
+        : "unknown";
   const generatedAt = new Intl.DateTimeFormat("en-CA", {
     dateStyle: "medium",
     timeStyle: "long",
@@ -488,27 +718,49 @@ function renderReport({
     "",
     "## Deployment",
     "",
-    `- Netlify state: ${cell(deployment.state ?? "unknown")}`,
-    `- Netlify deploy ID: \`${cell(deployment.deployId)}\``,
-    `- Deployed commit: \`${cell(deployment.deployedSha)}\``,
-    `- Expected commit: \`${cell(expectedSha)}\``,
-    `- Commit comparison: ${commitMatch === undefined ? "not available" : commitMatch ? "match" : "MISMATCH"}`,
+    `- Netlify site ID: \`${cell(siteId)}\``,
+    `- Published deploy state: ${cell(published.state ?? "unknown")}`,
+    `- Published deploy ID: \`${cell(published.id)}\``,
+    `- Published deploy time: ${cell(published.publishedAt)}`,
+    `- Published commit: \`${cell(published.commitRef)}\``,
+    `- Latest production deploy event state: ${cell(latestProduction.state ?? "unknown")}`,
+    `- Latest production deploy event ID: \`${cell(latestProduction.id)}\``,
+    `- Latest production deploy event time: ${cell(latestProduction.createdAt)}`,
+    `- Latest production deploy event commit: \`${cell(latestProduction.commitRef)}\``,
+    `- Expected commit: \`${cell(expectedCommit.sha)}\` (${cell(expectedCommit.source)})`,
+    `- Exact commit comparison: ${commitMatch === undefined ? "not available" : commitMatch ? "match" : "MISMATCH"}`,
+    `- Deploy-relevant comparison (\`apps/web\`, \`netlify.toml\`): ${contentComparison}`,
+    `- Effective deployed app state: ${effectiveAppState}`,
   ];
 
-  if (deployment.note) {
-    lines.push(`- Deployment note: ${cell(deployment.note)}`);
+  for (const note of deployment.notes) {
+    lines.push(`- Deployment note: ${cell(note)}`);
   }
 
   lines.push(
     "",
+    "## Root redirect",
+    "",
+    `- Response status: ${cell(rootRedirect?.status || "error")}`,
+    `- Location: \`${cell(rootRedirect?.location)}\``,
+    `- Redirect target status: ${cell(rootRedirect?.targetStatus || "error")}`,
+    `- Result: ${rootRedirect?.ok ? "pass" : `FAIL${rootRedirect?.error ? ` — ${cell(rootRedirect.error)}` : ""}`}`,
+    "",
     "## Public routes",
     "",
-    "| Route | HTTP | Time | Result |",
-    "| --- | ---: | ---: | --- |",
-    ...routes.map(
-      (route) =>
-        `| \`${cell(route.route)}\` | ${cell(route.status || "error")} | ${cell(`${route.elapsedMs} ms`)} | ${route.ok ? "pass" : `FAIL${route.error ? ` — ${cell(route.error)}` : ""}`} |`,
-    ),
+    `Checked endpoints: ${routes.length}`,
+    "",
+    "| Route | HTTP | Time | Result | Details |",
+    "| --- | ---: | ---: | --- | --- |",
+    ...routes.map((route) => {
+      const details = route.isRootRedirect
+        ? `redirect to ${cell(route.location)}; target HTTP ${cell(route.targetStatus)}`
+        : route.finalUrl && new URL(route.finalUrl).pathname !== route.route
+          ? `followed to ${cell(route.finalUrl)}`
+          : "—";
+
+      return `| \`${cell(route.route)}\` | ${cell(route.status || "error")} | ${cell(`${route.elapsedMs} ms`)} | ${route.ok ? "pass" : `FAIL${route.error ? ` — ${cell(route.error)}` : ""}`} | ${details} |`;
+    }),
     "",
     "## Lighthouse mobile",
     "",
@@ -550,10 +802,12 @@ function renderReport({
     "## Reproduce",
     "",
     "```powershell",
-    `node scripts/smoke.mjs --url ${siteUrl.toString().replace(/\/$/, "")} --site-id <site-id> --expected-sha <git-sha> --output docs/reports/smoke.md`,
+    `node scripts/smoke.mjs --url ${siteUrl.toString().replace(/\/$/, "")} --site-id ${siteId ?? "<site-id>"} --output docs/reports/smoke.md`,
     "```",
     "",
-    `The script uses Lighthouse ${lighthouseVersion} and the public Netlify site endpoint; it does not read or print secrets. Each cold run is a fresh Lighthouse CLI process with Lighthouse's default storage reset.`,
+    "By default the expected commit is local `main`, with `origin/main` as a fallback. Use `--expected-sha <git-sha>` only for an intentional override.",
+    "",
+    `The script uses Lighthouse ${lighthouseVersion} plus the public Netlify site and deploy-list endpoints; it does not read or print secrets. Each cold run is a fresh Lighthouse CLI process with Lighthouse's default storage reset.`,
     "",
   );
 
@@ -562,10 +816,21 @@ function renderReport({
 
 async function main() {
   const options = readArguments(process.argv.slice(2));
-  const routeResults = await Promise.all(
-    publicRoutes().map((route) => checkRoute(options.siteUrl, route)),
+  const expectedCommit = resolveExpectedCommit(options.expectedSha);
+  const [rootRedirect, localizedRoutes, deployment] = await Promise.all([
+    checkRootRedirect(options.siteUrl),
+    Promise.all(
+      localizedPublicRoutes().map((route) =>
+        checkRoute(options.siteUrl, route),
+      ),
+    ),
+    readNetlifyDeployment(options.siteId),
+  ]);
+  const routeResults = [rootRedirect, ...localizedRoutes];
+  const deployRelevantComparison = compareDeployRelevantContent(
+    deployment.published.commitRef,
+    expectedCommit.sha,
   );
-  const deployment = await readNetlifyDeployment(options.siteId);
   const temporaryDirectory = path.resolve("docs/reports/.smoke-tmp");
   const lighthouseResults = [];
 
@@ -591,9 +856,11 @@ async function main() {
     outputPath,
     renderReport({
       deployment,
-      expectedSha: options.expectedSha,
+      deployRelevantComparison,
+      expectedCommit,
       lighthouse: lighthouseResults,
       routes: routeResults,
+      siteId: options.siteId,
       siteUrl: options.siteUrl,
     }),
     "utf8",
@@ -610,8 +877,8 @@ async function main() {
         result.medianLcpMs === undefined ||
         result.medianLcpMs >= lighthouseLcpThresholdMs,
     ) ||
-    sameCommit(options.expectedSha, deployment.deployedSha) === false ||
-    (deployment.state !== undefined && deployment.state !== "ready");
+    deployRelevantComparison.differs !== false ||
+    deployment.published.state !== "ready";
 
   process.stdout.write(`${outputPath}\n`);
   process.exitCode = hasFailure ? 1 : 0;

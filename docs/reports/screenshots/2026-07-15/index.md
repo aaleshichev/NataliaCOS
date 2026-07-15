@@ -2,10 +2,15 @@
 
 Production: `https://helpful-gumdrop-34d290.netlify.app`
 
+Captured/reverified: 2026-07-15 20:39 (Asia/Jerusalem) with Playwright 1.61.1 and headless
+Google Chrome 150.0.7871.115. Mobile contexts used an exact 390 × 844 viewport; desktop contexts
+used 1440 × 900. Every navigation targeted the production origin above.
+
 The analytics-consent choice was set to `rejected` before capture so the initial banner would not
 cover the page; the expected cookie-settings control remains available. Every image is a full-page
 PNG from the live site. Browser console/page errors were empty and no horizontal overflow was found
-at either viewport.
+at either viewport. All 12 responses were HTTP 200; the current placeholder/mock content is expected
+and is described in `docs/STATUS.md`, not treated as a screenshot anomaly.
 
 | Screenshot                                       | Route               | Viewport   | QA note                                                                           |
 | ------------------------------------------------ | ------------------- | ---------- | --------------------------------------------------------------------------------- |

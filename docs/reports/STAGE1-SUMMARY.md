@@ -4,8 +4,11 @@ Snapshot date: 2026-07-15
 Overall state: **Done in safe draft/mock mode**
 
 This summary was finalized from the per-ticket reports and the verified production application
-checkpoint `a9fdc259d2ab4f5aba85bcc1091db63cc50ee9df`. Netlify published that exact commit in ready
-deploy `6a57bd55f8f98c0009528c3d`; the committed live smoke and screenshot artifacts document it.
+checkpoint `a9fdc259d2ab4f5aba85bcc1091db63cc50ee9df`. Netlify published that commit in ready deploy
+`6a57bd55f8f98c0009528c3d`. Current `main` at the latest evidence capture is `48e3659`; production
+is one documentation-only commit behind at the exact-SHA level, while `apps/web` and
+`netlify.toml` remain identical. The committed live smoke and screenshot artifacts state this
+mismatch explicitly.
 
 ## Ticket status
 
@@ -91,8 +94,9 @@ transactional database or distributed lock beyond the current MVP.
 - Source: `topbnia-prog/Natalya-Milner`, production branch `main`.
 - Build source of truth: root `netlify.toml`; base `apps/web`, command `npm run build`, publish
   `.next`, Node 22 and `@netlify/plugin-nextjs`.
-- The final application checkpoint was Netlify deploy `6a57bd55f8f98c0009528c3d`, state `ready`,
-  at commit `a9fdc259d2ab4f5aba85bcc1091db63cc50ee9df`; it exactly matched `main` during the live gate.
+- The published application checkpoint is Netlify deploy `6a57bd55f8f98c0009528c3d`, state `ready`,
+  at commit `a9fdc259d2ab4f5aba85bcc1091db63cc50ee9df`. Current `main` is `48e3659`; the exact SHA differs,
+  but the deploy-relevant tree is identical. The later docs-only event was canceled before build.
 - No dedicated Railway runtime is connected or needed while commerce is disabled. The old Vercel
   placeholder is stale and is not a Stage 1 target or blocker.
 - Final evidence is committed in `docs/STATUS.md`, `docs/reports/smoke.md` and
@@ -163,14 +167,15 @@ State at this snapshot: **done**.
   [#39](https://github.com/topbnia-prog/Natalya-Milner/pull/39),
   [#40](https://github.com/topbnia-prog/Natalya-Milner/pull/40) and
   [#41](https://github.com/topbnia-prog/Natalya-Milner/pull/41) passed Web CI and were merged.
-- Netlify deploy `6a57bd55f8f98c0009528c3d` was `ready` at the exact tested application commit
-  `a9fdc259d2ab4f5aba85bcc1091db63cc50ee9df`, matching `main` at the smoke checkpoint.
-- All 16 public HE/RU MVP routes returned HTTP 200.
+- Netlify deploy `6a57bd55f8f98c0009528c3d` remains `ready` at the tested application commit
+  `a9fdc259d2ab4f5aba85bcc1091db63cc50ee9df`. The latest smoke records the exact mismatch to
+  docs-only `main` commit `48e3659` and verifies no deploy-relevant drift.
+- All 27 public endpoint checks passed: 26 pages returned HTTP 200 and `/` redirected correctly.
 - Lighthouse 12.8.2 mobile, three separate cold processes per route:
-  - `/he`: Performance 94, Accessibility 100, median LCP 2.171 s
-    (2.408 / 2.142 / 2.171 s).
-  - `/he/services/acne`: Performance 93, Accessibility 100, median LCP 2.399 s
-    (2.417 / 2.399 / 2.370 s).
+  - `/he`: Performance 96, Accessibility 100, median LCP 2.140 s
+    (2.234 / 2.110 / 2.140 s).
+  - `/he/services/acne`: Performance 93, Accessibility 100, median LCP 2.371 s
+    (2.371 / 2.502 / 2.215 s).
 - Both medians pass the strict LCP < 2.5 s gate. The complete reproducible record is
   `docs/reports/smoke.md`.
 - The 12 live production captures for home, service and contact in HE/RU at mobile and desktop

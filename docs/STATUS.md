@@ -1,6 +1,6 @@
 # Project status
 
-Last verified: 2026-07-15 (Asia/Jerusalem)
+Last verified: 2026-07-15 20:52 (Asia/Jerusalem)
 
 ## Current outcome
 
@@ -11,21 +11,29 @@ requested; no catalog, checkout or payment flow is exposed.
 
 ## Production checkpoint
 
-| Field                           | Verified value                                          |
-| ------------------------------- | ------------------------------------------------------- |
-| Platform                        | Netlify                                                 |
-| Site ID                         | `9c89b30b-c062-4176-84dd-9f6f2673e5c2`                  |
-| Application deploy              | `6a57bd55f8f98c0009528c3d`                              |
-| Deploy state                    | `ready`                                                 |
-| Tested application commit       | `a9fdc259d2ab4f5aba85bcc1091db63cc50ee9df`              |
-| `main` comparison at smoke time | exact match                                             |
-| Public routes                   | 16/16 HTTP 200                                          |
-| Home mobile median              | Performance 94, Accessibility 100, LCP 2.171 s          |
-| Service mobile median           | Performance 93, Accessibility 100, LCP 2.399 s          |
-| Railway                         | N/A — no runtime is required while commerce is disabled |
+| Field                        | Verified value                                                               |
+| ---------------------------- | ---------------------------------------------------------------------------- |
+| Platform                     | Netlify                                                                      |
+| Site ID                      | `9c89b30b-c062-4176-84dd-9f6f2673e5c2`                                       |
+| Published application deploy | `6a57bd55f8f98c0009528c3d`                                                   |
+| Published deploy state       | `ready`                                                                      |
+| Published application commit | `a9fdc259d2ab4f5aba85bcc1091db63cc50ee9df`                                   |
+| `main` at this verification  | `48e3659866dc5f79dfa38d1f8e3f2a6361f44a16`                                   |
+| Exact live SHA vs `main`     | **MISMATCH — live is one documentation-only commit behind**                  |
+| Deploy-relevant tree vs main | match — no diff under `apps/web` or in `netlify.toml`                        |
+| Latest main production event | `6a57c0ed369e0e0008c5a32e`, raw API state `error`, not published             |
+| Latest event interpretation  | expected base-directory cancellation for an out-of-base documentation change |
+| Public endpoints             | 27/27 healthy: 26 HTTP 200 pages plus the working `/` redirect               |
+| Home mobile median           | Performance 96, Accessibility 100, LCP 2.140 s                               |
+| Service mobile median        | Performance 93, Accessibility 100, LCP 2.371 s                               |
+| Railway                      | N/A — no runtime is required while commerce is disabled                      |
 
-The later evidence commit contains documentation and screenshots only. The application checkpoint
-above is the exact code measured by `docs/reports/smoke.md`.
+Production is behind `main` at the commit-SHA level and this is intentional but explicit: commit
+`48e3659` contains only repository evidence outside Netlify's `apps/web` base directory. Netlify
+therefore canceled the build before the application plugin ran; the matching deploy preview is
+reported by GitHub as `Deploy Preview canceled.` The published application's deploy-relevant tree
+is identical to `main`, so this is not application-code staleness. `docs/reports/smoke.md` records
+both the raw mismatch and the healthy live result.
 
 ## Stage 1 tickets
 
@@ -50,7 +58,11 @@ above is the exact code measured by `docs/reports/smoke.md`.
 
 ## Broken or degraded
 
-- No broken or degraded public route was found in the final production smoke.
+- No broken public endpoint was found: all 27 checks passed, including the root redirect, legal
+  drafts and booking thank-you pages.
+- Deployment observability is mildly degraded: Netlify's public API labels the latest docs-only
+  production event `error`, even though it was an expected base-directory cancellation and no
+  deploy-relevant files changed. The published application itself remains `ready` and healthy.
 - Real WhatsApp/contact details, map, CMS media, analytics and Google booking are intentionally
   absent until dedicated, verified owner values are supplied. Their fail-closed placeholders are
   expected behavior, not incidents.
