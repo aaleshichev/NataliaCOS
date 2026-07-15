@@ -31,8 +31,8 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: "Rubik", "Rubik Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-brand: "Rubik", "Rubik Fallback", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
@@ -43,7 +43,6 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
 }
