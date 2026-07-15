@@ -15,11 +15,12 @@ Last verified: 2026-07-15
 | Canonical repository | `topbnia-prog/Natalya-Milner`                |
 | Production branch    | `main`                                       |
 
-The public Netlify site API showed deploy `6a5798da35542a00083e1d3f` in `ready` state at
-commit `73561eb5af67fbe0d55f7f53b92865c5d262b643`. That commit is the current `main` booking merge,
-which confirms that production auto-deploy from `main` is functioning. The public endpoint does not
-expose private repository/build connection fields, so a dashboard owner should still confirm the
-repository selector before changing the connection.
+The public Netlify site API showed final application deploy `6a57bd55f8f98c0009528c3d` in `ready`
+state at commit `a9fdc259d2ab4f5aba85bcc1091db63cc50ee9df`. That exact commit matched `main` during the
+production smoke checkpoint, confirming that auto-deploy from `main` is functioning. All 16 public
+HE/RU routes returned HTTP 200, and the committed three-cold-run Lighthouse gate passed on home and
+one service page. The public endpoint does not expose private repository/build connection fields,
+so a dashboard owner should still confirm the repository selector before changing the connection.
 
 The generated site name is safe but not branded. The owner may rename it to `natalya-milner` (or a
 similar available slug) in the same dedicated team; no custom domain has been purchased or attached.

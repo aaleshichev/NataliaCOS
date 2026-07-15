@@ -1,11 +1,11 @@
 # Stage 1 (MVP) summary
 
 Snapshot date: 2026-07-15
-Overall state: **partial — final integration and live performance evidence are still pending**
+Overall state: **Done in safe draft/mock mode**
 
-This summary was prepared from the per-ticket reports at source checkpoint `53d1606`. That source
-checkpoint is not presented as a production deploy identifier. T1.13 and the final live-site
-evidence must be completed before Stage 1 is marked closed.
+This summary was finalized from the per-ticket reports and the verified production application
+checkpoint `a9fdc259d2ab4f5aba85bcc1091db63cc50ee9df`. Netlify published that exact commit in ready
+deploy `6a57bd55f8f98c0009528c3d`; the committed live smoke and screenshot artifacts document it.
 
 ## Ticket status
 
@@ -23,13 +23,14 @@ evidence must be completed before Stage 1 is marked closed.
 | T1.10  | Done (engineering)          | Keyboard, focus, landmark, media-caption and reduced-motion pass; Lighthouse accessibility was 100 on the tested pages. Professional assistive-technology review remains an owner action.            |
 | T1.11  | Done (draft implementation) | Four bilingual legal routes, footer links and booking disclosures. Every document remains visibly marked draft and `noindex` pending owner/legal approval.                                           |
 | T1.12  | Done (code)                 | Safe site-wide business JSON-LD, exact visible FAQ schema, canonical/hreflang, robots and sitemap controls. Production indexing remains opt-in.                                                      |
-| T1.13  | Partial                     | Performance implementation, final integration, `T1.13.md`, production Lighthouse evidence and live observability artifacts remain to be completed. See the placeholder below.                        |
+| T1.13  | Done                        | Media remains fail-closed/lazy, site-wide client translation overhead and early RSC prefetch were removed, and production medians passed: LCP 2.171 s home / 2.399 s service, accessibility 100.     |
 | T1.14  | Done                        | Consent-first GA4/Meta skeleton, reversible preferences and typed privacy-safe events; no real IDs are committed.                                                                                    |
 | T1.15  | Done                        | One self-hosted Rubik family for Hebrew, Russian and Latin through `next/font`, with `display: swap`.                                                                                                |
 | T1.16  | Done in mock mode           | Native bilingual booking flow, server-only provider boundary, Google adapter, validation and conflict safeguards. Google activation requires dedicated credentials, approvals and real-calendar UAT. |
 
-There are no Stage 1 code tickets blocked in the current safe draft/mock state. T1.13 is incomplete,
-and real public activation depends on the owner actions below.
+There are no Stage 1 code tickets blocked in the current safe draft/mock state. Real public
+activation of owner data, media, indexing, analytics and Google booking depends on the owner
+actions below.
 
 ## Major outcomes
 
@@ -90,14 +91,12 @@ transactional database or distributed lock beyond the current MVP.
 - Source: `topbnia-prog/Natalya-Milner`, production branch `main`.
 - Build source of truth: root `netlify.toml`; base `apps/web`, command `npm run build`, publish
   `.next`, Node 22 and `@netlify/plugin-nextjs`.
-- `docs/reports/HOSTING.md` last verified a ready production deploy from `main` at
-  `73561eb5af67fbe0d55f7f53b92865c5d262b643`, confirming auto-deploy. It does **not** establish
-  that the later quality-pass source checkpoint in this summary is live.
+- The final application checkpoint was Netlify deploy `6a57bd55f8f98c0009528c3d`, state `ready`,
+  at commit `a9fdc259d2ab4f5aba85bcc1091db63cc50ee9df`; it exactly matched `main` during the live gate.
 - No dedicated Railway runtime is connected or needed while commerce is disabled. The old Vercel
   placeholder is stale and is not a Stage 1 target or blocker.
-- At this checkpoint, the required final `docs/STATUS.md`, live screenshot set and
-  `docs/reports/smoke.md` were not yet present. They belong to the final T1.13/production evidence
-  pass below.
+- Final evidence is committed in `docs/STATUS.md`, `docs/reports/smoke.md` and
+  `docs/reports/screenshots/2026-07-15/`.
 
 ## Owner actions and open decisions
 
@@ -156,26 +155,28 @@ with invented data.
 - Defer Railway, payment-processor, product, checkout and store-policy decisions until the owner
   deliberately starts the later commerce stage.
 
-## T1.13 and final production evidence — update after integration
+## T1.13 and final production evidence
 
-State at this snapshot: **pending**.
+State at this snapshot: **done**.
 
-Before changing T1.13 and the overall stage to done, the coordinator must:
-
-1. Integrate the performance changes and add an accurate `docs/reports/T1.13.md`.
-2. Pass targeted formatting, diff check, lint, typecheck, booking/SEO tests and a production build.
-3. Merge to `main`, wait for Netlify `ready`, and record the exact deployed commit without assuming
-   that the source branch is live.
-4. Run the committed smoke check against production, record every public route status and compare
-   Netlify's deployed SHA with `main`.
-5. Record repeatable mobile Lighthouse performance/accessibility results for home and one service
-   page, including the required LCP < 2.5 s evidence.
-6. Commit `docs/STATUS.md`, `docs/reports/smoke.md` and the required 12 live screenshots (home,
-   service and contacts × he/ru × mobile/desktop) with an index.
-7. Replace this placeholder, update the T1.13 row and change the overall state only if all evidence
-   is complete and truthful.
-
-No production SHA, Lighthouse result or live screenshot is claimed by this placeholder.
+- Integration PRs [#38](https://github.com/topbnia-prog/Natalya-Milner/pull/38),
+  [#39](https://github.com/topbnia-prog/Natalya-Milner/pull/39),
+  [#40](https://github.com/topbnia-prog/Natalya-Milner/pull/40) and
+  [#41](https://github.com/topbnia-prog/Natalya-Milner/pull/41) passed Web CI and were merged.
+- Netlify deploy `6a57bd55f8f98c0009528c3d` was `ready` at the exact tested application commit
+  `a9fdc259d2ab4f5aba85bcc1091db63cc50ee9df`, matching `main` at the smoke checkpoint.
+- All 16 public HE/RU MVP routes returned HTTP 200.
+- Lighthouse 12.8.2 mobile, three separate cold processes per route:
+  - `/he`: Performance 94, Accessibility 100, median LCP 2.171 s
+    (2.408 / 2.142 / 2.171 s).
+  - `/he/services/acne`: Performance 93, Accessibility 100, median LCP 2.399 s
+    (2.417 / 2.399 / 2.370 s).
+- Both medians pass the strict LCP < 2.5 s gate. The complete reproducible record is
+  `docs/reports/smoke.md`.
+- The 12 live production captures for home, service and contact in HE/RU at mobile and desktop
+  sizes are indexed in `docs/reports/screenshots/2026-07-15/index.md`.
+- No broken or degraded public route was found. Unverified external integrations remain deliberately
+  disabled rather than presented as live.
 
 ## Stage 2 boundary
 
