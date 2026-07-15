@@ -74,6 +74,7 @@ export function ServiceDetailPageContent({
             <VerifiedPhoto
               asset={visual.hero}
               locale={locale}
+              preload={service.slug === "laser-hair-removal"}
               sizes="(min-width: 1024px) 46vw, 100vw"
             />
           </figure>

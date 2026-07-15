@@ -35,7 +35,7 @@ export default async function CheckoutPage({ params }: CheckoutPageProps) {
 
   if (adapter.mode === "medusa") {
     return (
-      <main id="main-content" className="flex-1 bg-brand-gray">
+      <main data-fragment-focus id="main-content" className="flex-1 bg-brand-gray" tabIndex={-1}>
         {catalog.testCatalog ? <TestCatalogBanner copy={copy} /> : null}
         <section className="mx-auto w-full max-w-3xl ps-page pe-page py-section text-start">
           <div className="rounded-[2.5rem] bg-brand-white p-8 shadow-[0_1.5rem_5rem_rgba(31,51,49,0.08)] sm:p-12">
@@ -61,7 +61,7 @@ export default async function CheckoutPage({ params }: CheckoutPageProps) {
     ]);
 
   return (
-    <main id="main-content" className="flex-1 bg-brand-gray">
+    <main data-fragment-focus id="main-content" className="flex-1 bg-brand-gray" tabIndex={-1}>
       {catalog.testCatalog ? <TestCatalogBanner copy={copy} /> : null}
       <div className="mx-auto w-full max-w-4xl ps-page pe-page py-section">
         <CheckoutForm

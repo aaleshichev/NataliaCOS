@@ -51,7 +51,12 @@ export default async function ShopPage({ params }: ShopPageProps) {
 
   if (!adapter) {
     return (
-      <main id="main-content" className="flex-1 bg-brand-gray ps-page pe-page py-section">
+      <main
+        data-fragment-focus
+        id="main-content"
+        className="flex-1 bg-brand-gray ps-page pe-page py-section"
+        tabIndex={-1}
+      >
         <section className="mx-auto max-w-3xl rounded-[2.5rem] bg-brand-white p-8 text-start shadow-[0_1.5rem_5rem_rgba(31,51,49,0.08)] sm:p-12">
           <p className="text-caption font-semibold tracking-[0.18em] text-brand-turquoise-strong uppercase">
             {disabledCopy.disabledEyebrow}
@@ -83,7 +88,7 @@ export default async function ShopPage({ params }: ShopPageProps) {
   ];
 
   return (
-    <main id="main-content" className="flex-1 bg-brand-gray">
+    <main data-fragment-focus id="main-content" className="flex-1 bg-brand-gray" tabIndex={-1}>
       {catalog.testCatalog ? <TestCatalogBanner copy={copy} /> : null}
       <section className="mx-auto grid w-full max-w-[90rem] items-center gap-10 ps-page pe-page py-section lg:grid-cols-[minmax(0,1fr)_minmax(20rem,0.8fr)]">
         <div className="text-start">

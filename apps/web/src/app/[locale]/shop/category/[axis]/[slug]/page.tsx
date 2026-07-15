@@ -8,6 +8,7 @@ import { ProductFromNatalya } from "@/components/commerce/product-from-natalya";
 import { TestCatalogBanner } from "@/components/commerce/test-catalog-banner";
 import { getCommerceCopy } from "@/content/commerce";
 import { isStorefrontLocale } from "@/content/storefront";
+import { verifiedPublicContent } from "@/content/verified-content";
 import { getCommerceStoreAdapter } from "@/lib/commerce";
 import {
   findCommerceCategory,
@@ -54,14 +55,17 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
   const filters = readCatalogFilters(rawSearchParams);
   const products = productsForCategory(catalog, category, filters);
   const resetPath = `/shop/category/${axis}/${slug}`;
-  const whatsappUrl = buildWhatsAppUrl("+972 54-350-0500", copy.askWhatsAppMessage);
+  const whatsappUrl = buildWhatsAppUrl(
+    verifiedPublicContent.contact.whatsappPhone,
+    copy.askWhatsAppMessage,
+  );
   const natalyaText = {
     he: getCommerceCopy("he", catalogState).askBody,
     ru: getCommerceCopy("ru", catalogState).askBody,
   };
 
   return (
-    <main id="main-content" className="flex-1 bg-brand-gray">
+    <main data-fragment-focus id="main-content" className="flex-1 bg-brand-gray" tabIndex={-1}>
       {catalog.testCatalog ? <TestCatalogBanner copy={copy} /> : null}
       <section className="mx-auto grid w-full max-w-[90rem] items-center gap-8 ps-page pe-page py-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:py-16">
         <div className="text-start">
@@ -81,6 +85,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
           alt={copy.editorialAlt}
           className="aspect-[4/3] w-full rounded-[2rem] object-cover"
           height={600}
+          preload
           sizes="(min-width: 1024px) 22rem, 100vw"
           src="/photos/natalya-product-consultation.webp"
           width={800}

@@ -63,6 +63,13 @@ export function CartPageClient({
   const shippingRemaining = Math.max(0, shippingThreshold - subtotal);
   const shippingProgress =
     shippingThreshold > 0 ? Math.min(100, Math.round((subtotal / shippingThreshold) * 100)) : 0;
+  const shippingProgressLabel =
+    shippingRemaining > 0
+      ? detail.freeShippingRemaining.replace(
+          "{amount}",
+          formatCommerceMoney({ amount: shippingRemaining, currencyCode: "ils" }, locale),
+        )
+      : detail.freeShippingQualified;
   const hasMissingGiftPersonalization = lines.some(
     (line) =>
       line.product.metadata.productKind === "gift-card" &&
@@ -203,18 +210,9 @@ export function CartPageClient({
         <p className="mt-4 text-sm leading-6 text-brand-ink-muted">{detail.testDelivery}</p>
         {catalog.policy ? (
           <div className="mt-5">
-            <p className="text-sm font-semibold">
-              {shippingRemaining > 0
-                ? detail.freeShippingRemaining.replace(
-                    "{amount}",
-                    formatCommerceMoney({ amount: shippingRemaining, currencyCode: "ils" }, locale),
-                  )
-                : detail.freeShippingQualified}
-            </p>
+            <p className="text-sm font-semibold">{shippingProgressLabel}</p>
             <div
-              aria-label={
-                shippingRemaining > 0 ? detail.freeShippingRemaining : detail.freeShippingQualified
-              }
+              aria-label={shippingProgressLabel}
               aria-valuemax={100}
               aria-valuemin={0}
               aria-valuenow={shippingProgress}

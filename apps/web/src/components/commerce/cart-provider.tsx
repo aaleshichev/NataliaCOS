@@ -1,14 +1,23 @@
 "use client";
 
-import { createContext, useContext, useMemo, useState, useSyncExternalStore } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 import type { GiftCardPersonalizationInput } from "@/lib/commerce/types";
+import {
+  cartLinesMatch,
+  reconcileCartLines,
+  type CartVariantContract,
+  type StoredCartLine,
+} from "@/lib/commerce/cart-reconciliation";
 
-export type CartLine = {
-  handle: string;
-  variantId: string;
-  quantity: number;
-};
+export type CartLine = StoredCartLine;
 
 export type GiftCardPersonalization = GiftCardPersonalizationInput;
 
@@ -81,14 +90,34 @@ function parseStoredCart(raw: string | null): CartLine[] {
   }
 }
 
-export function CartProvider({ children }: { children: React.ReactNode }) {
+export function CartProvider({
+  children,
+  validVariants,
+}: {
+  children: React.ReactNode;
+  validVariants: readonly CartVariantContract[];
+}) {
   const snapshot = useSyncExternalStore(subscribeToCart, getCartSnapshot, () => SERVER_SNAPSHOT);
   const hydrated = snapshot !== SERVER_SNAPSHOT;
-  const items = useMemo(() => (hydrated ? parseStoredCart(snapshot) : []), [hydrated, snapshot]);
+  const storedItems = useMemo(
+    () => (hydrated ? parseStoredCart(snapshot) : []),
+    [hydrated, snapshot],
+  );
+  const items = useMemo(
+    () => reconcileCartLines(storedItems, validVariants),
+    [storedItems, validVariants],
+  );
   const [giftPersonalizations, setGiftPersonalizations] = useState<GiftCardPersonalization[]>([]);
 
+  useEffect(() => {
+    if (!hydrated || cartLinesMatch(storedItems, items)) return;
+
+    writeStoredCart(items);
+  }, [hydrated, items, storedItems]);
+
   const updateItems = (update: (current: readonly CartLine[]) => CartLine[]) => {
-    writeStoredCart(update(parseStoredCart(getCartSnapshot())));
+    const current = reconcileCartLines(parseStoredCart(getCartSnapshot()), validVariants);
+    writeStoredCart(reconcileCartLines(update(current), validVariants));
   };
 
   const value: CartContextValue = {

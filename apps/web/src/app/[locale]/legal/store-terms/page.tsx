@@ -19,7 +19,12 @@ export default async function StoreTermsPage({ params }: StoreTermsPageProps) {
   const commerceEnabled = commerceIsEnabled();
 
   return (
-    <main id="main-content" className="flex-1 bg-brand-gray ps-page pe-page py-section">
+    <main
+      data-fragment-focus
+      id="main-content"
+      className="flex-1 bg-brand-gray ps-page pe-page py-section"
+      tabIndex={-1}
+    >
       <div className="mx-auto max-w-4xl text-start">
         <aside className="rounded-2xl border-2 border-amber-800/30 bg-amber-50 p-4 font-semibold text-amber-950">
           TEST · DRAFT · NOINDEX

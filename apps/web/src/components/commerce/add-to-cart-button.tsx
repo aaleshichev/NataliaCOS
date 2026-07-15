@@ -13,11 +13,13 @@ export type AddToCartCopy = Pick<
 
 export function AddToCartButton({
   copy,
+  compact = false,
   handle,
   unavailable,
   variantId,
 }: {
   copy: AddToCartCopy;
+  compact?: boolean;
   handle: string;
   unavailable: boolean;
   variantId: string;
@@ -28,11 +30,19 @@ export function AddToCartButton({
   const statusId = useId();
 
   return (
-    <div className="grid gap-3" data-testid="add-to-cart">
-      <label className="grid gap-2 text-sm font-semibold" htmlFor={`${statusId}-quantity`}>
-        {copy.quantityLabel}
+    <div
+      className={compact ? "grid grid-cols-[auto_minmax(0,1fr)] items-end gap-2" : "grid gap-3"}
+      data-testid={compact ? "mobile-add-to-cart" : "add-to-cart"}
+    >
+      <label
+        className={
+          compact ? "grid gap-1 text-sm font-semibold" : "grid gap-2 text-sm font-semibold"
+        }
+        htmlFor={`${statusId}-quantity`}
+      >
+        <span className={compact ? "sr-only" : undefined}>{copy.quantityLabel}</span>
         <select
-          className="min-h-11 w-24 rounded-xl border border-brand-ink/20 bg-brand-white px-3"
+          className={`${compact ? "w-16" : "w-24"} min-h-11 rounded-xl border border-brand-ink/20 bg-brand-white px-3`}
           disabled={unavailable}
           id={`${statusId}-quantity`}
           onChange={(event) => setQuantity(Number(event.target.value))}
@@ -58,7 +68,9 @@ export function AddToCartButton({
       </button>
       <p
         aria-live="polite"
-        className="min-h-6 text-sm font-semibold text-brand-turquoise-strong"
+        className={
+          compact ? "sr-only" : "min-h-6 text-sm font-semibold text-brand-turquoise-strong"
+        }
         id={statusId}
       >
         {status}

@@ -7,6 +7,7 @@ import { TestCatalogBanner } from "@/components/commerce/test-catalog-banner";
 import { getCommerceCopy } from "@/content/commerce";
 import { getCommerceDetailCopy } from "@/content/commerce-detail";
 import { isStorefrontLocale } from "@/content/storefront";
+import { verifiedPublicContent } from "@/content/verified-content";
 import { getCommerceStoreAdapter } from "@/lib/commerce";
 import { transactionalCommercePageMetadata } from "@/lib/commerce/page-metadata";
 import { buildWhatsAppUrl } from "@/lib/whatsapp/url";
@@ -33,14 +34,17 @@ export default async function CartPage({ params }: CartPageProps) {
   const catalogState = catalog.testCatalog ? "test" : "live";
   const copy = getCommerceCopy(locale, catalogState);
   const detail = getCommerceDetailCopy(locale, catalogState);
-  const whatsappUrl = buildWhatsAppUrl("+972 54-350-0500", detail.cartWhatsAppMessage);
+  const whatsappUrl = buildWhatsAppUrl(
+    verifiedPublicContent.contact.whatsappPhone,
+    detail.cartWhatsAppMessage,
+  );
   const natalyaText = {
     he: getCommerceDetailCopy("he", catalogState).cartNatalyaText,
     ru: getCommerceDetailCopy("ru", catalogState).cartNatalyaText,
   };
 
   return (
-    <main id="main-content" className="flex-1 bg-brand-gray">
+    <main data-fragment-focus id="main-content" className="flex-1 bg-brand-gray" tabIndex={-1}>
       {catalog.testCatalog ? <TestCatalogBanner copy={copy} /> : null}
       <div className="mx-auto w-full max-w-[90rem] ps-page pe-page py-section">
         <CartPageClient

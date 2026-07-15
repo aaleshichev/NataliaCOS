@@ -30,7 +30,12 @@ export default async function ThankYouPage({ params, searchParams }: ThankYouPag
   };
 
   return (
-    <main id="main-content" className="flex-1 bg-brand-pink/40 ps-page pe-page py-section">
+    <main
+      data-fragment-focus
+      id="main-content"
+      className="flex-1 bg-brand-pink/40 ps-page pe-page py-section"
+      tabIndex={-1}
+    >
       <div className="mx-auto grid w-full max-w-[90rem] gap-10">
         <section className="mx-auto w-full max-w-3xl rounded-[2.5rem] bg-brand-white p-8 text-start shadow-[0_1.5rem_5rem_rgba(31,51,49,0.1)] sm:p-12">
           {adapter.mode === "mock" ? (
