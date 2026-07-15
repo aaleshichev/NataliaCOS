@@ -128,6 +128,32 @@ End every session by refreshing `docs/STATUS.md`, live screenshots
 category + product page from the preview with the flag on), and
 `docs/reports/smoke.md`. The reviewer sees only the repository.
 
+## Railway: owner authorization granted (2026-07-16)
+
+The owner confirmed the existing Railway account (the one your CLI is
+already authenticated to per `docs/reports/T0.8.md`) is approved for
+this project. You may now CREATE the Railway project yourself:
+
+1. `railway whoami` / `railway list` — record which account you're on
+   and confirm the project doesn't already exist under another name.
+2. Create the project (`natalya-milner-commerce`) with the managed
+   Postgres service named `Postgres` and the Medusa service from this
+   repo, root `/commerce`, exactly per `commerce/RAILWAY.md`.
+3. Generate the Railway domain, set the documented variables (generate
+   fresh `JWT_SECRET`/`COOKIE_SECRET`; never commit values), deploy,
+   and verify `/health`, `/app` (Medusa Admin), `/store/regions`.
+4. Put the backend URL + publishable key into the Netlify env
+   (`NEXT_PUBLIC_MEDUSA_BACKEND_URL`, `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY`)
+   so the shop feature flag can activate on preview/production as
+   designed.
+5. Record everything (account, project name, service IDs, domain, env
+   var NAMES only) in `docs/reports/HOSTING.md` and `docs/STATUS.md`,
+   including the billing plan you found on the account — the owner
+   should see the cost implication explicitly.
+
+Still forbidden: changing the account's billing plan yourself, buying
+domains, wiring a real payment processor.
+
 ## Hard constraints (unchanged)
 
 - No secrets in the repo; env only.

@@ -30,9 +30,9 @@ NODE_ENV=production
 RAILPACK_NODE_VERSION=22
 MEDUSA_WORKER_MODE=shared
 DISABLE_MEDUSA_ADMIN=false
-STORE_CORS=https://natalya-milner.vercel.app
+STORE_CORS=https://helpful-gumdrop-34d290.netlify.app
 ADMIN_CORS=https://${{RAILWAY_PUBLIC_DOMAIN}}
-AUTH_CORS=https://natalya-milner.vercel.app,https://${{RAILWAY_PUBLIC_DOMAIN}}
+AUTH_CORS=https://helpful-gumdrop-34d290.netlify.app,https://${{RAILWAY_PUBLIC_DOMAIN}}
 MEDUSA_BACKEND_URL=https://${{RAILWAY_PUBLIC_DOMAIN}}
 JWT_SECRET=<generate-a-unique-random-32-byte-or-longer-secret>
 COOKIE_SECRET=<generate-a-different-random-32-byte-or-longer-secret>
@@ -63,9 +63,9 @@ After the first successful deployment:
 1. Open `/app` on the Railway domain and confirm the Medusa Admin loads.
 2. Confirm the `pp_system_default` payment provider is enabled for the Israel
    region.
-3. Copy the generated publishable API key to Vercel as
+3. Copy the generated publishable API key to Netlify as
    `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY`.
-4. Set `NEXT_PUBLIC_MEDUSA_BACKEND_URL` in Vercel to the Railway HTTPS domain
+4. Set `NEXT_PUBLIC_MEDUSA_BACKEND_URL` in Netlify to the Railway HTTPS domain
    and redeploy the storefront.
 5. Verify `/health`, `/store/regions`, cart creation, and a manual test order.
 
