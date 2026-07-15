@@ -1,182 +1,140 @@
-# Next Task for Codex — Stage 1 (MVP)
+# Next Task for Codex — Stage 2: Real Content + Full Shop
 
-> This file is the current, standing instruction for Codex in this
-> repository. Stage 0 (issues #1–#8) is done — see `docs/reports/T0.*.md`.
-> Do not redo Stage 0 work. When Stage 1 is fully done, write the final
-> summary (see "When Stage 1 is done") and stop — the human/Claude updates
-> this file with the next assignment.
+> Standing instruction. Stage 1 (MVP) is done — see
+> `docs/reports/STAGE1-SUMMARY.md`. The owner has now re-prioritized:
+> **real content integration and the complete product shop come first**;
+> the conversion features (quiz, lead magnet, problem pages) move to a
+> later stage. When this stage is done, write
+> `docs/reports/STAGE2-SUMMARY.md` and stop.
 
 ## Read first, in this order
 
-1. `CLAUDE.md` — stack, engineering rules, task-report convention, and the
-   decisions that are NOT yours (payment processor, Railway/Vercel
-   accounts and billing, domain, marketing tools, real ad-pixel IDs,
-   final legal copy).
-2. `docs/reports/T0.*.md` — what Stage 0 already built and the open
-   questions it left (e.g. T0.7 Vercel scope is still pending owner
-   action — do not try to fix that yourself).
-3. `docs/ARCHITECTURE.md` — Next.js + Sanity + self-hosted Medusa on
-   Railway, i18n (he RTL default + ru), video strategy, content model.
-4. `docs/DESIGN.md` — **mandatory for every UI ticket in this stage.**
-   Photo treatment, palette rules, the circular "От Натальи" component
-   spec, per-block placement rules, typography (Rubik).
-5. `docs/TASKS.md` — full backlog; this stage is T1.1–T1.15.
-6. `docs/BRIEF.md` — source brand book for copy tone and page content.
+1. `CLAUDE.md` — rules, report convention, principal-only decisions.
+2. `docs/STATUS.md` + `docs/reports/STAGE1-SUMMARY.md` — where the
+   project stands.
+3. **`docs/CONTENT.md` — NEW. Confirmed real clinic data (phone, email,
+   socials, taglines) and the photo inventory with a usage map. This is
+   the single source of truth for what may go live; anything not listed
+   there stays a fail-closed placeholder.**
+4. **`docs/SHOP.md` — NEW. The complete shop specification: catalog
+   structure, product-page anatomy, Medusa↔Sanity data split,
+   bundles, cart/checkout. Every shop ticket builds against it.**
+5. `docs/DESIGN.md` — photo treatment and placement rules; §1–§3 are
+   now directly actionable because real photos exist.
+6. `docs/ARCHITECTURE.md`, `docs/TASKS.md`, `docs/BRIEF.md` — as before.
 
-## How to work: subagents and parallel streams
+## Photos: how you receive them and what to do
 
-Use subagents (parallel worker tasks) where the dependency graph allows.
-Suggested split — one subagent per stream, streams run in parallel:
+- The owner supplies original photos directly in your session, and the
+  clinic's public listing https://easy.co.il/en/page/26527608 is an
+  owner-approved source for additional clinic photos.
+- Commit originals to `assets/photos/` with descriptive names
+  (`natalya-portrait-sofa.jpg`, `laser-procedure.jpg`, ...). Serve
+  optimized derivatives (AVIF/WebP via `next/image`), never the raw
+  originals directly on pages.
+- Apply ONE consistent warm color treatment to the whole set before
+  integration (DESIGN.md §1.1). Set focal points manually per crop —
+  the circular FromNatalyaBlock crop of the portrait (P1) and mobile
+  hero crops must never cut the face.
+- Localized `alt` (he/ru) for every image. No stock people, ever.
 
-- **Stream A — Content schemas (do first, it unblocks B and C):**
-  T1.1 — Sanity schemas: `service`, `fromNatalyaBlock`, `legalPage`,
-  FAQ inside `service`. Localized he/ru fields, same-document pattern
-  as `siteSettings`.
-- **Stream B — Design system:** T1.15 (Rubik font, he+ru, via
-  `next/font`, self-hosted) → then T1.3 (`FromNatalyaBlock` component:
-  circular photo/video, first-person text, SVG signature placeholder,
-  brand frame; one component, 7 placement contexts — follow
-  `docs/DESIGN.md` §3.3 exactly: fixed diameter per breakpoint, one
-  accent color for the ring, identical crop standard).
-- **Stream C — Pages (needs A's schemas; can start on layout/markup with
-  mocked data in parallel):**
-  - T1.2 home page hero (Type A background video pattern with a
-    placeholder clip, text overlay with RTL-aware negative space,
-    CTA — see `docs/DESIGN.md` §3.1),
-  - T1.4 services overview + 3–4 service detail pages (video facade,
-    FAQ block, FromNatalyaBlock, CTA),
-  - T1.5 about/philosophy page + trust shelf (certificates),
-  - T1.6 contacts page (map embed, tel:/mailto:, socials).
-- **Stream D — Global components:** T1.7, T1.8 (superseded), T1.14 —
-  **done** (PR #35 merged). New in this stream:
-  - **T1.16 🔒 custom booking module** — the owner decided against
-    Calendly/Acuity; we build our own booking with Google Calendar as
-    the availability source. Full spec: `docs/ARCHITECTURE.md` §Запись
-    на приём. `CalendarProvider` adapter (mock + google), server-side
-    route handlers (no Google keys in the client), service→date→slot→
-    contact flow, double-booking guard, slot rules in config,
-    thank-you page with FromNatalyaBlock, he/ru. Build and verify
-    everything against the mock provider — Google Cloud credentials
-    and calendar choice are the principal's; wire the booking UI into
-    the existing booking CTAs from PR #35.
-- **Stream E — Quality gates (after C lands; run as a final sequential
-  pass, not parallel with each other):**
-  - T1.9 he/ru + RTL pass on every page,
-  - T1.10 accessibility pass (alt, contrast, keyboard nav, skip links,
-    הצהרת נגישות page),
-  - T1.11 legal pages (draft copy — flag for principal sign-off),
-  - T1.12 JSON-LD LocalBusiness/MedicalBusiness,
-  - T1.13 performance pass (lazy images, facades, LCP < 2.5s mobile).
+## Work streams (subagents, parallel where the graph allows)
 
-Coordination rules for subagents:
+### Stream CONTENT (design-critical — strongest design effort here)
 
-- Each subagent works on its own branch/PR; merge order A → (B, C, D in
-  any order) → E.
-- Subagents must not edit the same files concurrently; shared files
-  (layout, globals.css, messages/*.json) belong to Stream B until it
-  merges, then to whoever needs them next.
-- Every subagent's work still goes through CI (lint, typecheck, build)
-  before merge.
+- **TC.1 Photo integration.** Per the usage map in `docs/CONTENT.md`:
+  P1 portrait becomes the home hero (replacing the geometric
+  placeholder until a hero video exists), the dominant About portrait,
+  and the FromNatalyaBlock circular photo (all placements). P2–P5 go to
+  their mapped slots. The hero must be re-art-directed around the real
+  photo: text overlay on the calm side of the frame per locale
+  direction (DESIGN.md §3.1), scrim only as needed for contrast, and
+  the photo color-matched to the brand palette. Verify rendered result
+  at 390px and desktop, he+ru. This page is the brand's face — iterate
+  until it genuinely looks like the design was built around this
+  photograph, not like a photo dropped into a template.
+- **TC.2 Verified contacts activation.** From `docs/CONTENT.md` wire
+  through the existing fail-closed config: phone +972 54-350-0500
+  (tel: link), email naleshic@gmail.com, WhatsApp wa.me/972543500500
+  (floating button becomes ACTIVE on all pages with per-page prefilled
+  text), Facebook + Instagram links, taglines he/ru in the hero.
+  Trust signals (96% recommend / 18 reviews / 6.2K followers) via
+  config values, not hardcoded copy. Exact address, hours, and prices
+  remain unverified — keep their fail-closed placeholders.
+- **TC.3 Laser hair removal service page.** New fifth service
+  («Лазерная эпиляция / הסרת שיער בלייזר»), same template as the
+  other services (video facade slot, FAQ, FromNatalyaBlock, booking
+  CTA), P5 photo as the page's visual. First-person copy, both
+  locales, no medical guarantees. Also add it to the home services
+  grid and the booking module's service list.
 
-## Design requirements (do not skip)
+### Stream SHOP (build fully; live activation stays gated)
 
-- `docs/DESIGN.md` governs all UI built in this stage, even with
-  placeholder assets. Placeholders must respect the real constraints:
-  circular crop standard for FromNatalyaBlock, negative space for hero
-  overlay, neutral UI (no brand frames) in the before/after gallery.
-- No stock photos of people anywhere — use neutral geometric/blurred
-  placeholders clearly marked as placeholders until Natalya's real
-  photos arrive (T-DESIGN.1 in `docs/DESIGN.md` is still open).
-- Hero, FromNatalyaBlock, and service pages are the design-critical
-  surface of this brand ("личное внимание" is the product). Put your
-  strongest design effort there; check the rendered result at mobile
-  and desktop widths, both locales, before calling them done.
-- All copy in Natalya's first-person voice (`docs/BRIEF.md` §6.4.3), in
-  both languages, no medical guarantees, no fake urgency — even in
-  placeholder copy.
+Implement `docs/TASKS.md` T3.1–T3.6 exactly per `docs/SHOP.md`:
 
-## Live-site observability for the reviewer (required, every session)
+- **T3.1** Medusa product metadata (`videoReviewUrl`, `whyIRecommend`,
+  `skinConcernTags`, `brand`, `natalyaChoice`) + Sanity
+  `productEnrichment` schema linked by Medusa handle.
+- **T3.2** Category pages: two-axis navigation (brand / skin concern),
+  filters, category intro slot, P3 photo where mapped.
+- **T3.3** Product page exactly per SHOP.md §2 (gallery, price in ₪,
+  sticky add-to-cart on mobile, video facade slot, «Почему я
+  рекомендую» FromNatalyaBlock, ingredients/usage/contraindications
+  accordion, product FAQ + FAQPage JSON-LD, curated cross-sell,
+  delivery/returns block, `Product`+`Offer` JSON-LD).
+- **T3.4** Cart + checkout fully on our domain via Medusa Store API,
+  mock payment provider, FromNatalyaBlock in cart, free-shipping
+  progress bar, thank-you page.
+- **T3.5** Longevity bundles with honest price anchoring (sum of
+  components computed from live prices).
+- **T3.6** Gift cards (Medusa native) with a purchase page.
 
-The reviewer (Claude) audits this project from the repository only — it
-cannot open external URLs. Anything that exists only "online" is
-invisible to review until you commit evidence of it. Therefore, at the
-END of every working session (not per-commit), update and commit:
+Shop go-live gating: build against a local/dev Medusa with a clearly
+marked TEST catalog (realistic Mesoestetic/Korean-cosmetics-shaped test
+products, no invented claims about real products). The shop routes ship
+behind a feature flag: enabled when `NEXT_PUBLIC_COMMERCE_URL` (and the
+publishable key) are configured, otherwise the current noncommercial
+stub stays. Going truly live still requires the principal: Railway
+project (T0.8 config is ready), real catalog entered by Natalya, and a
+payment processor decision. State this in your reports; do not fake a
+live shop.
 
-1. **`docs/STATUS.md`** — the always-current snapshot, overwritten each
-   session:
-   - live production URL(s) and which commit SHA is currently deployed;
-   - deploy state (green/failed) for Netlify and Railway (when it exists);
-   - table of Stage 1 tickets: done / in progress / blocked;
-   - pending owner actions (accounts, credentials, content);
-   - anything broken or degraded on the live site right now.
-2. **`docs/reports/screenshots/<YYYY-MM-DD>/`** — screenshots of the
-   LIVE production site (not localhost): home, one service page,
-   contacts — each in `he` and `ru`, mobile (390px) and desktop widths.
-   Use Playwright/Chromium. Name files clearly
-   (`home-he-mobile.png`, ...). Add an `index.md` with one line per
-   screenshot noting anything unexpected. Keep only the latest two
-   date-folders; delete older ones in the same commit.
-3. **`docs/reports/smoke.md`** — output of a smoke check against the
-   live site: HTTP status for each public route (`/he`, `/ru`,
-   `/he/services`, each service slug, `/he/about`, `/he/contact`),
-   the deployed commit SHA (compare against `main`), plus Lighthouse
-   mobile scores (performance + accessibility) for home and one
-   service page. A simple script in `scripts/smoke.mjs` is fine —
-   commit the script too so the check is reproducible.
+### Stream QA (after both streams merge)
 
-If the live site is behind `main` (stale deploy) or any route is
-broken, say so in `docs/STATUS.md` explicitly — never let the reviewer
-discover it from a user's phone screenshot.
+- Full locale/RTL + accessibility + performance pass over everything
+  new (shop pages included; LCP < 2.5s target holds — careful with the
+  new hero photo: preload it, size it correctly, keep priority hints).
+- Update smoke script routes (new service page, shop routes when the
+  flag is on in preview) and refresh all observability evidence.
 
-## Reports — where and how to write them (required)
+## Quality bar («чтобы всё получилось идеально»)
 
-- One report per ticket: `docs/reports/T1.<n>.md`, template in
-  `CLAUDE.md` §Task Reports. Committed in the same PR as the work.
-  A ticket without a report is not done.
-- Subagents write the reports for their own tickets; you (the
-  coordinating agent) verify each report exists and is accurate before
-  merging that PR.
-- When the whole stage is done, additionally write
-  `docs/reports/STAGE1-SUMMARY.md`: which tickets are done / partial /
-  blocked, every open question collected from the per-ticket reports,
-  and what owner actions are pending (Vercel scope, Sanity project ID,
-  Railway project, booking account, processor choice). This summary is
-  what Claude reads first when reviewing your work — keep it complete
-  and honest.
-- Update/close the matching GitHub issue for every ticket.
+- The reviewer will compare screenshots against `docs/DESIGN.md` and
+  `docs/SHOP.md` section by section. Deviations need a written reason
+  in the ticket report, not silence.
+- Design-critical surfaces (home hero with P1, product page, cart) get
+  the same treatment as Stage 1's best work: check rendered output at
+  both widths, both locales, before calling done.
+- Copy: first person, warm, honest; no urgency theater, no medical
+  guarantees; he and ru are equals — never machine-translate one from
+  the other without adapting tone.
+- Every ticket: report in `docs/reports/<id>.md`; stage end:
+  `docs/reports/STAGE2-SUMMARY.md`.
 
-## Hosting note (supersedes T0.7 / issue #7)
+## Live-site observability for the reviewer (unchanged, required)
 
-The working deploy target is **Netlify** (`netlify.toml`), because
-Vercel's free tier forbids commercial sites and Netlify's free tier
-allows them. The old natalya-milner.vercel.app placeholder is stale —
-don't maintain it. Required from you:
+End every session by refreshing `docs/STATUS.md`, live screenshots
+(`docs/reports/screenshots/<date>/` — now also include the shop
+category + product page from the preview with the flag on), and
+`docs/reports/smoke.md`. The reviewer sees only the repository.
 
-- Make sure the Netlify site auto-deploys from `main` of
-  `topbnia-prog/Natalya-Milner`, so the owner always sees the current
-  state of the site.
-- Record the Netlify site URL and configuration in
-  `docs/reports/HOSTING.md` (which Netlify account/team owns it, build
-  settings, env vars set — names only, no values). This was missed when
-  `netlify.toml` was added; fix it now.
-- Any future hosting/platform change must be documented in a report in
-  the same PR — silent infrastructure changes are not acceptable.
+## Hard constraints (unchanged)
 
-## Hard constraints (unchanged from Stage 0)
-
-- No secrets in the repo. `.env.local` (gitignored) + platform env only.
-- No real accounts/purchases: Vercel scope, Railway project, Sanity
-  project ID, booking account, payment processor, domain, ad accounts —
-  all pending owner action; build behind env/config and note it in the
-  report.
-- Every page ships in Hebrew (RTL) and Russian; don't merge one-language
-  pages.
-- Every image has `alt`; videos need captions (he/ru) before real
-  content ships (placeholder clips are exempt but the caption slot must
-  exist).
-
-## When Stage 1 is done
-
-Stop. Write `docs/reports/STAGE1-SUMMARY.md` as described above. Do not
-start Stage 2 (quiz, lead magnet, problem pages) until this file is
-updated to point at it.
+- No secrets in the repo; env only.
+- Principal-only: Railway project creation/funding, payment processor,
+  Google/Sanity/analytics accounts, domain, final legal copy, final
+  prices. Build behind flags/mocks and flag pending actions.
+- Both locales for every page; localized alt for every image; captions
+  slots for video.
+- Publication rules of `docs/CONTENT.md`: only confirmed data goes
+  live; everything else stays fail-closed.
