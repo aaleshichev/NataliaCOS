@@ -8,4 +8,8 @@ export const structure: StructureResolver = (S) =>
         .id("siteSettings")
         .title("Site settings")
         .child(S.document().schemaType("siteSettings").documentId("siteSettings")),
+      S.divider(),
+      S.documentTypeListItem("service").title("Services"),
+      S.documentTypeListItem("fromNatalyaBlock").title("From Natalya blocks"),
+      S.documentTypeListItem("legalPage").title("Legal pages"),
     ]);

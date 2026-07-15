@@ -1,3 +1,31 @@
+import { beforeAfterCase } from "./beforeAfterCase";
+import { fromNatalyaBlock } from "./fromNatalyaBlock";
+import { legalPage } from "./legalPage";
+import { captionTracks } from "./objects/captionTracks";
+import { circularMedia } from "./objects/circularMedia";
+import { faqItem } from "./objects/faqItem";
+import {
+  localizedPortableText,
+  localizedSlug,
+  localizedString,
+  localizedText,
+} from "./objects/localized";
+import { videoFacade } from "./objects/videoFacade";
+import { service } from "./service";
 import { siteSettings } from "./siteSettings";
 
-export const schemaTypes = [siteSettings];
+export const schemaTypes = [
+  localizedString,
+  localizedText,
+  localizedPortableText,
+  localizedSlug,
+  captionTracks,
+  circularMedia,
+  faqItem,
+  videoFacade,
+  siteSettings,
+  beforeAfterCase,
+  service,
+  fromNatalyaBlock,
+  legalPage,
+];
