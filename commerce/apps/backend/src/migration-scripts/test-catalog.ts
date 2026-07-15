@@ -25,6 +25,16 @@ export const CANONICAL_TEST_PRODUCT_HANDLES = [
 export type TestCatalogProductHandle =
   (typeof CANONICAL_TEST_PRODUCT_HANDLES)[number];
 
+export interface TestCatalogProductVariantSeed {
+  variantId: string;
+  sku: string;
+  title: LocalizedEditorialText;
+  price: {
+    currencyCode: "ils";
+    amount: number;
+  };
+}
+
 export interface TestCatalogProductSeed {
   handle: TestCatalogProductHandle;
   sku: string;
@@ -38,6 +48,7 @@ export interface TestCatalogProductSeed {
   inventoryQuantity: number;
   categoryHandles: string[];
   metadata: NatalyaProductMetadata;
+  variants?: readonly TestCatalogProductVariantSeed[];
 }
 
 const testDescription: LocalizedEditorialText = {
@@ -324,20 +335,20 @@ export const TEST_CATALOG_PRODUCTS = [
   },
   {
     handle: "test-gift-card",
-    sku: "TEST-GIFT-CARD-001",
+    sku: "TEST-GIFT-CARD-300",
     title: {
       he: "[TEST] כרטיס מתנה לדוגמה",
       ru: "[TEST] Образец подарочной карты",
     },
     description: testDescription,
-    price: { currencyCode: "ils", amount: 250 },
+    price: { currencyCode: "ils", amount: 300 },
     manageInventory: false,
     inventoryQuantity: 0,
     categoryHandles: ["gift-cards"],
     metadata: createTestProductMetadata({
       brand: "mesoestetic",
       skinConcernTags: [],
-      skinTypeTags: [],
+      skinTypeTags: ["all-skin-types"],
       natalyaChoice: false,
       productKind: "gift-card",
       ...createTestEditorialMetadata({
@@ -345,5 +356,25 @@ export const TEST_CATALOG_PRODUCTS = [
         ru: "[TEST] Образец подарочной карты",
       }),
     }),
+    variants: [
+      {
+        variantId: "variant_test_gift_card_200",
+        sku: "TEST-GIFT-CARD-200",
+        title: { he: "שובר ₪200", ru: "Сертификат ₪200" },
+        price: { currencyCode: "ils", amount: 200 },
+      },
+      {
+        variantId: "variant_test_gift_card_300",
+        sku: "TEST-GIFT-CARD-300",
+        title: { he: "שובר ₪300", ru: "Сертификат ₪300" },
+        price: { currencyCode: "ils", amount: 300 },
+      },
+      {
+        variantId: "variant_test_gift_card_500",
+        sku: "TEST-GIFT-CARD-500",
+        title: { he: "שובר ₪500", ru: "Сертификат ₪500" },
+        price: { currencyCode: "ils", amount: 500 },
+      },
+    ],
   },
 ] satisfies TestCatalogProductSeed[];

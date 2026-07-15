@@ -8,6 +8,7 @@ export type SiteNavigationLabels = {
   services: string;
   about: string;
   contact: string;
+  shop?: string;
 };
 
 type SiteNavigationProps = {
@@ -21,6 +22,7 @@ export function SiteNavigation({ locale, labels }: SiteNavigationProps) {
     { href: `/${locale}/services`, label: labels.services },
     { href: `/${locale}/about`, label: labels.about },
     { href: `/${locale}/contact`, label: labels.contact },
+    ...(labels.shop ? [{ href: `/${locale}/shop`, label: labels.shop }] : []),
   ];
 
   return (

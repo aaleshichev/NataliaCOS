@@ -11,6 +11,7 @@ import {
   TEST_CATALOG_CATEGORIES,
   TEST_CATALOG_PRODUCTS,
 } from "../test-catalog";
+import giftCardFixture from "../../../../../contracts/test-catalog-gift-card.fixture.json";
 import serumMetadataFixture from "../../../../../contracts/test-catalog-serum-metadata.fixture.json";
 
 describe("Stage 2 TEST catalog contracts", () => {
@@ -158,6 +159,21 @@ describe("Stage 2 TEST catalog contracts", () => {
     expect(giftCard?.metadata.testCatalog).toBe(true);
     expect(giftCard?.manageInventory).toBe(false);
     expect(giftCard?.metadata.bundleComponents).toBeUndefined();
+    expect(giftCard?.metadata.skinTypeTags).toEqual(["all-skin-types"]);
+    expect({
+      metadata: giftCard && {
+        schemaVersion: giftCard.metadata.schemaVersion,
+        testCatalog: giftCard.metadata.testCatalog,
+        brand: giftCard.metadata.brand,
+        skinConcernTags: giftCard.metadata.skinConcernTags,
+        skinTypeTags: giftCard.metadata.skinTypeTags,
+        natalyaChoice: giftCard.metadata.natalyaChoice,
+        productKind: giftCard.metadata.productKind,
+      },
+      variants: giftCard?.variants,
+    }).toEqual(giftCardFixture);
+    expect(giftCard?.sku).toBe(giftCardFixture.variants[1].sku);
+    expect(giftCard?.price).toEqual(giftCardFixture.variants[1].price);
   });
 
   it("types legacy editorial metadata without making it authoritative", () => {

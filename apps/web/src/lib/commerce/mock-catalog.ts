@@ -44,6 +44,7 @@ function product({
   variantId,
   brand,
   concerns,
+  skinTypes = ["all-skin-types"],
   amount,
   title,
   summary,
@@ -55,6 +56,7 @@ function product({
   variantId: string;
   brand: CommerceProduct["metadata"]["brand"];
   concerns: CommerceProduct["metadata"]["skinConcernTags"];
+  skinTypes?: CommerceProduct["metadata"]["skinTypeTags"];
   amount: number;
   title: LocalizedCommerceText;
   summary: LocalizedCommerceText;
@@ -73,6 +75,7 @@ function product({
       testCatalog: true,
       brand,
       skinConcernTags: concerns,
+      skinTypeTags: skinTypes,
       natalyaChoice,
       productKind,
       localizedTitle: title,
@@ -109,6 +112,7 @@ const baseProducts: readonly CommerceProduct[] = [
     variantId: "variant_test_meso_serum",
     brand: "mesoestetic",
     concerns: ["pigmentation", "longevity"],
+    skinTypes: ["normal", "dry", "combination"],
     amount: 289,
     natalyaChoice: true,
     title: { he: "סרום פרוטוקול — תבנית בדיקה", ru: "Сыворотка для протокола — тестовый шаблон" },
@@ -122,6 +126,7 @@ const baseProducts: readonly CommerceProduct[] = [
     variantId: "variant_test_korean_cream",
     brand: "korean-cosmetics",
     concerns: ["dryness", "sensitive-skin"],
+    skinTypes: ["dry", "sensitive"],
     amount: 169,
     title: { he: "קרם מחסום — תבנית בדיקה", ru: "Барьерный крем — тестовый шаблон" },
     summary: {
@@ -134,6 +139,7 @@ const baseProducts: readonly CommerceProduct[] = [
     variantId: "variant_test_spf_fluid",
     brand: "sun-protection",
     concerns: ["pigmentation", "sensitive-skin"],
+    skinTypes: ["normal", "dry", "oily", "combination", "sensitive"],
     amount: 149,
     natalyaChoice: true,
     title: { he: "פלואיד SPF — תבנית בדיקה", ru: "SPF-флюид — тестовый шаблон" },
@@ -147,6 +153,7 @@ const baseProducts: readonly CommerceProduct[] = [
     variantId: "variant_test_cleanser",
     brand: "korean-cosmetics",
     concerns: ["acne", "sensitive-skin"],
+    skinTypes: ["oily", "combination", "sensitive"],
     amount: 119,
     title: { he: "ניקוי עדין — תבנית בדיקה", ru: "Мягкое очищение — тестовый шаблон" },
     summary: {
@@ -159,6 +166,7 @@ const baseProducts: readonly CommerceProduct[] = [
     variantId: "variant_test_morning_bundle",
     brand: "mesoestetic",
     concerns: ["longevity", "pigmentation"],
+    skinTypes: ["normal", "dry", "combination"],
     amount: 499,
     productKind: "bundle",
     bundleComponents: [
@@ -187,6 +195,21 @@ const baseProducts: readonly CommerceProduct[] = [
   }),
 ];
 
+const giftCardIndex = baseProducts.findIndex((item) => item.handle === "test-gift-card");
+if (giftCardIndex >= 0) {
+  const giftCard = baseProducts[giftCardIndex];
+  if (giftCard) {
+    (baseProducts as CommerceProduct[])[giftCardIndex] = {
+      ...giftCard,
+      purchaseOptions: [200, 300, 500].map((amount) => ({
+        label: { he: `שובר ₪${amount}`, ru: `Сертификат ₪${amount}` },
+        price: { amount, currencyCode: "ils" },
+        variantId: `variant_test_gift_card_${amount}`,
+      })),
+    };
+  }
+}
+
 const curatedCrossSell: Readonly<Record<string, readonly string[]>> = {
   "test-meso-protocol-serum": ["test-daily-spf-fluid", "test-korean-barrier-cream"],
   "test-korean-barrier-cream": ["test-gentle-cleanser", "test-daily-spf-fluid"],
@@ -206,29 +229,31 @@ const mockEnrichment: readonly ProductEnrichment[] = baseProducts.map((item) => 
   source: "mock-sanity",
 }));
 
+const mockCategoryIntro: LocalizedCommerceText = {
+  he: "אני מציגה כאן מבנה קטגוריה כדי שתוכלו לבדוק איך הבחירה תעבוד. בחרתי רק פריטי TEST שאינם מוצרים אמיתיים ואינם מוצעים למכירה. לפני ההשקה אחליף כל פרט במידע שאני מאשרת אישית.",
+  ru: "Я показываю здесь структуру категории, чтобы можно было проверить будущий выбор. Я оставила только позиции TEST: это не реальные товары и они не продаются. Перед запуском я заменю каждый элемент информацией, которую подтвержу лично.",
+};
+
 const categories: readonly CommerceCategory[] = [
   {
     axis: "brand",
     slug: "mesoestetic",
     title: { he: "Mesoestetic", ru: "Mesoestetic" },
-    intro: {
-      he: "זהו קטלוג בדיקה. לפני מכירה אבחר יחד עם נטליה את המק״טים והמידע המאומתים.",
-      ru: "Это тестовый каталог. До продаж вместе с Натальей будут выбраны и проверены реальные позиции и данные.",
-    },
+    intro: mockCategoryIntro,
     productHandles: ["test-meso-protocol-serum", "test-longevity-morning-set"],
   },
   {
     axis: "brand",
     slug: "korean-cosmetics",
     title: { he: "קוסמטיקה קוריאנית", ru: "Корейская косметика" },
-    intro: pendingClaim,
+    intro: mockCategoryIntro,
     productHandles: ["test-korean-barrier-cream", "test-gentle-cleanser"],
   },
   {
     axis: "brand",
     slug: "sun-protection",
     title: { he: "הגנה מהשמש", ru: "Солнцезащита" },
-    intro: pendingClaim,
+    intro: mockCategoryIntro,
     productHandles: ["test-daily-spf-fluid"],
   },
   ...(["acne", "pigmentation", "dryness", "longevity", "sensitive-skin"] as const).map(
@@ -251,7 +276,7 @@ const categories: readonly CommerceCategory[] = [
           "sensitive-skin": "Чувствительная кожа",
         }[slug],
       },
-      intro: pendingClaim,
+      intro: mockCategoryIntro,
       productHandles: baseProducts
         .filter((item) => item.metadata.skinConcernTags.includes(slug))
         .map((item) => item.handle),
@@ -261,10 +286,7 @@ const categories: readonly CommerceCategory[] = [
     axis: "collection",
     slug: "longevity-bundles",
     title: { he: "ערכות Longevity", ru: "Longevity-наборы" },
-    intro: {
-      he: "המחיר המושווה מחושב בכל טעינה מסכום מחירי הרכיבים. כרגע כל הנתונים הם TEST.",
-      ru: "Сравниваемая цена при каждом отображении считается из текущих цен компонентов. Сейчас все данные — TEST.",
-    },
+    intro: mockCategoryIntro,
     productHandles: ["test-longevity-morning-set"],
   },
 ];

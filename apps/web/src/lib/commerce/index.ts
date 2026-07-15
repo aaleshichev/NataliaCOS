@@ -17,6 +17,7 @@ export function getCommerceStoreAdapter(environment: CommerceEnvironment = proce
     ? new MockCommerceStoreAdapter()
     : new MedusaCommerceStoreAdapter({
         backendUrl: config.backendUrl,
+        policy: config.policy,
         publishableKey: config.publishableKey,
       });
 }

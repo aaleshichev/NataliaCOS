@@ -1,5 +1,6 @@
 "use client";
 
+import Image, { type ImageLoaderProps } from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 
 export type VideoCaptionLink = {
@@ -14,8 +15,14 @@ type VideoFacadeProps = {
   embedUrl?: string;
   placeholderLabel: string;
   playLabel: string;
+  posterAlt?: string;
+  posterSrc?: string;
   title: string;
 };
+
+function directImageLoader({ src }: ImageLoaderProps) {
+  return src;
+}
 
 function safeEmbedUrl(value?: string): string | undefined {
   if (!value) {
@@ -60,18 +67,32 @@ function safeCaptionUrl(value: string): string | undefined {
   }
 }
 
+function safePosterUrl(value?: string): string | undefined {
+  if (!value) return undefined;
+  if (value.startsWith("/") && !value.startsWith("//")) return value;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password ? url.toString() : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function VideoFacade({
   captions = [],
   captionsPlaceholder,
   embedUrl,
   placeholderLabel,
   playLabel,
+  posterAlt,
+  posterSrc,
   title,
 }: VideoFacadeProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const statusId = useId();
   const safeUrl = safeEmbedUrl(embedUrl);
+  const safePoster = safePosterUrl(posterSrc);
   const safeCaptions = (["he", "ru"] as const)
     .map((lang) => {
       const caption = captions.find((item) => item.lang === lang);
@@ -110,11 +131,23 @@ export function VideoFacade({
           />
         ) : (
           <>
-            <div aria-hidden="true" className="absolute inset-0 bg-brand-gray">
-              <div className="absolute -start-[8%] -top-[24%] size-[65%] rounded-full bg-brand-pink blur-2xl" />
-              <div className="absolute -end-[8%] bottom-[-35%] size-[72%] rounded-full bg-brand-turquoise/30 blur-2xl" />
-              <div className="absolute start-[35%] top-[18%] h-[62%] w-[30%] rotate-6 rounded-[42%] border border-brand-white/80 bg-brand-white/55" />
-            </div>
+            {safePoster ? (
+              <Image
+                alt={posterAlt ?? ""}
+                className="object-cover"
+                fill
+                loader={directImageLoader}
+                sizes="(min-width: 1024px) 64rem, 100vw"
+                src={safePoster}
+                unoptimized={safePoster.startsWith("https://")}
+              />
+            ) : (
+              <div aria-hidden="true" className="absolute inset-0 bg-brand-gray">
+                <div className="absolute -start-[8%] -top-[24%] size-[65%] rounded-full bg-brand-pink blur-2xl" />
+                <div className="absolute -end-[8%] bottom-[-35%] size-[72%] rounded-full bg-brand-turquoise/30 blur-2xl" />
+                <div className="absolute start-[35%] top-[18%] h-[62%] w-[30%] rotate-6 rounded-[42%] border border-brand-white/80 bg-brand-white/55" />
+              </div>
+            )}
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center">
               <button
                 aria-describedby={statusId}

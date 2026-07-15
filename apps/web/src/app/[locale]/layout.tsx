@@ -14,9 +14,11 @@ import { CookieConsent } from "@/components/privacy/cookie-consent";
 import { JsonLd } from "@/components/seo/json-ld";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNavigation } from "@/components/site-navigation";
+import { getCommerceCopy } from "@/content/commerce";
 import { routing } from "@/i18n/routing";
 import { getValidGaMeasurementId, getValidMetaPixelId } from "@/lib/analytics/config";
 import { getContactRuntimeConfig } from "@/lib/contact-config";
+import { commerceIsEnabled } from "@/lib/commerce";
 import { isIndexingAllowed } from "@/lib/seo/indexing";
 import { getSiteUrl } from "@/lib/seo/site-url";
 import { buildBusinessJsonLd } from "@/lib/seo/structured-data";
@@ -119,6 +121,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
                 services: navigation("services"),
                 about: navigation("about"),
                 contact: navigation("contact"),
+                ...(commerceIsEnabled() ? { shop: getCommerceCopy(locale).shopNavHome } : {}),
               }}
             />
             <Suspense fallback={null}>

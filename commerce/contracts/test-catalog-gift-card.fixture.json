@@ -1,0 +1,49 @@
+{
+  "metadata": {
+    "schemaVersion": 1,
+    "testCatalog": true,
+    "brand": "mesoestetic",
+    "skinConcernTags": [],
+    "skinTypeTags": ["all-skin-types"],
+    "natalyaChoice": false,
+    "productKind": "gift-card"
+  },
+  "variants": [
+    {
+      "variantId": "variant_test_gift_card_200",
+      "sku": "TEST-GIFT-CARD-200",
+      "title": {
+        "he": "שובר ₪200",
+        "ru": "Сертификат ₪200"
+      },
+      "price": {
+        "currencyCode": "ils",
+        "amount": 200
+      }
+    },
+    {
+      "variantId": "variant_test_gift_card_300",
+      "sku": "TEST-GIFT-CARD-300",
+      "title": {
+        "he": "שובר ₪300",
+        "ru": "Сертификат ₪300"
+      },
+      "price": {
+        "currencyCode": "ils",
+        "amount": 300
+      }
+    },
+    {
+      "variantId": "variant_test_gift_card_500",
+      "sku": "TEST-GIFT-CARD-500",
+      "title": {
+        "he": "שובר ₪500",
+        "ru": "Сертификат ₪500"
+      },
+      "price": {
+        "currencyCode": "ils",
+        "amount": 500
+      }
+    }
+  ]
+}

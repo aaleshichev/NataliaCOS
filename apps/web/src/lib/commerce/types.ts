@@ -15,6 +15,16 @@ export const skinConcernSlugs = [
 ] as const;
 export type SkinConcernSlug = (typeof skinConcernSlugs)[number];
 
+export const commerceSkinTypeSlugs = [
+  "normal",
+  "dry",
+  "oily",
+  "combination",
+  "sensitive",
+  "all-skin-types",
+] as const;
+export type CommerceSkinTypeSlug = (typeof commerceSkinTypeSlugs)[number];
+
 export type CommerceCategoryAxis = "brand" | "concern" | "collection";
 export type CommerceProductKind = "standard" | "bundle" | "gift-card";
 
@@ -28,6 +38,7 @@ export type MedusaProductMetadata = {
   testCatalog: boolean;
   brand: CommerceBrandSlug;
   skinConcernTags: readonly SkinConcernSlug[];
+  skinTypeTags: readonly CommerceSkinTypeSlug[];
   natalyaChoice: boolean;
   productKind: CommerceProductKind;
   localizedTitle: LocalizedCommerceText;
@@ -67,6 +78,7 @@ export type ProductEnrichment = {
     embedUrl: string;
     title: LocalizedCommerceText;
     posterAlt: LocalizedCommerceText;
+    posterSrc: string;
     captions: readonly CommerceCaption[];
   };
   source: "sanity" | "medusa-legacy" | "mock-sanity";
@@ -93,6 +105,11 @@ export type CommerceProduct = {
   metadata: MedusaProductMetadata;
   enrichment?: ProductEnrichment;
   visuals: readonly CommerceProductVisual[];
+  purchaseOptions?: readonly {
+    label: LocalizedCommerceText;
+    price: CommerceMoney;
+    variantId: string;
+  }[];
 };
 
 export type CommerceCategory = {
@@ -132,10 +149,20 @@ export type CheckoutCustomerInput = {
   postalCode: string;
 };
 
+export type GiftCardPersonalizationInput = {
+  electronicDelivery: true;
+  language: CommerceLocale;
+  message: string;
+  recipientEmail: string;
+  recipientName: string;
+  variantId: string;
+};
+
 export type SubmitOrderInput = {
   locale: CommerceLocale;
   items: readonly CheckoutLineInput[];
   customer: CheckoutCustomerInput;
+  giftPersonalizations?: readonly GiftCardPersonalizationInput[];
   acceptedStoreTerms: true;
 };
 

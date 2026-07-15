@@ -9,7 +9,7 @@
     "lint": "eslint . --max-warnings=0",
     "test:booking": "node --experimental-strip-types --test src/lib/booking/booking-fingerprint.test.ts src/lib/booking/config.test.ts src/lib/booking/google-contract.test.ts src/lib/booking/request-body.test.ts src/lib/booking/request-origin.test.ts",
     "test:seo": "node --experimental-strip-types --test src/lib/seo/seo.test.ts",
-    "test:shop": "node --experimental-strip-types --test src/lib/commerce/config.test.ts src/lib/commerce/mock-catalog.test.ts",
+    "test:shop": "node --experimental-strip-types --test src/lib/commerce/config.test.ts src/lib/commerce/metadata.test.ts src/lib/commerce/mock-catalog.test.ts src/lib/commerce/medusa-catalog.test.ts src/lib/commerce/store-adapter.test.ts src/lib/commerce/checkout-validation.test.ts src/lib/commerce/checkout-request.test.ts src/lib/commerce/page-metadata.test.ts src/lib/commerce/live-copy.test.ts",
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

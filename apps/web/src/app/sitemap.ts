@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { serviceSlugs, storefrontLocales } from "@/content/storefront";
+import { getCommerceStoreAdapter } from "@/lib/commerce";
 import { absoluteSiteUrl } from "@/lib/seo/site-url";
 
 const publicPaths = [
@@ -11,9 +12,9 @@ const publicPaths = [
   "/contact",
 ] as const;
 
-export default function sitemap(): MetadataRoute.Sitemap {
+function localizedEntries(paths: readonly string[]): MetadataRoute.Sitemap {
   return storefrontLocales.flatMap((locale) =>
-    publicPaths.map((path) => ({
+    paths.map((path) => ({
       alternates: {
         languages: {
           he: absoluteSiteUrl(`/he${path}`),
@@ -24,4 +25,31 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: absoluteSiteUrl(`/${locale}${path}`),
     })),
   );
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const publicEntries = localizedEntries(publicPaths);
+  const adapter = getCommerceStoreAdapter();
+
+  if (!adapter || adapter.mode !== "medusa") {
+    return publicEntries;
+  }
+
+  try {
+    const catalog = await adapter.getCatalog("he");
+    if (catalog.testCatalog) return publicEntries;
+
+    const shopPaths = [
+      "/shop",
+      ...catalog.categories.map(
+        (category) =>
+          `/shop/category/${encodeURIComponent(category.axis)}/${encodeURIComponent(category.slug)}`,
+      ),
+      ...catalog.products.map((product) => `/shop/products/${encodeURIComponent(product.handle)}`),
+    ];
+
+    return [...publicEntries, ...localizedEntries(shopPaths)];
+  } catch {
+    return publicEntries;
+  }
 }

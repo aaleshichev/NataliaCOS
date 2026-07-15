@@ -1,5 +1,6 @@
 import {
   commerceBrandSlugs,
+  commerceSkinTypeSlugs,
   skinConcernSlugs,
   type CommerceFaq,
   type LocalizedCommerceText,
@@ -47,6 +48,9 @@ export function parseMedusaProductMetadata(value: unknown): MedusaProductMetadat
   const concerns = Array.isArray(value.skinConcernTags)
     ? value.skinConcernTags.filter((item): item is string => typeof item === "string")
     : [];
+  const skinTypes = Array.isArray(value.skinTypeTags)
+    ? value.skinTypeTags.filter((item): item is string => typeof item === "string")
+    : [];
   const productKind = value.productKind;
   const localizedTitle = localizedText(value.localizedTitle);
   const localizedSummary = localizedText(value.localizedSummary);
@@ -62,6 +66,8 @@ export function parseMedusaProductMetadata(value: unknown): MedusaProductMetadat
     typeof value.testCatalog !== "boolean" ||
     !commerceBrandSlugs.some((item) => item === brand) ||
     concerns.some((item) => !skinConcernSlugs.some((allowed) => allowed === item)) ||
+    !skinTypes.length ||
+    skinTypes.some((item) => !commerceSkinTypeSlugs.some((allowed) => allowed === item)) ||
     typeof value.natalyaChoice !== "boolean" ||
     !["standard", "bundle", "gift-card"].includes(String(productKind)) ||
     !localizedTitle ||
@@ -71,7 +77,12 @@ export function parseMedusaProductMetadata(value: unknown): MedusaProductMetadat
     !fullInci ||
     !usage ||
     !contraindications ||
-    !faq
+    !faq ||
+    faq.length < 3 ||
+    faq.length > 5 ||
+    new Set(concerns).size !== concerns.length ||
+    new Set(skinTypes).size !== skinTypes.length ||
+    (skinTypes.includes("all-skin-types") && skinTypes.length !== 1)
   ) {
     return null;
   }
@@ -97,11 +108,19 @@ export function parseMedusaProductMetadata(value: unknown): MedusaProductMetadat
   const videoReviewUrl =
     typeof value.videoReviewUrl === "string" ? value.videoReviewUrl.trim() : undefined;
 
+  if (
+    (productKind === "bundle" && (!bundleComponents || bundleComponents.length < 2)) ||
+    (productKind !== "bundle" && bundleComponents?.length)
+  ) {
+    return null;
+  }
+
   return {
     schemaVersion: 1,
     testCatalog: value.testCatalog,
     brand: brand as MedusaProductMetadata["brand"],
     skinConcernTags: concerns as MedusaProductMetadata["skinConcernTags"],
+    skinTypeTags: skinTypes as MedusaProductMetadata["skinTypeTags"],
     natalyaChoice: value.natalyaChoice,
     productKind: productKind as MedusaProductMetadata["productKind"],
     localizedTitle,
