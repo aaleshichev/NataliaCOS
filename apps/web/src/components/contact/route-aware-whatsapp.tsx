@@ -1,7 +1,6 @@
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
 
 import { FloatingWhatsApp } from "@/components/contact/floating-whatsapp";
@@ -15,6 +14,14 @@ import {
 type ServiceSlug = "acne" | "laser" | "longevity" | "pigmentation";
 type WhatsAppMessageKey = "about" | "contact" | "generic" | "home" | "service" | "services";
 
+export type RouteAwareWhatsAppCopy = {
+  label: string;
+  messages: Record<WhatsAppMessageKey, string> & {
+    serviceWithName: string;
+  };
+  serviceNames: Record<ServiceSlug, string>;
+};
+
 type WhatsAppRouteContext = {
   messageKey: WhatsAppMessageKey;
   pageKey: string;
@@ -22,16 +29,10 @@ type WhatsAppRouteContext = {
 };
 
 type RouteAwareWhatsAppProps = {
+  copy: RouteAwareWhatsAppCopy;
   locale: StorefrontLocale;
   phone?: string;
 };
-
-const serviceNameKeys = {
-  acne: "serviceNames.acne",
-  laser: "serviceNames.laser",
-  longevity: "serviceNames.longevity",
-  pigmentation: "serviceNames.pigmentation",
-} as const satisfies Record<ServiceSlug, string>;
 
 function isServiceSlug(value: string): value is ServiceSlug {
   return value === "acne" || value === "laser" || value === "longevity" || value === "pigmentation";
@@ -81,10 +82,9 @@ function getRouteContext(
   return { messageKey: "generic", pageKey: "generic" };
 }
 
-export function RouteAwareWhatsApp({ locale, phone }: RouteAwareWhatsAppProps) {
+export function RouteAwareWhatsApp({ copy, locale, phone }: RouteAwareWhatsAppProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const t = useTranslations("WhatsApp");
   const consent = useSyncExternalStore(
     subscribeToAnalyticsConsent,
     getAnalyticsConsent,
@@ -96,10 +96,8 @@ export function RouteAwareWhatsApp({ locale, phone }: RouteAwareWhatsAppProps) {
     requestedService && isServiceSlug(requestedService) ? requestedService : undefined;
   const context = getRouteContext(pathname, locale, selectedServiceSlug);
   const message = context.serviceSlug
-    ? t("messages.serviceWithName", {
-        service: t(serviceNameKeys[context.serviceSlug]),
-      })
-    : t(`messages.${context.messageKey}`);
+    ? copy.messages.serviceWithName.split("{service}").join(copy.serviceNames[context.serviceSlug])
+    : copy.messages[context.messageKey];
 
   if (consent === null) {
     return null;
@@ -107,7 +105,7 @@ export function RouteAwareWhatsApp({ locale, phone }: RouteAwareWhatsAppProps) {
 
   return (
     <FloatingWhatsApp
-      label={t("label")}
+      label={copy.label}
       locale={locale}
       message={message}
       pageKey={context.pageKey}

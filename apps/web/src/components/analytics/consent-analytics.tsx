@@ -3,6 +3,7 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 
+import { getValidGaMeasurementId, getValidMetaPixelId } from "@/lib/analytics/config";
 import {
   getAnalyticsConsent,
   getServerAnalyticsConsentSnapshot,
@@ -45,16 +46,6 @@ const grantedGoogleConsent = {
   ad_user_data: "granted",
   analytics_storage: "granted",
 } as const;
-
-function getValidGaMeasurementId(value: string | undefined): string | null {
-  const candidate = value?.trim().toUpperCase();
-  return candidate && /^G-[A-Z0-9]{6,20}$/.test(candidate) ? candidate : null;
-}
-
-function getValidMetaPixelId(value: string | undefined): string | null {
-  const candidate = value?.trim();
-  return candidate && /^\d{5,25}$/.test(candidate) ? candidate : null;
-}
 
 function isKnownAnalyticsCookie(name: string): boolean {
   return (
