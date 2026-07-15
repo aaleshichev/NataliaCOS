@@ -22,13 +22,15 @@ export default async function ShopLayout({ children, params }: ShopLayoutProps) 
   const copy = getCommerceCopy(locale, adapter?.mode === "medusa" ? "live" : "test");
   const catalog = adapter ? await adapter.getCatalog(locale) : null;
   const validVariants =
-    catalog?.products.flatMap((product) => [
-      { handle: product.handle, variantId: product.variantId },
-      ...(product.purchaseOptions ?? []).map((option) => ({
-        handle: product.handle,
-        variantId: option.variantId,
-      })),
-    ]) ?? [];
+    catalog?.products
+      .filter((product) => product.inventory !== "unavailable")
+      .flatMap((product) => [
+        { handle: product.handle, variantId: product.variantId },
+        ...(product.purchaseOptions ?? []).map((option) => ({
+          handle: product.handle,
+          variantId: option.variantId,
+        })),
+      ]) ?? [];
 
   return (
     <CartProvider validVariants={validVariants}>

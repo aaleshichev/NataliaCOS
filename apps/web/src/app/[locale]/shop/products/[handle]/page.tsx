@@ -115,48 +115,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
     : null;
 
   return (
-    <main
-      data-fragment-focus
-      id="main-content"
-      className="flex-1 bg-brand-gray pb-28 lg:pb-0"
-      tabIndex={-1}
-    >
+    <main data-fragment-focus id="main-content" className="flex-1 bg-brand-gray" tabIndex={-1}>
       <JsonLd data={productJsonLd} id={`product-${product.id}`} />
       <JsonLd data={faqJsonLd} id={`product-faq-${product.id}`} />
       {videoJsonLd ? <JsonLd data={videoJsonLd} id={`product-video-${product.id}`} /> : null}
       {catalog.testCatalog ? <TestCatalogBanner copy={copy} /> : null}
-
-      <aside
-        aria-label={copy.priceLabel}
-        className="fixed inset-x-3 bottom-3 z-30 rounded-[1.5rem] border border-brand-ink/10 bg-brand-white p-3 shadow-[0_1rem_3rem_rgba(31,51,49,0.24)] lg:hidden"
-        data-testid="mobile-purchase-bar"
-      >
-        <p className="mb-2 text-sm font-bold text-brand-ink">
-          <span className="sr-only">{copy.priceLabel}: </span>
-          {formatCommerceMoney(product.price, locale)}
-        </p>
-        {product.metadata.productKind === "gift-card" ? (
-          <Link
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-brand-turquoise-strong px-6 py-3 text-center font-bold text-brand-white"
-            href={`/${locale}/shop/gift-card`}
-          >
-            {detail.giftConfigureAction}
-          </Link>
-        ) : (
-          <AddToCartButton
-            compact
-            copy={{
-              addToCart: detail.addToCart,
-              addedToCart: detail.addedToCart,
-              quantityLabel: detail.quantityLabel,
-              unavailable: detail.unavailable,
-            }}
-            handle={product.handle}
-            unavailable={product.inventory === "unavailable"}
-            variantId={product.variantId}
-          />
-        )}
-      </aside>
 
       <section className="mx-auto w-full max-w-[90rem] ps-page pe-page py-10 lg:py-section">
         <Link
@@ -214,7 +177,15 @@ export default async function ProductPage({ params }: ProductPageProps) {
               <p className="mt-2 text-sm font-semibold text-brand-turquoise-strong">
                 {copy.inventory[product.inventory]}
               </p>
-              <div className="mt-5 hidden lg:block">
+              <div
+                className="fixed inset-x-3 bottom-20 z-30 mt-5 rounded-[1.5rem] border border-brand-ink/10 bg-brand-white p-3 shadow-[0_1rem_3rem_rgba(31,51,49,0.24)] lg:static lg:border-0 lg:p-0 lg:shadow-none"
+                data-mobile-purchase-bar
+                data-testid="mobile-purchase-bar"
+              >
+                <p className="mb-2 text-sm font-bold text-brand-ink lg:hidden">
+                  <span className="sr-only">{copy.priceLabel}: </span>
+                  {formatCommerceMoney(product.price, locale)}
+                </p>
                 {product.metadata.productKind === "gift-card" ? (
                   <Link
                     className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-brand-turquoise-strong px-6 py-3 text-center font-bold text-brand-white"
@@ -224,6 +195,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                   </Link>
                 ) : (
                   <AddToCartButton
+                    compactOnMobile
                     copy={{
                       addToCart: detail.addToCart,
                       addedToCart: detail.addedToCart,

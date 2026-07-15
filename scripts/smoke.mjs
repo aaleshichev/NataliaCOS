@@ -451,7 +451,7 @@ function resolveExpectedCommit(explicitSha) {
     };
   }
 
-  for (const reference of ["main", "origin/main"]) {
+  for (const reference of ["origin/main", "main"]) {
     const sha = resolveGitCommit(reference);
     if (sha) {
       return { sha, source: `local Git ref ${reference}` };
@@ -459,7 +459,7 @@ function resolveExpectedCommit(explicitSha) {
   }
 
   throw new Error(
-    "Could not resolve the expected commit from local main or origin/main. Supply --expected-sha explicitly.",
+    "Could not resolve the expected commit from origin/main or local main. Supply --expected-sha explicitly.",
   );
 }
 
@@ -795,6 +795,32 @@ async function auditLighthouseRoute(
   return summarizeLighthouseRuns(route, runs);
 }
 
+async function auditLighthouseRouteAfterHttpCheck(
+  siteUrl,
+  route,
+  routeResults,
+  temporaryDirectory,
+  invocation,
+) {
+  const prerequisite = routeResults.find((result) => result.route === route);
+
+  if (!prerequisite?.ok) {
+    const outcome = prerequisite
+      ? prerequisite.error
+        ? `the prerequisite HTTP check failed: ${prerequisite.error}`
+        : `the prerequisite route returned HTTP ${prerequisite.status || "error"}`
+      : "no prerequisite HTTP result was recorded";
+
+    return {
+      blockedReason: `Lighthouse was not run because ${outcome}.`,
+      route,
+      runs: [],
+    };
+  }
+
+  return auditLighthouseRoute(siteUrl, route, temporaryDirectory, invocation);
+}
+
 function cell(value) {
   return String(value ?? "—")
     .replaceAll("|", "\\|")
@@ -803,6 +829,16 @@ function cell(value) {
 
 function seconds(milliseconds) {
   return `${(milliseconds / 1000).toFixed(3)} s`;
+}
+
+function powershellArgument(value) {
+  const stringValue = String(value);
+
+  // PowerShell control characters such as &, |, ;, $, and backticks must
+  // always force quoting in the copy-paste reproduction command.
+  return /^[\w./:?=-]+$/u.test(stringValue)
+    ? stringValue
+    : `'${stringValue.replaceAll("'", "''")}'`;
 }
 
 function renderRouteRows(routes, baseUrl) {
@@ -824,17 +860,25 @@ function renderReport({
   expectedCommit,
   expectedPreviewCommit,
   lighthouse,
+  output,
   previewDeployRelevantComparison,
   previewRoutes,
   previewUrl,
   routes,
   siteId,
   siteUrl,
+  skipLighthouse,
+  stageTargetCommit,
+  stageTargetDeployRelevantComparison,
 }) {
   const published = deployment.published;
   const latestProduction = deployment.latestProduction;
   const preview = deployment.preview;
   const commitMatch = exactCommitMatch(expectedCommit.sha, published.commitRef);
+  const stageTargetCommitMatch = exactCommitMatch(
+    stageTargetCommit.sha,
+    published.commitRef,
+  );
   const previewCommitMatch = previewUrl
     ? exactCommitMatch(expectedPreviewCommit.sha, preview.commitRef)
     : undefined;
@@ -845,14 +889,24 @@ function renderReport({
       : deployRelevantComparison.differs
         ? "DIFFERS"
         : "identical";
-  const effectiveAppState =
+  const stageTargetContentComparison =
+    stageTargetDeployRelevantComparison.differs === undefined
+      ? `not available${stageTargetDeployRelevantComparison.note ? ` — ${cell(stageTargetDeployRelevantComparison.note)}` : ""}`
+      : stageTargetDeployRelevantComparison.differs
+        ? "DIFFERS"
+        : "identical";
+  const baselineContext =
     deployRelevantComparison.differs === false
-      ? commitMatch
-        ? "current"
-        : "current (the SHA mismatch is outside `apps/web` and `netlify.toml`)"
-      : deployRelevantComparison.differs
-        ? "STALE"
-        : "unknown";
+      ? "; published deploy-relevant tree matches the production baseline"
+      : "";
+  const effectiveAppState =
+    stageTargetDeployRelevantComparison.differs === false
+      ? stageTargetCommitMatch
+        ? "CURRENT for the configured current target"
+        : "CURRENT for the configured current target by deploy-relevant tree"
+      : stageTargetDeployRelevantComparison.differs
+        ? `STALE relative to the configured current target${baselineContext}`
+        : "unknown relative to the configured current target";
   const previewContentComparison = previewUrl
     ? previewDeployRelevantComparison.differs === undefined
       ? `not available${previewDeployRelevantComparison.note ? ` — ${cell(previewDeployRelevantComparison.note)}` : ""}`
@@ -874,6 +928,33 @@ function renderReport({
     timeStyle: "long",
     timeZone: "Asia/Jerusalem",
   }).format(new Date());
+  const reproduceArguments = [
+    "node",
+    "scripts/smoke.mjs",
+    "--url",
+    siteUrl.toString().replace(/\/$/, ""),
+  ];
+
+  if (siteId) {
+    reproduceArguments.push("--site-id", siteId);
+  }
+
+  reproduceArguments.push("--expected-sha", expectedCommit.sha);
+
+  if (previewUrl) {
+    reproduceArguments.push(
+      "--preview-url",
+      previewUrl.toString().replace(/\/$/, ""),
+      "--preview-sha",
+      expectedPreviewCommit.sha,
+    );
+  }
+
+  if (skipLighthouse) {
+    reproduceArguments.push("--skip-lighthouse");
+  }
+
+  reproduceArguments.push("--output", output);
   const lines = [
     "# Live smoke report",
     "",
@@ -891,9 +972,12 @@ function renderReport({
     `- Latest production deploy event ID: \`${cell(latestProduction.id)}\``,
     `- Latest production deploy event time: ${cell(latestProduction.createdAt)}`,
     `- Latest production deploy event commit: \`${cell(latestProduction.commitRef)}\``,
-    `- Expected commit: \`${cell(expectedCommit.sha)}\` (${cell(expectedCommit.source)})`,
-    `- Exact commit comparison: ${commitMatch === undefined ? "not available" : commitMatch ? "match" : "MISMATCH"}`,
-    `- Deploy-relevant comparison (\`apps/web\`, \`netlify.toml\`): ${contentComparison}`,
+    `- Production baseline commit: \`${cell(expectedCommit.sha)}\` (${cell(expectedCommit.source)})`,
+    `- Exact published/baseline comparison: ${commitMatch === undefined ? "not available" : commitMatch ? "match" : "MISMATCH"}`,
+    `- Production baseline deploy-relevant comparison (\`apps/web\`, \`netlify.toml\`): ${contentComparison}`,
+    `- Current target commit: \`${cell(stageTargetCommit.sha)}\` (${cell(stageTargetCommit.source)})`,
+    `- Exact published/current-target comparison: ${stageTargetCommitMatch === undefined ? "not available" : stageTargetCommitMatch ? "match" : "MISMATCH"}`,
+    `- Current-target deploy-relevant comparison (\`apps/web\`, \`netlify.toml\`): ${stageTargetContentComparison}`,
     `- Effective deployed app state: ${effectiveAppState}`,
   ];
 
@@ -951,6 +1035,9 @@ function renderReport({
     `- Cold runs per route: ${lighthouseRunCount} (one separate Lighthouse process per run)`,
     `- LCP gate: median must be < ${seconds(lighthouseLcpThresholdMs)}`,
     "- Form factor: mobile; throttling: simulated",
+    skipLighthouse
+      ? "- Execution: skipped by `--skip-lighthouse`; no Lighthouse process, score, or LCP sample was recorded."
+      : "- Execution: enabled; Lighthouse runs only after the corresponding route passes its HTTP check.",
     "",
     "### Route medians",
     "",
@@ -959,12 +1046,15 @@ function renderReport({
   );
 
   if (lighthouse.length === 0) {
-    lines.push("| — | — | — | — | — | — | skipped |", "");
+    lines.push(
+      `| — | — | 0 | — | — | — | ${skipLighthouse ? "skipped — explicit `--skip-lighthouse`" : "skipped — no configured routes"} |`,
+      "",
+    );
   } else {
     lines.push(
       ...lighthouse.map(
         (result) =>
-          `| ${cell(result.target)} | \`${cell(result.route)}\` | ${result.runs.length} | ${cell(result.medianPerformance)} | ${cell(result.medianAccessibility)} | ${result.medianLcpMs === undefined ? "—" : seconds(result.medianLcpMs)} | ${result.error ? `FAIL — ${cell(result.error)}` : result.medianLcpMs < lighthouseLcpThresholdMs ? "pass" : `FAIL — median LCP is not < ${seconds(lighthouseLcpThresholdMs)}`} |`,
+          `| ${cell(result.target)} | \`${cell(result.route)}\` | ${result.runs.length} | ${cell(result.medianPerformance)} | ${cell(result.medianAccessibility)} | ${result.medianLcpMs === undefined ? "—" : seconds(result.medianLcpMs)} | ${result.blockedReason ? `BLOCKED — ${cell(result.blockedReason)}` : result.error ? `FAIL — ${cell(result.error)}` : result.medianLcpMs < lighthouseLcpThresholdMs ? "pass" : `FAIL — median LCP is not < ${seconds(lighthouseLcpThresholdMs)}`} |`,
       ),
       "",
       "### Individual cold runs",
@@ -972,10 +1062,14 @@ function renderReport({
       "| Target | Route | Run | Version | Performance | Accessibility | LCP | Invocation |",
       "| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |",
       ...lighthouse.flatMap((result) =>
-        result.runs.map(
-          (run) =>
-            `| ${cell(result.target)} | \`${cell(run.route)}\` | ${run.runNumber} | ${cell(run.version)} | ${cell(run.performance)} | ${cell(run.accessibility)} | ${run.lcpMs === undefined ? "—" : seconds(run.lcpMs)} | ${run.error ? `FAIL — ${cell(run.error)}` : run.warning ? `pass with warning — ${cell(run.warning)}` : "pass"} |`,
-        ),
+        result.runs.length > 0
+          ? result.runs.map(
+              (run) =>
+                `| ${cell(result.target)} | \`${cell(run.route)}\` | ${run.runNumber} | ${cell(run.version)} | ${cell(run.performance)} | ${cell(run.accessibility)} | ${run.lcpMs === undefined ? "—" : seconds(run.lcpMs)} | ${run.error ? `FAIL — ${cell(run.error)}` : run.warning ? `pass with warning — ${cell(run.warning)}` : "pass"} |`,
+            )
+          : [
+              `| ${cell(result.target)} | \`${cell(result.route)}\` | — | — | — | — | — | ${result.blockedReason ? `BLOCKED — ${cell(result.blockedReason)}` : "not run"} |`,
+            ],
       ),
       "",
     );
@@ -985,10 +1079,10 @@ function renderReport({
     "## Reproduce",
     "",
     "```powershell",
-    `node scripts/smoke.mjs --url ${siteUrl.toString().replace(/\/$/, "")} --site-id ${siteId ?? "<site-id>"}${previewUrl ? ` --preview-url ${previewUrl.toString().replace(/\/$/, "")} --preview-sha ${expectedPreviewCommit.sha}` : ""} --output docs/reports/smoke.md`,
+    reproduceArguments.map(powershellArgument).join(" "),
     "```",
     "",
-    "By default the expected production commit is local `main`, with `origin/main` as a fallback. Use `--expected-sha <git-sha>` only for an intentional override. When a preview URL is supplied, `--preview-sha` should identify the preview branch commit.",
+    "By default the expected production commit is `origin/main`, with local `main` as an offline fallback. Use `--expected-sha <git-sha>` only for an intentional override. When a preview URL is supplied, `--preview-sha` should identify the preview branch commit.",
     "",
     `The script uses Lighthouse ${lighthouseVersion} plus the public Netlify site and deploy-list endpoints; it does not read or print secrets. Each cold run is a fresh Lighthouse CLI process with Lighthouse's default storage reset.`,
     "",
@@ -1004,6 +1098,9 @@ async function main() {
     options.previewSha,
     expectedCommit,
   );
+  const stageTargetCommit = options.previewUrl
+    ? expectedPreviewCommit
+    : expectedCommit;
   const [rootRedirect, localizedRoutes, previewRoutes, deployment] =
     await Promise.all([
       checkRootRedirect(options.siteUrl),
@@ -1026,6 +1123,10 @@ async function main() {
     deployment.published.commitRef,
     expectedCommit.sha,
   );
+  const stageTargetDeployRelevantComparison = compareDeployRelevantContent(
+    deployment.published.commitRef,
+    stageTargetCommit.sha,
+  );
   const previewDeployRelevantComparison = options.previewUrl
     ? compareDeployRelevantContent(
         deployment.preview.commitRef,
@@ -1041,9 +1142,10 @@ async function main() {
 
     for (const route of productionLighthouseRoutes) {
       lighthouseResults.push({
-        ...(await auditLighthouseRoute(
+        ...(await auditLighthouseRouteAfterHttpCheck(
           options.siteUrl,
           route,
+          routeResults,
           temporaryDirectory,
           invocation,
         )),
@@ -1054,9 +1156,10 @@ async function main() {
     if (options.previewUrl) {
       for (const route of previewLighthouseRoutes) {
         lighthouseResults.push({
-          ...(await auditLighthouseRoute(
+          ...(await auditLighthouseRouteAfterHttpCheck(
             options.previewUrl,
             route,
+            previewRoutes,
             temporaryDirectory,
             invocation,
           )),
@@ -1076,12 +1179,16 @@ async function main() {
       expectedCommit,
       expectedPreviewCommit,
       lighthouse: lighthouseResults,
+      output: options.output,
       previewDeployRelevantComparison,
       previewRoutes,
       previewUrl: options.previewUrl,
       routes: routeResults,
       siteId: options.siteId,
       siteUrl: options.siteUrl,
+      skipLighthouse: options.skipLighthouse,
+      stageTargetCommit,
+      stageTargetDeployRelevantComparison,
     }),
     "utf8",
   );
@@ -1092,13 +1199,14 @@ async function main() {
   const hasFailure =
     routeResults.some((result) => !result.ok) ||
     previewRoutes.some((result) => !result.ok) ||
-    lighthouseResults.some((result) => result.error) ||
+    lighthouseResults.some((result) => result.blockedReason || result.error) ||
     lighthouseResults.some(
       (result) =>
         result.medianLcpMs === undefined ||
         result.medianLcpMs >= lighthouseLcpThresholdMs,
     ) ||
     deployRelevantComparison.differs !== false ||
+    stageTargetDeployRelevantComparison.differs !== false ||
     deployment.published.state !== "ready" ||
     (options.previewUrl &&
       (previewDeployRelevantComparison.differs !== false ||

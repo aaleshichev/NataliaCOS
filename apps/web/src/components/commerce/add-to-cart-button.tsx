@@ -13,13 +13,13 @@ export type AddToCartCopy = Pick<
 
 export function AddToCartButton({
   copy,
-  compact = false,
+  compactOnMobile = false,
   handle,
   unavailable,
   variantId,
 }: {
   copy: AddToCartCopy;
-  compact?: boolean;
+  compactOnMobile?: boolean;
   handle: string;
   unavailable: boolean;
   variantId: string;
@@ -31,18 +31,26 @@ export function AddToCartButton({
 
   return (
     <div
-      className={compact ? "grid grid-cols-[auto_minmax(0,1fr)] items-end gap-2" : "grid gap-3"}
-      data-testid={compact ? "mobile-add-to-cart" : "add-to-cart"}
+      className={
+        compactOnMobile
+          ? "grid grid-cols-[auto_minmax(0,1fr)] items-end gap-2 lg:grid-cols-1 lg:items-stretch lg:gap-3"
+          : "grid gap-3"
+      }
+      data-testid="add-to-cart"
     >
       <label
         className={
-          compact ? "grid gap-1 text-sm font-semibold" : "grid gap-2 text-sm font-semibold"
+          compactOnMobile
+            ? "grid gap-1 text-sm font-semibold lg:gap-2"
+            : "grid gap-2 text-sm font-semibold"
         }
         htmlFor={`${statusId}-quantity`}
       >
-        <span className={compact ? "sr-only" : undefined}>{copy.quantityLabel}</span>
+        <span className={compactOnMobile ? "sr-only lg:not-sr-only" : undefined}>
+          {copy.quantityLabel}
+        </span>
         <select
-          className={`${compact ? "w-16" : "w-24"} min-h-11 rounded-xl border border-brand-ink/20 bg-brand-white px-3`}
+          className={`${compactOnMobile ? "w-16 lg:w-24" : "w-24"} min-h-11 rounded-xl border border-brand-ink/20 bg-brand-white px-3`}
           disabled={unavailable}
           id={`${statusId}-quantity`}
           onChange={(event) => setQuantity(Number(event.target.value))}
@@ -69,7 +77,9 @@ export function AddToCartButton({
       <p
         aria-live="polite"
         className={
-          compact ? "sr-only" : "min-h-6 text-sm font-semibold text-brand-turquoise-strong"
+          compactOnMobile
+            ? "sr-only lg:not-sr-only lg:min-h-6 lg:text-sm lg:font-semibold lg:text-brand-turquoise-strong"
+            : "min-h-6 text-sm font-semibold text-brand-turquoise-strong"
         }
         id={statusId}
       >

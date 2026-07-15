@@ -20,6 +20,7 @@ export function SiteFooter({ locale }: SiteFooterProps) {
     <footer
       className="mt-auto border-t border-brand-white/15 bg-brand-ink text-brand-white"
       data-focus-surface="dark"
+      data-site-footer
     >
       <div className="mx-auto grid w-full max-w-[90rem] gap-5 ps-page pe-page py-8 text-start lg:grid-cols-[1fr_auto] lg:items-end">
         <div>

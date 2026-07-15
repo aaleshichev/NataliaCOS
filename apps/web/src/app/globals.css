@@ -65,3 +65,9 @@ h3 {
 [data-focus-self-dark]:focus-visible {
   outline-color: var(--color-brand-white) !important;
 }
+
+@media (width < 64rem) {
+  body:has([data-mobile-purchase-bar]) [data-site-footer] {
+    padding-bottom: 11rem;
+  }
+}
