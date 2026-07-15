@@ -1,94 +1,132 @@
 # Project status
 
-Last verified: 2026-07-15 20:52 (Asia/Jerusalem)
+Last verified: 2026-07-16 (Asia/Jerusalem)
 
 ## Current outcome
 
-Stage 1 (MVP) is complete in **safe draft/mock mode**. The bilingual Natalya Milner storefront is
-live on the dedicated Netlify site at
-`https://helpful-gumdrop-34d290.netlify.app`. The shop remains disabled and noncommercial, as
-requested; no catalog, checkout or payment flow is exposed.
+The dedicated Netlify production site is online at
+`https://helpful-gumdrop-34d290.netlify.app`, but it still serves the **Stage 1
+application**, not the Stage 2 implementation.
 
-## Production checkpoint
+Stage 2 is implemented locally on `codex/stage2-integration`. Its current
+deploy-relevant application target is commit
+`28c841467edd90096d448ff1ce861c5a85a2d4f9`; later evidence-only work does not
+change `apps/web` or `netlify.toml`. This target has not reached GitHub or
+Netlify. Live acceptance is therefore blocked even where the local
+implementation and automated checks are complete.
 
-| Field                        | Verified value                                                               |
-| ---------------------------- | ---------------------------------------------------------------------------- |
-| Platform                     | Netlify                                                                      |
-| Site ID                      | `9c89b30b-c062-4176-84dd-9f6f2673e5c2`                                       |
-| Published application deploy | `6a57bd55f8f98c0009528c3d`                                                   |
-| Published deploy state       | `ready`                                                                      |
-| Published application commit | `a9fdc259d2ab4f5aba85bcc1091db63cc50ee9df`                                   |
-| `main` at this verification  | `48e3659866dc5f79dfa38d1f8e3f2a6361f44a16`                                   |
-| Exact live SHA vs `main`     | **MISMATCH — live is one documentation-only commit behind**                  |
-| Deploy-relevant tree vs main | match — no diff under `apps/web` or in `netlify.toml`                        |
-| Latest main production event | `6a57c0ed369e0e0008c5a32e`, raw API state `error`, not published             |
-| Latest event interpretation  | expected base-directory cancellation for an out-of-base documentation change |
-| Public endpoints             | 27/27 healthy: 26 HTTP 200 pages plus the working `/` redirect               |
-| Home mobile median           | Performance 96, Accessibility 100, LCP 2.140 s                               |
-| Service mobile median        | Performance 93, Accessibility 100, LCP 2.371 s                               |
-| Railway                      | N/A — no runtime is required while commerce is disabled                      |
+## Deployment checkpoint
 
-Production is behind `main` at the commit-SHA level and this is intentional but explicit: commit
-`48e3659` contains only repository evidence outside Netlify's `apps/web` base directory. Netlify
-therefore canceled the build before the application plugin ran; the matching deploy preview is
-reported by GitHub as `Deploy Preview canceled.` The published application's deploy-relevant tree
-is identical to `main`, so this is not application-code staleness. `docs/reports/smoke.md` records
-both the raw mismatch and the healthy live result.
+| Target                       | Verified state                                                                     |
+| ---------------------------- | ---------------------------------------------------------------------------------- |
+| Production URL               | `https://helpful-gumdrop-34d290.netlify.app`                                       |
+| Netlify site ID              | `9c89b30b-c062-4176-84dd-9f6f2673e5c2`                                             |
+| Published production deploy  | `6a57bd55f8f98c0009528c3d`                                                         |
+| Published production app SHA | `a9fdc259d2ab4f5aba85bcc1091db63cc50ee9df`                                         |
+| Production content level     | Stage 1; Stage 2 photos, contacts, fifth service and shop code are not deployed    |
+| Draft PR                     | [#53](https://github.com/topbnia-prog/Natalya-Milner/pull/53)                      |
+| Deploy-preview URL           | `https://deploy-preview-53--helpful-gumdrop-34d290.netlify.app`                    |
+| Deploy-preview deploy        | `6a5803211cd7da0008683a5b`                                                         |
+| Deploy-preview commit        | `d32fc4ee83e62ae6e0b907f8fc30aab6f37e92a2`                                         |
+| Deploy-preview state         | **error**; the URL returns HTTP 404                                                |
+| Preview freshness            | stale even if restored: local Stage 2 has advanced beyond the preview commit       |
+| GitHub delivery              | **blocked**: the GitHub account is suspended and the latest push returned HTTP 403 |
+| Railway                      | **blocked before provisioning**: no project, service, database or domain exists    |
 
-## Stage 1 tickets
+Production remains a safe noncommercial Stage 1 site. The Stage 2 TEST catalog
+is intended only for a Netlify deploy preview and is not exposed on the current
+production deploy.
 
-| Ticket | Status                                                                        |
-| ------ | ----------------------------------------------------------------------------- |
-| T1.1   | Done — localized Sanity schemas                                               |
-| T1.2   | Done — bilingual home and Type-A hero                                         |
-| T1.3   | Done — reusable From Natalya block                                            |
-| T1.4   | Done — services overview and four service pages                               |
-| T1.5   | Done — About/philosophy and trust shelf                                       |
-| T1.6   | Done — contact page and map facade                                            |
-| T1.7   | Done — route-aware WhatsApp integration                                       |
-| T1.8   | Superseded by T1.16; no external booking iframe is active                     |
-| T1.9   | Done — HE/RU, RTL/LTR and localized 404                                       |
-| T1.10  | Done — engineering accessibility pass                                         |
-| T1.11  | Done — visible bilingual legal drafts, not legal approval                     |
-| T1.12  | Done — safe metadata, JSON-LD and indexing controls                           |
-| T1.13  | Done — production performance gate and evidence                               |
-| T1.14  | Done — consent-first analytics skeleton                                       |
-| T1.15  | Done — Rubik for Hebrew, Cyrillic and Latin                                   |
-| T1.16  | Done in mock mode — native booking; Google activation pending owner setup/UAT |
+## Stage 1 baseline
+
+| Scope                   | Status                                                                                               |
+| ----------------------- | ---------------------------------------------------------------------------------------------------- |
+| T1.1–T1.15              | Complete in the Stage 1 repository baseline                                                          |
+| T1.16 booking           | Complete in mock mode; Google Calendar activation and real-calendar UAT remain owner actions         |
+| Production verification | Previously completed for the Stage 1 app; superseded screenshots and smoke data do not prove Stage 2 |
+
+See `docs/reports/STAGE1-SUMMARY.md` for the ticket-level Stage 1 record.
+
+## Stage 2 tickets
+
+| Issue / ticket | Current status                                                                                                                                       |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| #44 / TC.1     | Implemented locally: verified photo library and photo-led hero/About/FromNatalyaBlock; production proof blocked                                      |
+| #45 / TC.2     | Implemented locally: confirmed phone, email, WhatsApp, socials, taglines and dated trust snapshot; production proof blocked                          |
+| #46 / TC.3     | Partial: bilingual route/photo/mock-booking integration exists; all unconfirmed service details stay explicit placeholders; production proof blocked |
+| #47 / T3.1     | **Partial**: data contracts and Sanity schema are implemented; clean Medusa Admin/Vite bundle remains unverified                                     |
+| #48 / T3.2     | Implemented locally: TEST categories, two-axis navigation and filters; preview proof blocked                                                         |
+| #49 / T3.3     | Implemented locally: full TEST product-page anatomy and structured data; preview/LCP proof blocked                                                   |
+| #50 / T3.4     | **Partial**: mock checkout and Store API contract are implemented; real Medusa runtime UAT is blocked                                                |
+| #51 / T3.5     | Implemented locally: TEST Longevity bundle with computed component anchoring; preview proof blocked                                                  |
+| #52 / T3.6     | Mock UI/flow implemented locally; real issuance/redemption remains intentionally blocked pending a separate Medusa v2 OSS module and owner decisions |
+
+All nine issues remain open. They must not be reported as live-complete until
+the current branch can be pushed and fresh production/preview evidence exists.
+
+## Local verification checkpoint
+
+- Web lint, TypeScript, 33 shop tests, 12 booking tests and 8 SEO tests pass.
+- Both production-context builds pass: commerce-disabled production remains
+  fail-closed, while the exact `CONTEXT=deploy-preview` pair enables only the
+  visibly marked TEST catalog.
+- Local Playwright against the production preview build passes HE/RTL and
+  RU/LTR category/product routes at 390 px and desktop, with no horizontal
+  overflow, broken images, console errors or page errors.
+- The responsive product CTA keeps one stateful instance, remains fixed on
+  mobile without covering WhatsApp, cookie settings or footer links, and keeps
+  quantity when crossing to desktop.
+- Normal mock checkout ends in a `TEST-*` thank-you and clears the cart. Gift
+  personalization stays volatile: client navigation can complete the TEST
+  flow, while reload removes PII and fails closed before checkout.
+
+These are local implementation checks only. The live Netlify preview and
+Lighthouse acceptance gates remain blocked as recorded below.
 
 ## Broken or degraded
 
-- No broken public endpoint was found: all 27 checks passed, including the root redirect, legal
-  drafts and booking thank-you pages.
-- Deployment observability is mildly degraded: Netlify's public API labels the latest docs-only
-  production event `error`, even though it was an expected base-directory cancellation and no
-  deploy-relevant files changed. The published application itself remains `ready` and healthy.
-- Real WhatsApp/contact details, map, CMS media, analytics and Google booking are intentionally
-  absent until dedicated, verified owner values are supplied. Their fail-closed placeholders are
-  expected behavior, not incidents.
-- Legal pages are drafts and remain excluded from indexing. Global indexing also remains disabled
-  until the owner explicitly approves launch content and sets the production opt-in.
+- The production application is healthy as a Stage 1 baseline, but it is
+  functionally stale relative to the local Stage 2 work.
+- Draft PR #53's Netlify preview is in `error` state and returns HTTP 404, so
+  no live shop route or integrated Stage 2 browser flow can currently be
+  reviewed.
+- GitHub account suspension prevents pushing the current local branch. The
+  preview commit is consequently behind local work.
+- Railway CLI is authenticated as `top.bnia@gmail.com` in workspace
+  `topbnia-prog's Projects`, but project creation stopped before any resource
+  was created with: `Your trial has expired. Please select a plan to continue
+using Railway.`
+- The Medusa Admin/Vite bundle has not passed from a clean dependency
+  installation in this worktree. Backend contracts and focused tests do not
+  replace that missing verification.
+- A real Medusa Store API order has not been exercised against Railway/Postgres.
+  Production checkout remains deliberately fail-closed.
+- Real gift-certificate issuance, code balance, redemption, resend and refund
+  are not implemented; the current Stage 2 scope is an honest mock flow only.
 
-## Owner actions before public launch activation
+## Owner actions
 
-- Confirm clinic identity/contact details, social links, hours, approved prices, logo/signature,
-  certificates and all final HE/RU copy.
-- Supply approved hero/service/clinic media, posters and complete HE/RU captions/transcripts.
-- Create and connect the dedicated Sanity project/dataset.
-- Obtain Israeli legal/privacy/accessibility review and final assistive-technology testing.
-- Create the dedicated Google Cloud/Calendar resources, add server-only values to this Netlify site
-  and complete real-calendar UAT before changing `BOOKING_PROVIDER` from `mock`.
-- Add GA4/Meta IDs only after consent/legal approval; enable indexing only after the final domain,
-  legal text and public content are approved.
-- Optionally rename the generated Netlify slug and connect a dedicated domain.
+1. Resolve the GitHub account suspension so the current branch can be pushed
+   and PR #53 can receive a new Netlify preview.
+2. Select the intended Railway plan. Do not reuse another project or workspace;
+   no Natalya Milner Railway resource currently exists.
+3. Supply and approve the real catalog, prices, inventory, product photography,
+   product claims, contraindications and personal recommendations.
+4. Choose a real payment processor and obtain Israeli legal approval for
+   privacy, delivery, returns, store terms and gift-certificate lifecycle.
+5. Confirm the exact clinic address, public opening hours, service prices,
+   credentials/certificates and any additional publication permissions.
+6. Create the dedicated Sanity project/dataset and, separately, the Google
+   Calendar credentials before switching booking away from mock mode.
 
 ## Evidence
 
-- `docs/reports/STAGE1-SUMMARY.md`
-- `docs/reports/T1.13.md`
+- `docs/reports/STAGE2-SUMMARY.md`
+- `docs/reports/TC.1.md` through `docs/reports/TC.3.md`
+- `docs/reports/T3.1.md` through `docs/reports/T3.6.md`
 - `docs/reports/HOSTING.md`
 - `docs/reports/smoke.md`
-- `docs/reports/screenshots/2026-07-15/index.md`
 
-Stage 2 has not started. Work should not expand into quiz/lead-magnet/gallery features or commerce
-until the owner deliberately assigns the next stage.
+The current smoke report and 2026-07-16 screenshots must be treated as failed
+or partial evidence while the Stage 2 preview returns 404 and production still
+serves Stage 1.

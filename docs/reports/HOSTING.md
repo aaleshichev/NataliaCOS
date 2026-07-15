@@ -1,125 +1,204 @@
-# Hosting — Netlify
+# Hosting — Netlify and Railway
 
-Last verified: 2026-07-15 20:52 (Asia/Jerusalem)
+Last verified: 2026-07-16 (Asia/Jerusalem)
 
 ## Active production site
 
-| Setting              | Confirmed value                              |
-| -------------------- | -------------------------------------------- |
-| Platform             | Netlify                                      |
-| HTTPS production URL | `https://helpful-gumdrop-34d290.netlify.app` |
-| Site name            | `helpful-gumdrop-34d290`                     |
-| Site ID              | `9c89b30b-c062-4176-84dd-9f6f2673e5c2`       |
-| Account / team       | `topbnia-prog’s team`                        |
-| Account slug         | `topbnia-prog`                               |
-| Canonical repository | `topbnia-prog/Natalya-Milner`                |
-| Production branch    | `main`                                       |
+| Setting                     | Verified value                               |
+| --------------------------- | -------------------------------------------- |
+| Platform                    | Netlify                                      |
+| HTTPS production URL        | `https://helpful-gumdrop-34d290.netlify.app` |
+| Site name                   | `helpful-gumdrop-34d290`                     |
+| Site ID                     | `9c89b30b-c062-4176-84dd-9f6f2673e5c2`       |
+| Account / team              | `topbnia-prog's team`                        |
+| Account slug                | `topbnia-prog`                               |
+| Canonical repository        | `topbnia-prog/Natalya-Milner`                |
+| Production branch           | `main`                                       |
+| Published deploy            | `6a57bd55f8f98c0009528c3d`                   |
+| Published application SHA   | `a9fdc259d2ab4f5aba85bcc1091db63cc50ee9df`   |
+| Published application level | Stage 1                                      |
 
-The public Netlify site API shows published application deploy `6a57bd55f8f98c0009528c3d` in
-`ready` state at commit `a9fdc259d2ab4f5aba85bcc1091db63cc50ee9df`. Current `main` at this
-verification is `48e3659866dc5f79dfa38d1f8e3f2a6361f44a16`, so the exact SHA comparison is a
-**mismatch**. The diff is documentation/screenshots only: `apps/web` and `netlify.toml` are
-identical between the published SHA and `main`, so the live application code is current.
+The production site is reachable, but it does not contain the local Stage 2
+implementation. It must not be cited as proof of the real-photo/contact work,
+the fifth service or the TEST shop.
 
-Netlify created production event `6a57c0ed369e0e0008c5a32e` for `48e3659`, but its raw public API
-state is `error` and it was not published. It ended in about four seconds before the Next.js plugin
-ran. The matching preview's GitHub status says `Deploy Preview canceled.` This is the expected
-base-directory skip for a commit with no changes under `apps/web`, not an application build
-failure. The raw non-green event is nevertheless recorded here and in `docs/STATUS.md` so the
-reviewer does not have to infer it.
+## Draft PR and deploy preview
 
-All 27 public endpoint checks passed (26 HTTP 200 pages plus the working root redirect). The latest
-three-cold-run mobile Lighthouse gate passed on home and one service page. Repeated production and
-preview events from the canonical repository confirm that the Git connection and `main` production
-branch are functioning. The public endpoint does not expose private dashboard selector fields, so
-an owner should still inspect those fields before changing the connection.
+| Setting        | Verified value                                                  |
+| -------------- | --------------------------------------------------------------- |
+| Draft PR       | [#53](https://github.com/topbnia-prog/Natalya-Milner/pull/53)   |
+| Preview URL    | `https://deploy-preview-53--helpful-gumdrop-34d290.netlify.app` |
+| Preview deploy | `6a5803211cd7da0008683a5b`                                      |
+| Preview commit | `d32fc4ee83e62ae6e0b907f8fc30aab6f37e92a2`                      |
+| Netlify state  | `error`                                                         |
+| HTTP result    | 404                                                             |
 
-The generated site name is safe but not branded. The owner may rename it to `natalya-milner` (or a
-similar available slug) in the same dedicated team; no custom domain has been purchased or attached.
+The preview is both unavailable and behind the local integration branch. The
+latest push was rejected with HTTP 403 because the GitHub account is
+suspended. A fresh preview cannot be produced until GitHub access is restored.
+
+The current deploy-relevant Stage 2 application target is local commit
+`28c841467edd90096d448ff1ce861c5a85a2d4f9`. Evidence-only commits after it do
+not change `apps/web` or `netlify.toml`.
 
 ## Repository build configuration
 
 `netlify.toml` is the source of truth:
 
-| Setting                | Value                                     |
-| ---------------------- | ----------------------------------------- |
-| Base directory         | `apps/web`                                |
-| Build command          | `npm run build`                           |
-| Publish directory      | `.next`                                   |
-| Node.js                | `22` (`NODE_VERSION`)                     |
-| Runtime plugin         | `@netlify/plugin-nextjs`                  |
-| Plugin package version | `5.15.12` in `apps/web/package-lock.json` |
+| Setting                      | Value                                                                  |
+| ---------------------------- | ---------------------------------------------------------------------- |
+| Base directory               | `apps/web`                                                             |
+| Build command                | `npm run build`                                                        |
+| Publish directory            | `.next`                                                                |
+| Node.js                      | `22`                                                                   |
+| Runtime plugin               | `@netlify/plugin-nextjs`                                               |
+| Plugin package version       | `5.15.12` in `apps/web/package-lock.json`                              |
+| Production commerce mode     | fail-closed unless the complete real-commerce contract is configured   |
+| Deploy-preview commerce mode | deterministic non-secret TEST catalog configured by file-based context |
 
-Netlify's current OpenNext adapter handles the Next.js App Router output. No local `.netlify` link or
-access token is committed, and none is required for Git-connected production builds.
+No local `.netlify` linkage or Netlify access token is committed.
 
-## Environment variable inventory
+## Netlify environment-variable inventory
 
-Only names are recorded here. No value or secret should ever be copied into this document.
+Only names are recorded. This list is an application contract, not a claim that
+the names are present in the Netlify dashboard; dashboard variables are not
+observable through the public site API.
 
-### Confirmed as set
+### Content, canonical URL and indexing
 
-- `NODE_VERSION` — set to `22` in `netlify.toml`.
-- Confirmed Netlify dashboard application-variable names: **not observable through the public API**.
-  No Netlify token or local `.netlify` link is stored in this repository, so no other name is
-  claimed as set without evidence.
+- `NEXT_PUBLIC_SANITY_PROJECT_ID`
+- `NEXT_PUBLIC_SANITY_DATASET`
+- `NEXT_PUBLIC_SANITY_API_VERSION`
+- `NATALYA_SITE_URL`
+- `NATALYA_ALLOW_INDEXING`
 
-### Application variables supported by Stage 1
+### Commerce feature flag and live-approval boundary
 
-- Content and discovery: `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`,
-  `NEXT_PUBLIC_SANITY_API_VERSION`, `NATALYA_SITE_URL`, `NATALYA_ALLOW_INDEXING`.
-- Contact: `NATALYA_CONTACT_PHONE`, `NATALYA_CONTACT_EMAIL`,
-  `NATALYA_GOOGLE_MAPS_EMBED_URL`, `NATALYA_INSTAGRAM_URL`, `NATALYA_FACEBOOK_URL`,
-  `NATALYA_THREADS_URL`.
-- Hero media: `NATALYA_HERO_VIDEO_URL`, `NATALYA_HERO_POSTER_URL`,
-  `NATALYA_HERO_CAPTIONS_HE_URL`, `NATALYA_HERO_CAPTIONS_RU_URL`.
-- Journey media: `NATALYA_JOURNEY_VIDEO_EMBED_URL`,
-  `NATALYA_JOURNEY_VIDEO_CAPTIONS_HE_URL`, `NATALYA_JOURNEY_VIDEO_CAPTIONS_RU_URL`.
-- Service media: `NATALYA_SERVICE_VIDEO_ACNE_EMBED_URL`,
-  `NATALYA_SERVICE_VIDEO_ACNE_CAPTIONS_HE_URL`, `NATALYA_SERVICE_VIDEO_ACNE_CAPTIONS_RU_URL`,
-  `NATALYA_SERVICE_VIDEO_PIGMENTATION_EMBED_URL`,
-  `NATALYA_SERVICE_VIDEO_PIGMENTATION_CAPTIONS_HE_URL`,
-  `NATALYA_SERVICE_VIDEO_PIGMENTATION_CAPTIONS_RU_URL`,
-  `NATALYA_SERVICE_VIDEO_LONGEVITY_EMBED_URL`,
-  `NATALYA_SERVICE_VIDEO_LONGEVITY_CAPTIONS_HE_URL`,
-  `NATALYA_SERVICE_VIDEO_LONGEVITY_CAPTIONS_RU_URL`, `NATALYA_SERVICE_VIDEO_LASER_EMBED_URL`,
-  `NATALYA_SERVICE_VIDEO_LASER_CAPTIONS_HE_URL`,
-  `NATALYA_SERVICE_VIDEO_LASER_CAPTIONS_RU_URL`.
-- Booking: `BOOKING_PROVIDER`, `GOOGLE_CALENDAR_ID`, `GOOGLE_SERVICE_ACCOUNT_EMAIL`,
-  `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY`.
-- Consent-gated analytics: `NEXT_PUBLIC_GA4_MEASUREMENT_ID`, `NEXT_PUBLIC_META_PIXEL_ID`.
-- Future commerce (not active): `NEXT_PUBLIC_MEDUSA_BACKEND_URL`,
-  `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY`.
+- `NEXT_PUBLIC_COMMERCE_URL`
+- `NEXT_PUBLIC_COMMERCE_PUBLISHABLE_KEY`
+- `NATALYA_COMMERCE_LIVE_APPROVED`
+- `COMMERCE_FREE_SHIPPING_THRESHOLD_ILS`
+- `COMMERCE_DELIVERY_HE`
+- `COMMERCE_DELIVERY_RU`
+- `COMMERCE_RETURNS_HE`
+- `COMMERCE_RETURNS_RU`
 
-The list above is an inventory of supported names, not a claim that they are present in the
-dashboard. Live behavior currently shows the safe `mock` booking mode and placeholders for
-unverified contact/media/CMS data. Therefore the exact dashboard presence of application variables
-is **not claimed as verified**. Owner values
-must be entered only after they are confirmed and only in the dedicated Natalya Milner Netlify site.
-Indexing remains fail-closed unless both the production deployment context and
-`NATALYA_ALLOW_INDEXING=true` are present. Real media also remains fail-closed until its poster and
-both language caption values are complete.
+Both public commerce names are required. Production additionally requires the
+explicit approval name and every bilingual policy name; otherwise shop
+descendants stay fail-closed. The TEST pair is confined to Netlify deploy
+previews and is not a production catalog or sales configuration.
+
+### Hero, journey and service media
+
+- `NATALYA_HERO_VIDEO_URL`
+- `NATALYA_HERO_POSTER_URL`
+- `NATALYA_HERO_CAPTIONS_HE_URL`
+- `NATALYA_HERO_CAPTIONS_RU_URL`
+- `NATALYA_JOURNEY_VIDEO_EMBED_URL`
+- `NATALYA_JOURNEY_VIDEO_CAPTIONS_HE_URL`
+- `NATALYA_JOURNEY_VIDEO_CAPTIONS_RU_URL`
+- `NATALYA_SERVICE_VIDEO_ACNE_EMBED_URL`
+- `NATALYA_SERVICE_VIDEO_ACNE_CAPTIONS_HE_URL`
+- `NATALYA_SERVICE_VIDEO_ACNE_CAPTIONS_RU_URL`
+- `NATALYA_SERVICE_VIDEO_PIGMENTATION_EMBED_URL`
+- `NATALYA_SERVICE_VIDEO_PIGMENTATION_CAPTIONS_HE_URL`
+- `NATALYA_SERVICE_VIDEO_PIGMENTATION_CAPTIONS_RU_URL`
+- `NATALYA_SERVICE_VIDEO_LONGEVITY_EMBED_URL`
+- `NATALYA_SERVICE_VIDEO_LONGEVITY_CAPTIONS_HE_URL`
+- `NATALYA_SERVICE_VIDEO_LONGEVITY_CAPTIONS_RU_URL`
+- `NATALYA_SERVICE_VIDEO_LASER_EMBED_URL`
+- `NATALYA_SERVICE_VIDEO_LASER_CAPTIONS_HE_URL`
+- `NATALYA_SERVICE_VIDEO_LASER_CAPTIONS_RU_URL`
+- `NATALYA_SERVICE_VIDEO_LASER_HAIR_REMOVAL_EMBED_URL`
+- `NATALYA_SERVICE_VIDEO_LASER_HAIR_REMOVAL_CAPTIONS_HE_URL`
+- `NATALYA_SERVICE_VIDEO_LASER_HAIR_REMOVAL_CAPTIONS_RU_URL`
+
+The original laser names belong to the existing laser skin-treatment service;
+the `LASER_HAIR_REMOVAL` names belong to the new fifth service.
+
+### Booking
+
+- `BOOKING_PROVIDER`
+- `GOOGLE_CALENDAR_ID`
+- `GOOGLE_SERVICE_ACCOUNT_EMAIL`
+- `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY`
+
+Booking remains safe in mock mode until the dedicated calendar, privacy
+approval and real-calendar UAT are complete.
+
+### Consent-gated analytics
+
+- `NEXT_PUBLIC_GA4_MEASUREMENT_ID`
+- `NEXT_PUBLIC_META_PIXEL_ID`
+
+Owner-confirmed phone, email, WhatsApp and social URLs currently live in the
+typed publication boundary, not in deployment variables. Exact address, map
+URL, opening hours and Threads remain unpublished.
+
+## Railway account and current blocker
+
+| Field                    | Verified value                                 |
+| ------------------------ | ---------------------------------------------- |
+| Authenticated account    | `top.bnia@gmail.com`                           |
+| Workspace                | `topbnia-prog's Projects`                      |
+| Intended project         | `natalya-milner-commerce`                      |
+| Project created          | no                                             |
+| Medusa service created   | no                                             |
+| Managed Postgres created | no                                             |
+| Railway domain           | none                                           |
+| Current account state    | trial expired; Railway requires plan selection |
+
+The authorized `railway init` attempt stopped before resource creation with
+`Your trial has expired. Please select a plan to continue using Railway.`
+No billing plan was changed. The owner must select the intended plan before
+provisioning resumes; another project, workspace or unrelated service must not
+be reused.
+
+### Railway Medusa variable names
+
+- `DATABASE_URL`
+- `NODE_ENV`
+- `RAILPACK_NODE_VERSION`
+- `MEDUSA_WORKER_MODE`
+- `DISABLE_MEDUSA_ADMIN`
+- `STORE_CORS`
+- `ADMIN_CORS`
+- `AUTH_CORS`
+- `MEDUSA_BACKEND_URL`
+- `JWT_SECRET`
+- `COOKIE_SECRET`
+
+Values and secrets must be generated or set only in the dedicated Railway
+project. `PORT` is platform-injected and must not be set manually.
+
+After provisioning, verification must cover `/health`, `/app`,
+`/store/regions`, the ILS/Israel region, one unambiguous shipping option,
+`pp_system_default`, cart creation and a manual-provider test order. The old
+local migration hang is not an open blocker: `docs/reports/T0.4.md` records
+that it was caused by a local port collision and resolved by using host port
+`5433`. Migrations still need ordinary first-deploy verification on Railway.
 
 ## Other platforms
 
-- Railway: no dedicated runtime is connected or required for the Stage 1 storefront. Commerce stays
-  disabled, so there is no Medusa/Railway production service to monitor.
-- Sanity: schemas are ready, but a dedicated project/dataset has not been connected with owner
-  credentials.
-- Vercel: the older placeholder is stale and is not maintained or treated as production.
+- Sanity: schema code exists, but no dedicated production project/dataset is
+  confirmed as connected.
+- Vercel: the old placeholder is stale and is not production.
 
 ## Owner actions
 
-- Confirm the Git repository and `main` branch connection in the Netlify dashboard before changing
-  build settings.
-- Optionally rename the generated Netlify site slug and later connect a dedicated custom domain.
-- Add only verified contact/content/media values.
-- Keep `BOOKING_PROVIDER=mock` until the dedicated Google Calendar, privacy approval, retention
-  decisions and real-calendar UAT are complete.
+1. Restore GitHub account access and push the current Stage 2 branch.
+2. Select the Railway plan, then create only the dedicated project and its
+   Medusa/Postgres services.
+3. Add the supported Netlify/Railway variable names with approved values; never
+   copy secrets into the repository.
+4. Keep production commerce approval disabled until catalog, payment, legal,
+   delivery and returns decisions are complete.
+5. Optionally rename the generated Netlify site and connect a dedicated domain
+   later.
 
 ## Platform references
 
 - [Netlify Next.js overview](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/)
 - [Netlify monorepo build configuration](https://docs.netlify.com/build/configure-builds/monorepos/)
-- [Netlify ignore-build behavior](https://docs.netlify.com/build/configure-builds/ignore-builds/)
-- [Netlify file-based build plugins](https://docs.netlify.com/extend/install-and-use/build-plugins/#file-based-installation)
+- [Railway monorepo deployment](https://docs.railway.com/guides/deploying-a-monorepo)
+- [Railway CLI deployment](https://docs.railway.com/cli/deploying)

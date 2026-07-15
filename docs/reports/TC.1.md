@@ -75,7 +75,7 @@ Issue: #44
 - `npm run build` passed with Next.js 16.2.10/Turbopack and generated all 33 static/dynamic route
   entries.
 
-## Deviations from the ticket
+## Deviations from the spec in docs/TASKS.md or docs/ARCHITECTURE.md
 
 - The instruction to commit every supplied original was intentionally narrowed for P2. Its embedded
   before/after thumbnails conflict with the explicit granular-consent rule. The safe irreversible
@@ -83,7 +83,7 @@ Issue: #44
 - The requested Facebook red-blazer image could not be added because the supplied URL returned 403.
   No substitute person or stock portrait was introduced.
 
-## Owner actions / blockers
+## Open questions / blockers
 
 - No code blocker.
 - If the red-blazer portrait is still desired, provide the original file directly.

@@ -1,25 +1,27 @@
 # TC.3 — Laser hair-removal service
 
-Status: done (mock booking duration remains provisional)
+Status: partial — route/integration complete; service details and live proof remain pending
 Date: 2026-07-15
 Issue: #46
 
 ## What was done
 
 - Added the canonical `laser-hair-removal` service slug to the typed storefront and booking domain.
-- Added complete first-person Hebrew and Russian service content, including introduction, suitability,
-  three-step process, expectations, aftercare, medical disclaimer link, and three FAQs.
+- Added first-person Hebrew and Russian fail-closed placeholder content. It
+  confirms only that the service exists and explicitly leaves suitability,
+  preparation, process, result, duration, visit count and price unpublished.
 - Added localized static routes:
   - `/he/services/laser-hair-removal`
   - `/ru/services/laser-hair-removal`
 - Added the service to the home service grid, full services overview, localized static params,
   sitemap source, route-aware WhatsApp context, and native booking select.
 - Used P5 as the service/card hero required by `docs/CONTENT.md` and the owner-supplied laser
-  procedure photograph as supporting context. No device model, result guarantee, treatment count,
-  or unconfirmed price is claimed.
+  procedure photograph as supporting context. No device model, medical criterion, protocol,
+  result, treatment count, duration or unconfirmed price is claimed.
 - Added the service to the Sanity taxonomy and normalized the optional video environment key to
   `NATALYA_SERVICE_VIDEO_LASER_HAIR_REMOVAL_*`.
-- Added visible FAQ content that feeds the existing FAQPage JSON-LD boundary.
+- Added visible placeholder FAQ content that feeds the existing FAQPage JSON-LD boundary without
+  adding medical or commercial claims.
 
 ## Files touched
 
@@ -45,8 +47,9 @@ Issue: #46
   end to end. This is configuration, not a public promise about treatment length.
 - The price remains an explicit owner-confirmation placeholder; no `₪X` or fabricated price is
   rendered.
-- Copy stays educational and first-person. It does not promise permanent removal, a fixed number of
-  sessions, universal suitability, or medical outcomes.
+- `docs/CONTENT.md` confirms the service name/page but no protocol or medical
+  detail. Copy therefore stays first-person and explicitly pending instead of
+  inventing educational guidance, suitability criteria or outcomes.
 
 ## Verification
 
@@ -59,14 +62,23 @@ Issue: #46
   assertion.
 - `npm run test:seo`: 8/8 passed; service FAQ JSON-LD continues to use exact visible questions and
   answers.
-- Web lint/typecheck, Sanity typecheck, and production `npm run build` passed. The build generated
-  ten localized service-detail paths (five services in two locales).
+- Web lint/typecheck, Sanity typecheck, fail-closed production build and the exact
+  `CONTEXT=deploy-preview` build passed. The build generated ten localized service-detail paths
+  (five services in two locales).
 
-## Owner actions / blockers
+## Deviations from the spec in docs/TASKS.md or docs/ARCHITECTURE.md
 
-- No mock-mode code blocker.
+- The requested page is implemented, but detailed service copy remains an
+  explicit placeholder because the authoritative content source confirms only
+  the service name and page. This is the required fail-closed state, not a
+  fabricated completion of the content brief.
+
+## Open questions / blockers
+
 - Confirm the actual session duration, public price, device/model wording, contraindication wording,
   preparation/aftercare details, and treatment protocol before replacing the provisional or pending
   values.
+- Restore GitHub access and verify the page on the current production deploy in
+  both locales and widths.
 - Real booking still follows the existing Stage 1 owner actions for dedicated calendar credentials
   and UAT.

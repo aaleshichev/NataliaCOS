@@ -74,6 +74,8 @@ After the first successful deployment:
    add the server-only `COMMERCE_*` policy variables and redeploy.
 5. Verify `/health`, `/store/regions`, cart creation, and a manual test order.
 
-The open Medusa migration deadlock recorded in `docs/reports/T0.4.md` must be
-resolved or confirmed absent in Railway's build environment before treating the
-backend as production-ready.
+The earlier local migration hang is not an open deadlock:
+`docs/reports/T0.4.md` records that a host-port collision caused it and that
+moving the project PostgreSQL port to `5433` resolved migrations and runtime
+verification. Railway must still run and verify its ordinary first-deploy
+migrations against the dedicated managed PostgreSQL service.

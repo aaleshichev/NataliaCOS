@@ -65,7 +65,12 @@ Issue: #45
 - `npm run lint`, `npm run typecheck`, and production `npm run build`: passed.
 - No page or structured-data test emits `AggregateRating`.
 
-## Owner actions / blockers
+## Deviations from the spec in docs/TASKS.md or docs/ARCHITECTURE.md
+
+- None. The implementation narrows publication to the confirmed subset in
+  `docs/CONTENT.md` and keeps every missing field fail-closed.
+
+## Open questions / blockers
 
 - No code blocker.
 - Confirm the exact street address, map location, public opening hours, Threads profile (if any),
