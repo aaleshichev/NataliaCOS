@@ -2,8 +2,10 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { BookingCtaLink } from "@/components/integrations/booking-cta-link";
+import { VerifiedPhoto } from "@/components/media/verified-photo";
 import { VideoFacade, type VideoCaptionLink } from "@/components/media/video-facade";
 import type { ServiceCopy, StorefrontCopy, StorefrontLocale } from "@/content/storefront";
+import { verifiedServiceVisuals, type VerifiedServiceVisual } from "@/content/verified-content";
 import { getLegalNavigationCopy } from "@/content/legal";
 
 type ServiceDetailPageContentProps = {
@@ -24,6 +26,7 @@ export function ServiceDetailPageContent({
   videoEmbedUrl,
 }: ServiceDetailPageContentProps) {
   const legalCopy = getLegalNavigationCopy(locale);
+  const visual: VerifiedServiceVisual = verifiedServiceVisuals[service.slug];
   const sections = [
     { title: shared.whoTitle, body: service.who },
     { title: shared.howTitle, body: service.how },
@@ -37,34 +40,43 @@ export function ServiceDetailPageContent({
           aria-hidden="true"
           className="absolute -end-24 -top-32 -z-10 size-96 rounded-full bg-brand-white/80 blur-3xl"
         />
-        <div className="mx-auto max-w-5xl text-start">
-          <Link
-            href={`/${locale}/services`}
-            prefetch={false}
-            className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-turquoise-strong underline decoration-brand-turquoise/50 underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand-turquoise"
-          >
-            {shared.backToServices}
-          </Link>
-          <p className="mt-content text-caption font-semibold tracking-[0.18em] text-brand-turquoise-strong uppercase">
-            {service.eyebrow}
-          </p>
-          <h1 className="mt-cluster text-display text-brand-ink text-balance">{service.name}</h1>
-          <p className="mt-content max-w-3xl text-body-lg text-brand-ink-muted">
-            {service.summary}
-          </p>
-          <div className="mt-content flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-            <BookingCtaLink locale={locale} label={shared.bookService} service={service.slug} />
-            <p className="rounded-full bg-brand-white px-5 py-3 text-sm font-semibold text-brand-ink shadow-sm">
-              <bdi>{shared.priceFrom}</bdi>
+        <div className="mx-auto grid max-w-[90rem] items-center gap-content lg:grid-cols-[minmax(0,1.08fr)_minmax(19rem,0.92fr)]">
+          <div className="text-start">
+            <Link
+              href={`/${locale}/services`}
+              prefetch={false}
+              className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-turquoise-strong underline decoration-brand-turquoise/50 underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand-turquoise"
+            >
+              {shared.backToServices}
+            </Link>
+            <p className="mt-content text-caption font-semibold tracking-[0.18em] text-brand-turquoise-strong uppercase">
+              {service.eyebrow}
             </p>
+            <h1 className="mt-cluster text-display text-brand-ink text-balance">{service.name}</h1>
+            <p className="mt-content max-w-3xl text-body-lg text-brand-ink-muted">
+              {service.summary}
+            </p>
+            <div className="mt-content flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+              <BookingCtaLink locale={locale} label={shared.bookService} service={service.slug} />
+              <p className="rounded-full bg-brand-white px-5 py-3 text-sm font-semibold text-brand-ink shadow-sm">
+                <bdi>{shared.priceFrom}</bdi>
+              </p>
+            </div>
+            <Link
+              className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-brand-turquoise-strong underline decoration-brand-turquoise-strong/45 underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand-turquoise-strong"
+              href={`/${locale}/legal/medical-disclaimer`}
+              prefetch={false}
+            >
+              {legalCopy.medicalDisclaimer}
+            </Link>
           </div>
-          <Link
-            className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-brand-turquoise-strong underline decoration-brand-turquoise-strong/45 underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand-turquoise-strong"
-            href={`/${locale}/legal/medical-disclaimer`}
-            prefetch={false}
-          >
-            {legalCopy.medicalDisclaimer}
-          </Link>
+          <figure className="relative aspect-[4/3] overflow-hidden rounded-[2.5rem] bg-brand-white shadow-[0_2rem_7rem_rgba(31,51,49,0.15)]">
+            <VerifiedPhoto
+              asset={visual.hero}
+              locale={locale}
+              sizes="(min-width: 1024px) 46vw, 100vw"
+            />
+          </figure>
         </div>
       </section>
 
@@ -97,6 +109,18 @@ export function ServiceDetailPageContent({
           ))}
         </div>
       </section>
+
+      {visual.supporting ? (
+        <section className="ps-page pe-page pb-section" aria-label={service.name}>
+          <figure className="relative mx-auto aspect-[16/8] max-w-6xl overflow-hidden rounded-[2.5rem] bg-brand-gray shadow-[0_1.5rem_5rem_rgba(31,51,49,0.12)]">
+            <VerifiedPhoto
+              asset={visual.supporting}
+              locale={locale}
+              sizes="(min-width: 1024px) 75vw, 100vw"
+            />
+          </figure>
+        </section>
+      ) : null}
 
       <section className="ps-page pe-page py-section">
         <div className="mx-auto max-w-5xl">{fromNatalyaBlock}</div>

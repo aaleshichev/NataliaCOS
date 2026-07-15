@@ -13,6 +13,7 @@ import {
   isStorefrontLocale,
   serviceSlugs,
 } from "@/content/storefront";
+import { getNatalyaPortraitMedia } from "@/content/verified-content";
 import { ServiceDetailPageContent } from "@/features/services/service-detail-page-content";
 import { getFromNatalyaLabels } from "@/lib/from-natalya-labels";
 import { localizedAlternates } from "@/lib/localized-metadata";
@@ -54,8 +55,9 @@ export default async function ServicePage({ params }: ServicePageProps) {
   const hebrewCopy = getStorefrontCopy("he");
   const russianCopy = getStorefrontCopy("ru");
   const labels = await getFromNatalyaLabels(locale, "service");
-  const envKey = `NATALYA_SERVICE_VIDEO_${slug.toUpperCase()}_EMBED_URL`;
-  const captionEnvPrefix = `NATALYA_SERVICE_VIDEO_${slug.toUpperCase()}_CAPTIONS`;
+  const envSlug = slug.toUpperCase().replaceAll("-", "_");
+  const envKey = `NATALYA_SERVICE_VIDEO_${envSlug}_EMBED_URL`;
+  const captionEnvPrefix = `NATALYA_SERVICE_VIDEO_${envSlug}_CAPTIONS`;
   const videoCaptions = [
     process.env[`${captionEnvPrefix}_HE_URL`]
       ? {
@@ -76,16 +78,7 @@ export default async function ServicePage({ params }: ServicePageProps) {
     _type: "fromNatalyaBlock",
     internalTitle: `Stage 1 service note: ${slug}`,
     placement: "service",
-    media: {
-      kind: "video",
-      durationSeconds: 30,
-      poster: {
-        alt: {
-          he: hebrewCopy.shared.fromNatalyaMediaPending,
-          ru: russianCopy.shared.fromNatalyaMediaPending,
-        },
-      },
-    },
+    media: getNatalyaPortraitMedia(),
     text: {
       he: hebrewCopy.services[slug].personalNote,
       ru: russianCopy.services[slug].personalNote,

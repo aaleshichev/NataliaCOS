@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { verifiedPublicContent } from "../../content/verified-content.ts";
 import { isIndexingAllowed, isProductionDeployment } from "./indexing.ts";
 import {
   getPublishedContactOverrides,
@@ -52,7 +53,7 @@ test("indexing requires an explicit opt-in and a production deployment", () => {
   assert.equal(isProductionDeployment({ CONTEXT: "branch-deploy" }), false);
 });
 
-test("business JSON-LD defaults to conservative, public Stage 1 facts", () => {
+test("business JSON-LD publishes only the owner-confirmed Stage 2 contact subset", () => {
   const business = buildBusinessJsonLd({
     locale: "ru",
     siteUrl: new URL("https://example.com"),
@@ -68,6 +69,11 @@ test("business JSON-LD defaults to conservative, public Stage 1 facts", () => {
       addressLocality: "Хайфа",
     },
     name: "Natalya Milner",
+    sameAs: [
+      verifiedPublicContent.contact.social.instagram,
+      verifiedPublicContent.contact.social.facebook,
+    ],
+    telephone: verifiedPublicContent.contact.phone.dialable,
     url: "https://example.com/",
   });
 
@@ -78,13 +84,12 @@ test("business JSON-LD defaults to conservative, public Stage 1 facts", () => {
     "openingHoursSpecification",
     "priceRange",
     "review",
-    "telephone",
   ]) {
     assert.equal(unconfirmedProperty in business, false);
   }
 });
 
-test("MedicalBusiness is emitted only for an explicit normalized choice", () => {
+test("the publication boundary stays LocalBusiness until CONTENT confirms another type", () => {
   assert.equal(normalizeBusinessSchemaType("MedicalBusiness"), "MedicalBusiness");
   assert.equal(normalizeBusinessSchemaType("LocalBusiness"), "LocalBusiness");
   assert.equal(normalizeBusinessSchemaType("Physician"), "LocalBusiness");
@@ -95,11 +100,11 @@ test("MedicalBusiness is emitted only for an explicit normalized choice", () => 
       siteSettings: normalizePublishedSeoSiteSettings({ schemaOrgType: "MedicalBusiness" }),
       siteUrl: new URL("https://example.com"),
     })["@type"],
-    "MedicalBusiness",
+    "LocalBusiness",
   );
 });
 
-test("valid CMS contact fields use one exact subset in visible UI and LocalBusiness", () => {
+test("valid but unconfirmed CMS fields cannot override the CONTENT publication boundary", () => {
   const settings = normalizePublishedSeoSiteSettings({
     addressCountry: "il",
     addressLocality: { he: "חיפה", ru: "Хайфа" },
@@ -141,22 +146,13 @@ test("valid CMS contact fields use one exact subset in visible UI and LocalBusin
     "@type": "PostalAddress",
     addressCountry: "IL",
     addressLocality: "Хайфа",
-    streetAddress: visible.addressLabel,
   });
-  assert.deepEqual(business.openingHoursSpecification, [
-    {
-      "@type": "OpeningHoursSpecification",
-      closes: "18:00",
-      dayOfWeek: ["Sunday", "Monday"],
-      opens: "09:00",
-    },
-  ]);
+  assert.equal("openingHoursSpecification" in business, false);
   assert.deepEqual(business.sameAs, [
-    visible.instagramUrl,
-    visible.facebookUrl,
-    visible.youtubeUrl,
+    verifiedPublicContent.contact.social.instagram,
+    verifiedPublicContent.contact.social.facebook,
   ]);
-  assert.equal(business.telephone, "+972501234567");
+  assert.equal(business.telephone, verifiedPublicContent.contact.phone.dialable);
 });
 
 test("invalid CMS contact fields stay out of both visible overrides and JSON-LD", () => {
@@ -195,8 +191,11 @@ test("invalid CMS contact fields stay out of both visible overrides and JSON-LD"
     addressLocality: "Хайфа",
   });
   assert.equal("openingHoursSpecification" in business, false);
-  assert.equal("sameAs" in business, false);
-  assert.equal("telephone" in business, false);
+  assert.deepEqual(business.sameAs, [
+    verifiedPublicContent.contact.social.instagram,
+    verifiedPublicContent.contact.social.facebook,
+  ]);
+  assert.equal(business.telephone, verifiedPublicContent.contact.phone.dialable);
 });
 
 test("FAQPage uses the exact visible questions and answers", () => {

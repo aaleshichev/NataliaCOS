@@ -20,6 +20,7 @@ export const bookingServiceRules = {
   pigmentation: { durationMinutes: 75 },
   longevity: { durationMinutes: 90 },
   laser: { durationMinutes: 60 },
+  "laser-hair-removal": { durationMinutes: 60 },
 } as const satisfies Record<BookingServiceId, BookingServiceRule>;
 
 const bufferMinutes = 15;

@@ -10,19 +10,23 @@ const hasConfirmedSanityImageConfig = Boolean(
   /^[a-z0-9][a-z0-9_-]*$/.test(sanityDataset),
 );
 
-const nextConfig: NextConfig = hasConfirmedSanityImageConfig
-  ? {
-      images: {
-        remotePatterns: [
-          {
-            hostname: "cdn.sanity.io",
-            pathname: `/images/${sanityProjectId}/${sanityDataset}/**`,
-            protocol: "https",
-          },
-        ],
-      },
-    }
-  : {};
+const nextConfig: NextConfig = {
+  images: {
+    formats: ["image/avif", "image/webp"],
+    qualities: [75, 84, 86],
+    ...(hasConfirmedSanityImageConfig
+      ? {
+          remotePatterns: [
+            {
+              hostname: "cdn.sanity.io",
+              pathname: `/images/${sanityProjectId}/${sanityDataset}/**`,
+              protocol: "https" as const,
+            },
+          ],
+        }
+      : {}),
+  },
+};
 
 const withNextIntl = createNextIntlPlugin();
 

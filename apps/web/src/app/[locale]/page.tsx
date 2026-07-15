@@ -6,6 +6,7 @@ import { FromNatalyaBlock } from "@/components/from-natalya";
 import type { FromNatalyaBlockData } from "@/components/from-natalya";
 import type { TypeACaptionTrack } from "@/components/media/type-a-hero";
 import { getStorefrontCopy, isStorefrontLocale } from "@/content/storefront";
+import { getNatalyaPortraitMedia } from "@/content/verified-content";
 import { HomePageContent } from "@/features/home/home-page-content";
 import { getFromNatalyaLabels } from "@/lib/from-natalya-labels";
 import { localizedAlternates } from "@/lib/localized-metadata";
@@ -63,16 +64,7 @@ export default async function HomePage({ params }: HomePageProps) {
     _type: "fromNatalyaBlock",
     internalTitle: "Stage 1 home introduction",
     placement: "hero",
-    media: {
-      kind: "video",
-      durationSeconds: 30,
-      poster: {
-        alt: {
-          he: hebrewCopy.shared.fromNatalyaMediaPending,
-          ru: russianCopy.shared.fromNatalyaMediaPending,
-        },
-      },
-    },
+    media: getNatalyaPortraitMedia(),
     text: {
       he: hebrewCopy.home.personalNote,
       ru: russianCopy.home.personalNote,

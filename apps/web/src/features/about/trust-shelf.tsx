@@ -1,20 +1,48 @@
-import type { StorefrontCopy } from "@/content/storefront";
+import type { StorefrontCopy, StorefrontLocale } from "@/content/storefront";
+import { verifiedPublicContent } from "@/content/verified-content";
 
 const MESOESTETIC_PROFILE =
   "https://mesoestetic-israel.com/professionals/%D7%A0%D7%98%D7%9C%D7%99%D7%94-%D7%9E%D7%99%D7%9C%D7%A0%D7%A8/";
 
 type TrustShelfProps = {
+  locale: StorefrontLocale;
   title: string;
   introduction: string;
   shared: StorefrontCopy["shared"];
 };
 
-export function TrustShelf({ title, introduction, shared }: TrustShelfProps) {
+export function TrustShelf({ locale, title, introduction, shared }: TrustShelfProps) {
   const placeholders = [
     shared.certificatePending,
     shared.trainingPending,
     shared.experiencePending,
   ];
+  const numberLocale = locale === "he" ? "he-IL" : "ru-RU";
+  const trust = verifiedPublicContent.trust;
+  const metrics = [
+    {
+      label: shared.trustRecommendationLabel,
+      value: `${trust.recommendationPercent}%`,
+    },
+    {
+      label: shared.trustReviewsLabel,
+      value: new Intl.NumberFormat(numberLocale).format(trust.reviewCount),
+    },
+    {
+      label: shared.trustFollowersLabel,
+      value: new Intl.NumberFormat(numberLocale, {
+        compactDisplay: "short",
+        maximumFractionDigits: 1,
+        notation: "compact",
+      }).format(trust.followerCount),
+    },
+  ];
+  const verifiedDate = new Intl.DateTimeFormat(numberLocale, {
+    day: "2-digit",
+    month: "2-digit",
+    timeZone: "UTC",
+    year: "numeric",
+  }).format(new Date(`${trust.asOf}T00:00:00Z`));
 
   return (
     <section aria-labelledby="trust-shelf-title">
@@ -23,6 +51,30 @@ export function TrustShelf({ title, introduction, shared }: TrustShelfProps) {
           {title}
         </h2>
         <p className="mt-cluster max-w-3xl text-body-lg text-brand-ink-muted">{introduction}</p>
+      </div>
+
+      <div className="mt-content overflow-hidden rounded-[2rem] border border-brand-turquoise/20 bg-brand-pink/45 p-5 sm:p-7">
+        <dl className="grid grid-cols-3 gap-3 text-center">
+          {metrics.map((metric) => (
+            <div
+              key={metric.label}
+              className="flex min-w-0 flex-col rounded-[1.25rem] bg-brand-white/75 p-3 sm:p-5"
+            >
+              <dt className="mt-2 text-xs leading-5 text-brand-ink-muted sm:text-sm">
+                {metric.label}
+              </dt>
+              <dd className="order-first text-2xl font-semibold text-brand-ink sm:text-4xl">
+                <bdi dir="ltr">{metric.value}</bdi>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-4 text-center text-caption text-brand-ink-muted">
+          {shared.trustAsOfLabel}
+          <bdi dir="ltr">{verifiedDate}</bdi>
+          <span aria-hidden="true"> · </span>
+          {trust.source}
+        </p>
       </div>
 
       <ul className="mt-content grid list-none gap-5 md:grid-cols-3">

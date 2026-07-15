@@ -76,8 +76,9 @@ export const siteSettings = defineType({
       title: "Clinic address",
       type: "object",
       group: "contact",
+      description:
+        "Leave empty until Natalya confirms the exact public address.",
       fields: localizedTextFields,
-      validation: (rule) => rule.required(),
     }),
     defineField({
       name: "schemaOrgType",
