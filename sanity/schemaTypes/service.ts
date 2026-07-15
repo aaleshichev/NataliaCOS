@@ -8,6 +8,10 @@ const serviceCategories = [
   },
   { title: "Longevity", value: "longevity" },
   { title: "Laser / לייזר / Лазер", value: "laser" },
+  {
+    title: "Laser hair removal / הסרת שיער בלייזר / Лазерная эпиляция",
+    value: "laser-hair-removal",
+  },
   { title: "Other / אחר / Другое", value: "other" },
 ];
 
@@ -78,8 +82,9 @@ export const service = defineType({
       title: "Price from (ILS)",
       type: "number",
       group: "basics",
-      description: "Enter the amount in Israeli shekels (₪).",
-      validation: (rule) => rule.required().min(0).precision(2),
+      description:
+        "Enter only an owner-confirmed amount in Israeli shekels (₪). Leave empty while pricing is pending.",
+      validation: (rule) => rule.min(0).precision(2),
     }),
     defineField({
       name: "faq",

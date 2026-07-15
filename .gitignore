@@ -11,3 +11,9 @@
 *.tsbuildinfo
 *.log
 .DS_Store
+
+# Owner-supplied P2 source contains client before/after thumbnails. Keep the
+# source local until granular client consent is documented; only the safe crop
+# in apps/web/public/photos may be published.
+assets/photos/consultation-fractora-brochure.png
+assets/photos/easy-clinic-photo-01.jpg

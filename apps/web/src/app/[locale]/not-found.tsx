@@ -2,7 +2,8 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { FromNatalyaBlock, type FromNatalyaBlockData } from "@/components/from-natalya";
-import { getStorefrontCopy, isStorefrontLocale } from "@/content/storefront";
+import { isStorefrontLocale } from "@/content/storefront";
+import { getNatalyaPortraitMedia } from "@/content/verified-content";
 import { getFromNatalyaLabels } from "@/lib/from-natalya-labels";
 
 export default async function LocaleNotFound() {
@@ -14,20 +15,10 @@ export default async function LocaleNotFound() {
     getTranslations({ locale: "he", namespace: "FromNatalya" }),
     getTranslations({ locale: "ru", namespace: "FromNatalya" }),
   ]);
-  const hebrewCopy = getStorefrontCopy("he");
-  const russianCopy = getStorefrontCopy("ru");
   const personalNote: FromNatalyaBlockData = {
     _type: "fromNatalyaBlock",
     internalTitle: "Stage 1 localized not-found page",
-    media: {
-      kind: "photo",
-      photo: {
-        alt: {
-          he: hebrewCopy.shared.fromNatalyaMediaPending,
-          ru: russianCopy.shared.fromNatalyaMediaPending,
-        },
-      },
-    },
+    media: getNatalyaPortraitMedia(),
     placement: "notFound",
     text: {
       he: hebrewPersonal("contexts.notFound.message"),

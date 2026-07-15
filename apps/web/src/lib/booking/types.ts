@@ -1,4 +1,10 @@
-export const bookingServiceIds = ["acne", "pigmentation", "longevity", "laser"] as const;
+export const bookingServiceIds = [
+  "acne",
+  "pigmentation",
+  "longevity",
+  "laser",
+  "laser-hair-removal",
+] as const;
 
 export type BookingServiceId = (typeof bookingServiceIds)[number];
 export type BookingLocale = "he" | "ru";

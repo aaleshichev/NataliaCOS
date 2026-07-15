@@ -7,6 +7,7 @@ import { FromNatalyaBlock } from "@/components/from-natalya";
 import type { FromNatalyaBlockData } from "@/components/from-natalya";
 import { getLegalNavigationCopy } from "@/content/legal";
 import { getStorefrontCopy, isServiceSlug, isStorefrontLocale } from "@/content/storefront";
+import { getNatalyaPortraitMedia } from "@/content/verified-content";
 import { getBookingProviderMode } from "@/lib/booking/provider";
 import { getFromNatalyaLabels } from "@/lib/from-natalya-labels";
 import { localizedAlternates } from "@/lib/localized-metadata";
@@ -58,20 +59,10 @@ export default async function BookingThankYouPage({
   const bringItems = Array.isArray(rawBringItems)
     ? rawBringItems.filter((item): item is string => typeof item === "string")
     : [];
-  const hebrewCopy = getStorefrontCopy("he");
-  const russianCopy = getStorefrontCopy("ru");
   const personalNote: FromNatalyaBlockData = {
     _type: "fromNatalyaBlock",
     internalTitle: "Stage 1 booking thank-you",
-    media: {
-      kind: "photo",
-      photo: {
-        alt: {
-          he: hebrewCopy.shared.fromNatalyaMediaPending,
-          ru: russianCopy.shared.fromNatalyaMediaPending,
-        },
-      },
-    },
+    media: getNatalyaPortraitMedia(),
     placement: "thankYou",
     text: {
       he: hebrewPersonal("contexts.thankYou.message"),

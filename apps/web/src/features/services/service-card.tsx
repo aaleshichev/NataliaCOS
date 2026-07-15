@@ -1,6 +1,8 @@
 import Link from "next/link";
 
+import { VerifiedPhoto } from "@/components/media/verified-photo";
 import type { ServiceCopy, StorefrontLocale } from "@/content/storefront";
+import { verifiedServiceVisuals } from "@/content/verified-content";
 
 type ServiceCardProps = {
   locale: StorefrontLocale;
@@ -9,13 +11,22 @@ type ServiceCardProps = {
 };
 
 export function ServiceCard({ locale, service, linkLabel }: ServiceCardProps) {
+  const visual = verifiedServiceVisuals[service.slug].card;
+
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-[2rem] border border-brand-ink/10 bg-brand-white shadow-[0_1.5rem_5rem_rgba(31,51,49,0.07)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_2rem_6rem_rgba(31,51,49,0.12)]">
-      <div aria-hidden="true" className="relative aspect-[16/9] overflow-hidden bg-brand-gray">
-        <div className="absolute -start-[10%] -top-[30%] size-[72%] rounded-full bg-brand-pink blur-xl transition duration-500 group-hover:scale-110" />
-        <div className="absolute -end-[10%] bottom-[-40%] size-[76%] rounded-full bg-brand-turquoise/25 blur-xl transition duration-500 group-hover:scale-110" />
-        <div className="absolute start-[34%] top-[18%] h-[64%] w-[32%] rotate-6 rounded-[44%] border border-brand-white/80 bg-brand-white/55" />
-      </div>
+      <figure className="relative aspect-[4/3] overflow-hidden bg-brand-gray">
+        <VerifiedPhoto
+          asset={visual}
+          className="object-cover transition duration-700 group-hover:scale-[1.025]"
+          locale={locale}
+          sizes="(min-width: 1280px) 20vw, (min-width: 768px) 50vw, 100vw"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-brand-ink/25 to-transparent"
+        />
+      </figure>
       <div className="flex flex-1 flex-col p-6 text-start sm:p-7">
         <p className="text-caption font-semibold tracking-[0.16em] text-brand-turquoise-strong uppercase">
           {service.eyebrow}

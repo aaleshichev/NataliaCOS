@@ -1,12 +1,15 @@
 import type { ReactNode } from "react";
 
 import { TypeAHeroMedia, type TypeACaptionTrack } from "@/components/media/type-a-hero-media";
+import { VerifiedPhoto } from "@/components/media/verified-photo";
+import type { VerifiedPhotoAsset } from "@/content/verified-content";
 
 export type { TypeACaptionTrack } from "@/components/media/type-a-hero-media";
 
 type TypeAHeroProps = {
   captions?: readonly TypeACaptionTrack[];
   eyebrow: string;
+  fallbackPhoto?: VerifiedPhotoAsset;
   introduction: string;
   locale: "he" | "ru";
   pauseLabel: string;
@@ -52,6 +55,7 @@ function getCompleteMedia(
 export function TypeAHero({
   captions = [],
   eyebrow,
+  fallbackPhoto,
   introduction,
   locale,
   pauseLabel,
@@ -70,7 +74,7 @@ export function TypeAHero({
       aria-labelledby="home-hero-title"
       className="relative isolate min-h-[calc(100svh-5rem)] overflow-hidden bg-brand-ink"
       data-focus-surface="dark"
-      data-type-a-video={media ? "connected" : "placeholder"}
+      data-type-a-video={media ? "connected" : fallbackPhoto ? "photo-fallback" : "placeholder"}
     >
       {media ? (
         <TypeAHeroMedia
@@ -81,6 +85,20 @@ export function TypeAHero({
           posterSrc={media.posterSrc}
           videoSrc={media.videoSrc}
         />
+      ) : fallbackPhoto ? (
+        <div
+          className="absolute inset-0 overflow-hidden bg-[#ece4dc] lg:start-[39%]"
+          data-hero-photo="verified"
+        >
+          <VerifiedPhoto
+            asset={fallbackPhoto}
+            className="object-cover"
+            locale={locale}
+            preload
+            quality={86}
+            sizes="(min-width: 1024px) 61vw, 100vw"
+          />
+        </div>
       ) : (
         <div
           aria-label={placeholderLabel}
@@ -102,16 +120,35 @@ export function TypeAHero({
         </div>
       )}
 
-      <div aria-hidden="true" className="absolute inset-0 bg-black/60" />
+      {media ? <div aria-hidden="true" className="absolute inset-0 bg-black/60" /> : null}
 
-      {!media ? (
+      {!media && fallbackPhoto ? (
+        <>
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[linear-gradient(to_top,rgba(31,51,49,0.98)_2%,rgba(31,51,49,0.82)_38%,rgba(31,51,49,0.12)_72%)] lg:hidden"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 hidden lg:block"
+            style={{
+              background:
+                locale === "he"
+                  ? "linear-gradient(to left, rgb(31 51 49) 0%, rgb(31 51 49) 42%, rgb(31 51 49 / 0.82) 50%, transparent 72%)"
+                  : "linear-gradient(to right, rgb(31 51 49) 0%, rgb(31 51 49) 42%, rgb(31 51 49 / 0.82) 50%, transparent 72%)",
+            }}
+          />
+        </>
+      ) : null}
+
+      {!media && !fallbackPhoto ? (
         <p className="absolute end-page bottom-8 z-10 max-w-xs rounded-full border border-brand-white/50 bg-black/70 px-4 py-2 text-caption font-medium text-brand-white shadow-sm backdrop-blur-sm">
           {placeholderLabel}
         </p>
       ) : null}
 
-      <div className="relative mx-auto flex min-h-[calc(100svh-5rem)] w-full max-w-[90rem] items-center ps-page pe-page py-section">
-        <div className="max-w-3xl text-start text-brand-white">
+      <div className="relative mx-auto flex min-h-[calc(100svh-5rem)] w-full max-w-[90rem] items-end ps-page pe-page py-section lg:items-center">
+        <div className="max-w-3xl text-start text-brand-white lg:w-[48%]">
           <p className="text-caption font-semibold tracking-[0.18em] uppercase">{eyebrow}</p>
           <h1 id="home-hero-title" className="mt-cluster text-display text-balance">
             {title}

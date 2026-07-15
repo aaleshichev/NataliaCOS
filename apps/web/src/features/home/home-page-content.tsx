@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { BookingCtaLink } from "@/components/integrations/booking-cta-link";
 import { TypeAHero, type TypeACaptionTrack } from "@/components/media/type-a-hero";
 import { getStorefrontCopy, serviceSlugs, type StorefrontLocale } from "@/content/storefront";
+import { verifiedPhotos, verifiedPublicContent } from "@/content/verified-content";
 import { TrustShelf } from "@/features/about/trust-shelf";
 import { ServiceCard } from "@/features/services/service-card";
 
@@ -29,7 +30,8 @@ export function HomePageContent({
       <TypeAHero
         captions={heroCaptions}
         eyebrow={copy.home.eyebrow}
-        title={copy.home.title}
+        fallbackPhoto={verifiedPhotos.p1Portrait}
+        title={verifiedPublicContent.tagline[locale]}
         introduction={copy.home.introduction}
         locale={locale}
         pauseLabel={copy.home.heroPause}
@@ -80,7 +82,7 @@ export function HomePageContent({
               {copy.home.servicesIntro}
             </p>
           </div>
-          <div className="mt-content grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+          <div className="mt-content grid gap-6 md:grid-cols-2 xl:grid-cols-5">
             {serviceSlugs.map((slug) => (
               <ServiceCard
                 key={slug}
@@ -96,6 +98,7 @@ export function HomePageContent({
       <section className="ps-page pe-page py-section">
         <div className="mx-auto max-w-[90rem]">
           <TrustShelf
+            locale={locale}
             title={copy.home.trustTitle}
             introduction={copy.home.trustIntro}
             shared={copy.shared}

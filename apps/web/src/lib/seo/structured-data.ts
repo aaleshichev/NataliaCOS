@@ -1,7 +1,7 @@
 import type { FaqCopy, StorefrontLocale } from "@/content/storefront";
+import { verifiedPublicContent } from "../../content/verified-content.ts";
 
 import type { PublishedSeoSiteSettings } from "./site-settings-data.ts";
-import { normalizeBusinessSchemaType } from "./site-settings-data.ts";
 import { absoluteSiteUrl, getSiteUrl } from "./site-url.ts";
 
 type JsonLdDocument = Record<string, unknown>;
@@ -13,39 +13,26 @@ const localityByLocale: Record<StorefrontLocale, string> = {
 
 export function buildBusinessJsonLd({
   locale,
-  siteSettings,
   siteUrl = getSiteUrl(),
 }: {
   locale: StorefrontLocale;
   siteSettings?: PublishedSeoSiteSettings | null;
   siteUrl?: URL;
 }): JsonLdDocument {
-  const streetAddress = siteSettings?.clinicAddress?.[locale];
-  const addressLocality =
-    (streetAddress && siteSettings?.addressLocality?.[locale]) || localityByLocale[locale];
-  const addressCountry = (streetAddress && siteSettings?.addressCountry) || "IL";
-  const openingHoursSpecification = siteSettings?.openingHours.map((entry) => ({
-    "@type": "OpeningHoursSpecification",
-    closes: entry.closes,
-    dayOfWeek: entry.daysOfWeek,
-    opens: entry.opens,
-  }));
-  const sameAs = siteSettings?.socialLinks.map((link) => link.url);
+  const contact = verifiedPublicContent.contact;
 
   return {
     "@context": "https://schema.org",
     "@id": absoluteSiteUrl("/#business", siteUrl),
-    "@type": normalizeBusinessSchemaType(siteSettings?.schemaOrgType),
+    "@type": "LocalBusiness",
     address: {
       "@type": "PostalAddress",
-      addressCountry,
-      addressLocality,
-      ...(streetAddress ? { streetAddress } : {}),
+      addressCountry: "IL",
+      addressLocality: localityByLocale[locale],
     },
-    name: "Natalya Milner",
-    ...(openingHoursSpecification?.length ? { openingHoursSpecification } : {}),
-    ...(sameAs?.length ? { sameAs } : {}),
-    ...(siteSettings?.phone ? { telephone: siteSettings.phone.dialable } : {}),
+    name: verifiedPublicContent.brandName,
+    sameAs: [contact.social.instagram, contact.social.facebook],
+    telephone: contact.phone.dialable,
     url: absoluteSiteUrl("/", siteUrl),
   };
 }

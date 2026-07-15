@@ -1,18 +1,12 @@
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
-import { useSyncExternalStore } from "react";
 
 import { FloatingWhatsApp } from "@/components/contact/floating-whatsapp";
-import type { StorefrontLocale } from "@/content/storefront";
-import {
-  getAnalyticsConsent,
-  getServerAnalyticsConsentSnapshot,
-  subscribeToAnalyticsConsent,
-} from "@/lib/privacy/consent";
+import { serviceSlugs, type ServiceSlug, type StorefrontLocale } from "@/content/storefront";
 
-type ServiceSlug = "acne" | "laser" | "longevity" | "pigmentation";
-type WhatsAppMessageKey = "about" | "contact" | "generic" | "home" | "service" | "services";
+type WhatsAppMessageKey =
+  "about" | "booking" | "contact" | "generic" | "home" | "service" | "services";
 
 export type RouteAwareWhatsAppCopy = {
   label: string;
@@ -35,7 +29,7 @@ type RouteAwareWhatsAppProps = {
 };
 
 function isServiceSlug(value: string): value is ServiceSlug {
-  return value === "acne" || value === "laser" || value === "longevity" || value === "pigmentation";
+  return serviceSlugs.some((slug) => slug === value);
 }
 
 function getRouteContext(
@@ -79,17 +73,16 @@ function getRouteContext(
     return { messageKey: "contact", pageKey: "contact" };
   }
 
+  if (section === "booking") {
+    return { messageKey: "booking", pageKey: routeSegments.join(":") };
+  }
+
   return { messageKey: "generic", pageKey: "generic" };
 }
 
 export function RouteAwareWhatsApp({ copy, locale, phone }: RouteAwareWhatsAppProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const consent = useSyncExternalStore(
-    subscribeToAnalyticsConsent,
-    getAnalyticsConsent,
-    getServerAnalyticsConsentSnapshot,
-  );
   const serviceValues = searchParams.getAll("service");
   const requestedService = serviceValues.length === 1 ? serviceValues[0] : undefined;
   const selectedServiceSlug =
@@ -98,10 +91,6 @@ export function RouteAwareWhatsApp({ copy, locale, phone }: RouteAwareWhatsAppPr
   const message = context.serviceSlug
     ? copy.messages.serviceWithName.split("{service}").join(copy.serviceNames[context.serviceSlug])
     : copy.messages[context.messageKey];
-
-  if (consent === null) {
-    return null;
-  }
 
   return (
     <FloatingWhatsApp

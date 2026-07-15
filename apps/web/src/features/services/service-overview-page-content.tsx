@@ -1,5 +1,7 @@
 import { BookingCtaLink } from "@/components/integrations/booking-cta-link";
+import { VerifiedPhoto } from "@/components/media/verified-photo";
 import { getStorefrontCopy, serviceSlugs, type StorefrontLocale } from "@/content/storefront";
+import { verifiedPhotos } from "@/content/verified-content";
 
 import { ServiceCard } from "./service-card";
 
@@ -35,7 +37,7 @@ export function ServiceOverviewPageContent({ locale }: ServiceOverviewPageConten
       </section>
 
       <section className="ps-page pe-page py-section" aria-label={copy.shared.servicesTitle}>
-        <div className="mx-auto grid max-w-[90rem] gap-6 md:grid-cols-2 xl:grid-cols-4">
+        <div className="mx-auto grid max-w-[90rem] gap-6 md:grid-cols-2 xl:grid-cols-3">
           {serviceSlugs.map((slug) => (
             <ServiceCard
               key={slug}
@@ -44,6 +46,42 @@ export function ServiceOverviewPageContent({ locale }: ServiceOverviewPageConten
               linkLabel={copy.shared.serviceDetails}
             />
           ))}
+        </div>
+      </section>
+
+      <section className="bg-brand-pink/35 ps-page pe-page py-section">
+        <div className="mx-auto grid max-w-5xl items-center gap-content lg:grid-cols-[0.82fr_1.18fr]">
+          <figure className="relative aspect-[4/5] overflow-hidden rounded-[2.25rem] bg-brand-gray shadow-[0_1.5rem_5rem_rgba(31,51,49,0.12)]">
+            <VerifiedPhoto
+              asset={verifiedPhotos.p2FirstVisitSafeCrop}
+              locale={locale}
+              sizes="(min-width: 1024px) 41vw, 100vw"
+            />
+          </figure>
+          <div className="text-start">
+            <p className="text-caption font-semibold tracking-[0.18em] text-brand-turquoise-strong uppercase">
+              {copy.shared.servicesEyebrow}
+            </p>
+            <h2 className="mt-cluster text-heading text-brand-ink">
+              {copy.shared.firstVisitTitle}
+            </h2>
+            <p className="mt-content text-body-lg text-brand-ink-muted">
+              {copy.shared.firstVisitBody}
+            </p>
+            <ol className="mt-content grid list-none gap-3">
+              {copy.shared.firstVisitSteps.map((step, index) => (
+                <li
+                  key={step}
+                  className="flex items-center gap-4 rounded-[1.25rem] border border-brand-white bg-brand-white/75 px-5 py-4 text-brand-ink shadow-sm"
+                >
+                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-turquoise text-sm font-semibold text-brand-white">
+                    <bdi dir="ltr">{index + 1}</bdi>
+                  </span>
+                  <span className="font-medium">{step}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </section>
 

@@ -1,6 +1,7 @@
-import { AssetPlaceholder } from "@/components/media/asset-placeholder";
+import { VerifiedPhoto } from "@/components/media/verified-photo";
 import { VideoFacade, type VideoCaptionLink } from "@/components/media/video-facade";
 import { getStorefrontCopy, type StorefrontLocale } from "@/content/storefront";
+import { verifiedPhotos } from "@/content/verified-content";
 
 import { TrustShelf } from "./trust-shelf";
 
@@ -21,11 +22,13 @@ export function AboutPageContent({
     <main data-fragment-focus id="main-content" tabIndex={-1}>
       <section className="ps-page pe-page py-section">
         <div className="mx-auto grid max-w-[90rem] items-center gap-content lg:grid-cols-[minmax(0,1.15fr)_minmax(20rem,0.85fr)]">
-          <AssetPlaceholder
-            label={copy.about.portraitPlaceholder}
-            detail={copy.shared.photoPlaceholder}
-            aspect="portrait"
-          />
+          <figure className="relative aspect-[4/5] min-h-[28rem] overflow-hidden rounded-[2.5rem] bg-brand-gray shadow-[0_2rem_7rem_rgba(31,51,49,0.14)]">
+            <VerifiedPhoto
+              asset={verifiedPhotos.p1Portrait}
+              locale={locale}
+              sizes="(min-width: 1024px) 57vw, 100vw"
+            />
+          </figure>
           <div className="text-start">
             <p className="text-caption font-semibold tracking-[0.18em] text-brand-turquoise-strong uppercase">
               {copy.about.eyebrow}
@@ -87,16 +90,28 @@ export function AboutPageContent({
               {copy.about.galleryIntro}
             </p>
           </div>
-          <div className="mt-content grid gap-5 md:grid-cols-3">
-            {copy.about.galleryPlaceholders.map((label, index) => (
-              <AssetPlaceholder
-                key={label}
-                label={label}
-                detail={copy.shared.photoPlaceholder}
-                aspect={index === 0 ? "portrait" : "square"}
-                compact
+          <div className="mt-content grid gap-5 md:grid-cols-12">
+            <figure className="relative aspect-[4/3] overflow-hidden rounded-[2rem] bg-brand-white shadow-[0_1.5rem_5rem_rgba(31,51,49,0.1)] md:col-span-7">
+              <VerifiedPhoto
+                asset={verifiedPhotos.p4PersonalAttention}
+                locale={locale}
+                sizes="(min-width: 768px) 58vw, 100vw"
               />
-            ))}
+            </figure>
+            <figure className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-brand-white shadow-[0_1.5rem_5rem_rgba(31,51,49,0.1)] md:col-span-5 md:row-span-2">
+              <VerifiedPhoto
+                asset={verifiedPhotos.facialPortrait}
+                locale={locale}
+                sizes="(min-width: 768px) 42vw, 100vw"
+              />
+            </figure>
+            <figure className="relative aspect-[16/8] overflow-hidden rounded-[2rem] bg-brand-white shadow-[0_1.5rem_5rem_rgba(31,51,49,0.1)] md:col-span-7">
+              <VerifiedPhoto
+                asset={verifiedPhotos.facialWide}
+                locale={locale}
+                sizes="(min-width: 768px) 58vw, 100vw"
+              />
+            </figure>
           </div>
         </div>
       </section>
@@ -104,6 +119,7 @@ export function AboutPageContent({
       <section className="ps-page pe-page py-section">
         <div className="mx-auto max-w-[90rem]">
           <TrustShelf
+            locale={locale}
             title={copy.about.trustTitle}
             introduction={copy.about.trustIntro}
             shared={copy.shared}

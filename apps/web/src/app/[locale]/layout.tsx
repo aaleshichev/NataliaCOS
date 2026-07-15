@@ -18,10 +18,8 @@ import { routing } from "@/i18n/routing";
 import { getValidGaMeasurementId, getValidMetaPixelId } from "@/lib/analytics/config";
 import { getContactRuntimeConfig } from "@/lib/contact-config";
 import { isIndexingAllowed } from "@/lib/seo/indexing";
-import { getPublishedContactOverrides } from "@/lib/seo/site-settings-data";
 import { getSiteUrl } from "@/lib/seo/site-url";
 import { buildBusinessJsonLd } from "@/lib/seo/structured-data";
-import { getPublishedSeoSiteSettings } from "@/lib/sanity/site-settings";
 
 import "../globals.css";
 
@@ -76,21 +74,16 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   }
 
   setRequestLocale(locale);
-  const [navigation, consent, languageSwitcher, whatsapp, seoSettings] = await Promise.all([
+  const [navigation, consent, languageSwitcher, whatsapp] = await Promise.all([
     getTranslations("Navigation"),
     getTranslations("CookieConsent"),
     getTranslations("LanguageSwitcher"),
     getTranslations("WhatsApp"),
-    getPublishedSeoSiteSettings(),
   ]);
-  const contactRuntime = {
-    ...getContactRuntimeConfig(),
-    ...getPublishedContactOverrides(seoSettings, locale),
-  };
+  const contactRuntime = getContactRuntimeConfig();
   const direction = locale === "he" ? "rtl" : "ltr";
   const businessJsonLd = buildBusinessJsonLd({
     locale,
-    siteSettings: seoSettings,
   });
   const gaMeasurementId = getValidGaMeasurementId(process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID);
   const metaPixelId = getValidMetaPixelId(process.env.NEXT_PUBLIC_META_PIXEL_ID);
@@ -149,6 +142,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
                 label: whatsapp("label"),
                 messages: {
                   about: whatsapp("messages.about"),
+                  booking: whatsapp("messages.booking"),
                   contact: whatsapp("messages.contact"),
                   generic: whatsapp("messages.generic"),
                   home: whatsapp("messages.home"),
@@ -161,6 +155,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
                 serviceNames: {
                   acne: whatsapp("serviceNames.acne"),
                   laser: whatsapp("serviceNames.laser"),
+                  "laser-hair-removal": whatsapp("serviceNames.laserHairRemoval"),
                   longevity: whatsapp("serviceNames.longevity"),
                   pigmentation: whatsapp("serviceNames.pigmentation"),
                 },
