@@ -8,6 +8,13 @@
     "he": "עברית",
     "ru": "Русский"
   },
+  "Navigation": {
+    "label": "Основная навигация",
+    "home": "Главная",
+    "services": "Услуги",
+    "about": "Мой путь",
+    "contact": "Контакты"
+  },
   "HomePage": {
     "eyebrow": "Скоро",
     "title": "Natalya Milner",

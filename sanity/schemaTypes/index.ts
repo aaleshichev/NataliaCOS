@@ -1,4 +1,5 @@
 import { beforeAfterCase } from "./beforeAfterCase";
+import { certificate } from "./certificate";
 import { fromNatalyaBlock } from "./fromNatalyaBlock";
 import { legalPage } from "./legalPage";
 import { captionTracks } from "./objects/captionTracks";
@@ -25,6 +26,7 @@ export const schemaTypes = [
   videoFacade,
   siteSettings,
   beforeAfterCase,
+  certificate,
   service,
   fromNatalyaBlock,
   legalPage,

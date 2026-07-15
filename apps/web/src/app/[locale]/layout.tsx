@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { Rubik } from "next/font/google";
+import Link from "next/link";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { SiteNavigation } from "@/components/site-navigation";
 import { routing } from "@/i18n/routing";
 
 import "../globals.css";
@@ -53,7 +55,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   }
 
   setRequestLocale(locale);
-  const messages = await getMessages();
+  const [messages, navigation] = await Promise.all([getMessages(), getTranslations("Navigation")]);
   const direction = locale === "he" ? "rtl" : "ltr";
 
   return (
@@ -64,8 +66,26 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
     >
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider messages={messages}>
-          <header className="flex min-h-20 items-center justify-end ps-6 pe-6">
-            <LanguageSwitcher />
+          <header className="border-b border-brand-ink/10 bg-brand-white">
+            <div className="mx-auto grid w-full max-w-[90rem] grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 ps-page pe-page py-3 md:grid-cols-[auto_1fr_auto]">
+              <Link
+                href={`/${locale}`}
+                className="text-lg font-semibold tracking-[-0.02em] text-brand-ink focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand-turquoise"
+              >
+                Natalya Milner
+              </Link>
+              <SiteNavigation
+                locale={locale}
+                labels={{
+                  label: navigation("label"),
+                  home: navigation("home"),
+                  services: navigation("services"),
+                  about: navigation("about"),
+                  contact: navigation("contact"),
+                }}
+              />
+              <LanguageSwitcher />
+            </div>
           </header>
           {children}
         </NextIntlClientProvider>
