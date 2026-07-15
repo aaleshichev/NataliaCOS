@@ -113,6 +113,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
               settingsLabel: consent("settingsLabel"),
               title: consent("title"),
             }}
+            privacyHref={`/${locale}/legal/privacy`}
           />
         </NextIntlClientProvider>
       </body>

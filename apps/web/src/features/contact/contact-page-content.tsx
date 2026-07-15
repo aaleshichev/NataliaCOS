@@ -1,18 +1,26 @@
-import {
-  BookingFacade,
-  type BookingFacadeCopy,
-  type BookingServiceContext,
-} from "@/components/booking/booking-facade";
+import { BookingModule, type BookingModuleCopy } from "@/components/booking/booking-module";
 import { MapConsentFacade } from "@/components/contact/map-consent-facade";
 import type { StorefrontCopy, StorefrontLocale } from "@/content/storefront";
+import type {
+  BookingProviderMode,
+  BookingServiceId,
+  BookingServiceOption,
+} from "@/lib/booking/types";
 import type { ContactRuntimeConfig } from "@/lib/contact-config";
 
 type ContactPageContentProps = {
-  locale: StorefrontLocale;
+  booking: {
+    copy: BookingModuleCopy;
+    initialServiceId?: BookingServiceId;
+    maximumDate: string;
+    minimumDate: string;
+    privacyHref: string;
+    providerMode: BookingProviderMode;
+    services: BookingServiceOption[];
+  };
   copy: StorefrontCopy;
+  locale: StorefrontLocale;
   runtime: ContactRuntimeConfig;
-  bookingCopy: BookingFacadeCopy;
-  selectedService?: BookingServiceContext;
 };
 
 type ContactItemProps = {
@@ -43,13 +51,7 @@ function ContactItem({ title, value, href }: ContactItemProps) {
   );
 }
 
-export function ContactPageContent({
-  locale,
-  copy,
-  runtime,
-  bookingCopy,
-  selectedService,
-}: ContactPageContentProps) {
+export function ContactPageContent({ booking, locale, copy, runtime }: ContactPageContentProps) {
   const contact = copy.contact;
 
   return (
@@ -150,12 +152,15 @@ export function ContactPageContent({
 
       <section id="booking" className="scroll-mt-8 bg-brand-ink ps-page pe-page py-section">
         <div className="mx-auto max-w-5xl">
-          <BookingFacade
-            copy={bookingCopy}
-            fallbackHref={`/${locale}/contact#contact-details`}
+          <BookingModule
+            copy={booking.copy}
+            initialServiceId={booking.initialServiceId}
             locale={locale}
-            pageKey="contact"
-            selectedService={selectedService}
+            maximumDate={booking.maximumDate}
+            minimumDate={booking.minimumDate}
+            privacyHref={booking.privacyHref}
+            providerMode={booking.providerMode}
+            services={booking.services}
           />
         </div>
       </section>

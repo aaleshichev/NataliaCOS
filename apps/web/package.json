@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --max-warnings=0",
+    "test:booking": "node --experimental-strip-types --test src/lib/booking/booking-fingerprint.test.ts src/lib/booking/config.test.ts src/lib/booking/google-contract.test.ts src/lib/booking/request-body.test.ts src/lib/booking/request-origin.test.ts",
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
