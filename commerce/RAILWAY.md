@@ -3,8 +3,11 @@
 This directory is the source root for the Medusa service. The backend process
 and a managed PostgreSQL service must live in the same Railway project.
 
-Creating or funding that project is a principal action. These steps are for the
-account owner after the project and billing decision are approved.
+The owner authorized creation of the dedicated project on 2026-07-16. The first
+CLI attempt stopped before creating any resource because the workspace trial
+had expired and Railway required a plan selection. Do not reuse another
+project or retry against another workspace; the owner must select the intended
+plan before these steps can continue.
 
 ## Services
 
@@ -64,9 +67,11 @@ After the first successful deployment:
 2. Confirm the `pp_system_default` payment provider is enabled for the Israel
    region.
 3. Copy the generated publishable API key to Netlify as
-   `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY`.
-4. Set `NEXT_PUBLIC_MEDUSA_BACKEND_URL` in Netlify to the Railway HTTPS domain
-   and redeploy the storefront.
+   `NEXT_PUBLIC_COMMERCE_PUBLISHABLE_KEY`.
+4. Set `NEXT_PUBLIC_COMMERCE_URL` in Netlify to the Railway HTTPS domain. Keep
+   `NATALYA_COMMERCE_LIVE_APPROVED` unset until the real catalog, legal copy,
+   payment decision and bilingual delivery/returns policy are approved; then
+   add the server-only `COMMERCE_*` policy variables and redeploy.
 5. Verify `/health`, `/store/regions`, cart creation, and a manual test order.
 
 The open Medusa migration deadlock recorded in `docs/reports/T0.4.md` must be

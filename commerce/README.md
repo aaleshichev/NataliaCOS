@@ -24,7 +24,7 @@ Medusa listens on `http://localhost:9000`; its built-in health endpoint is
 
 ## Payments
 
-Stage 0 uses Medusa's built-in `pp_system` provider. It is a manual placeholder
+Stage 0 uses Medusa's built-in `pp_system_default` provider. It is a manual placeholder
 that does not contact or capture funds through a live payment processor. A live
 provider must be selected by the principal and added as a separate adapter
 without replacing the storefront cart or checkout.
@@ -33,8 +33,14 @@ without replacing the storefront cart or checkout.
 
 The storefront reads:
 
-- `NEXT_PUBLIC_MEDUSA_BACKEND_URL`
-- `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY`
+- `NEXT_PUBLIC_COMMERCE_URL`
+- `NEXT_PUBLIC_COMMERCE_PUBLISHABLE_KEY`
+
+Production activation additionally stays fail-closed until the owner explicitly
+sets `NATALYA_COMMERCE_LIVE_APPROVED=true` and supplies the confirmed bilingual
+delivery/returns policy through the server-only `COMMERCE_*` variables documented
+in `apps/web/.env.example`. This prevents a backend URL by itself from opening
+sales before catalog, legal and fulfilment review.
 
 The publishable key is created in Medusa Admin after the local database is
 initialized. It is not a secret, but environment configuration keeps each
@@ -83,6 +89,8 @@ Do not copy the object into a second fixture.
 
 ## Railway
 
-Deployment configuration lives in `railway.json`. The principal-facing setup
-and environment checklist is in [`RAILWAY.md`](./RAILWAY.md). Creating or
-funding the actual Railway project is intentionally not automated.
+Deployment configuration lives in `railway.json`. The owner-facing setup and
+environment checklist is in [`RAILWAY.md`](./RAILWAY.md). Project creation was
+authorized on 2026-07-16, but Railway rejected it before creating resources
+because the workspace trial had expired. Selecting or changing a paid plan
+remains an owner-only action.

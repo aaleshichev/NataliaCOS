@@ -5,6 +5,7 @@
 **/build/
 **/coverage/
 **/.vercel/
+**/.railway/
 **/.env
 **/.env.*
 !**/.env.example

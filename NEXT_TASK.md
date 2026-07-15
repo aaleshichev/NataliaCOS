@@ -87,7 +87,9 @@ Implement `docs/TASKS.md` T3.1–T3.6 exactly per `docs/SHOP.md`:
   progress bar, thank-you page.
 - **T3.5** Longevity bundles with honest price anchoring (sum of
   components computed from live prices).
-- **T3.6** Gift cards (Medusa native) with a purchase page.
+- **T3.6** Gift cards: localized purchase page and complete mock flow. Real
+  self-hosted Medusa v2 OSS issuance requires a separate module/plugin; see
+  `docs/SHOP.md` §4.1.
 
 Shop go-live gating: build against a local/dev Medusa with a clearly
 marked TEST catalog (realistic Mesoestetic/Korean-cosmetics-shaped test
@@ -143,9 +145,9 @@ this project. You may now CREATE the Railway project yourself:
    fresh `JWT_SECRET`/`COOKIE_SECRET`; never commit values), deploy,
    and verify `/health`, `/app` (Medusa Admin), `/store/regions`.
 4. Put the backend URL + publishable key into the Netlify env
-   (`NEXT_PUBLIC_MEDUSA_BACKEND_URL`, `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY`)
-   so the shop feature flag can activate on preview/production as
-   designed.
+   (`NEXT_PUBLIC_COMMERCE_URL`, `NEXT_PUBLIC_COMMERCE_PUBLISHABLE_KEY`).
+   Production remains fail-closed until `NATALYA_COMMERCE_LIVE_APPROVED=true`
+   and the confirmed server-only `COMMERCE_*` policy variables are also set.
 5. Record everything (account, project name, service IDs, domain, env
    var NAMES only) in `docs/reports/HOSTING.md` and `docs/STATUS.md`,
    including the billing plan you found on the account — the owner
@@ -153,6 +155,11 @@ this project. You may now CREATE the Railway project yourself:
 
 Still forbidden: changing the account's billing plan yourself, buying
 domains, wiring a real payment processor.
+
+Current blocker (2026-07-16): `railway init` was attempted in the approved
+workspace and Railway returned `Your trial has expired. Please select a plan
+to continue using Railway.` No project, database or service was created. The
+owner must select the intended plan before provisioning can resume.
 
 ## Hard constraints (unchanged)
 
