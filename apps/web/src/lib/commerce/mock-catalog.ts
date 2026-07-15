@@ -1,0 +1,297 @@
+import type {
+  CommerceCatalog,
+  CommerceCategory,
+  CommerceFaq,
+  CommerceProduct,
+  LocalizedCommerceText,
+  ProductEnrichment,
+} from "./types.ts";
+
+const pendingClaim: LocalizedCommerceText = {
+  he: "תוכן בדיקה בלבד. הרכב, הוראות וטענות למוצר אמיתי יפורסמו רק לאחר אימות של נטליה.",
+  ru: "Только тестовый контент. Состав, инструкция и свойства реального товара появятся после проверки Натальей.",
+};
+
+const testFaq: readonly CommerceFaq[] = [
+  {
+    question: { he: "האם זה מוצר אמיתי למכירה?", ru: "Это реальный товар в продаже?" },
+    answer: {
+      he: "לא. זהו פריט בדיקה שמדגים את מבנה החנות בלבד; אי אפשר להסיק ממנו התאמה או תוצאה.",
+      ru: "Нет. Это тестовая позиция для проверки структуры магазина; по ней нельзя судить о совместимости или результате.",
+    },
+  },
+  {
+    question: {
+      he: "האם אפשר להשתמש בהוראות שבעמוד?",
+      ru: "Можно использовать инструкцию с этой страницы?",
+    },
+    answer: {
+      he: "לא. לפני השקה נחליף את כל שדות הבדיקה במידע מאומת של המוצר המדויק.",
+      ru: "Нет. До запуска все тестовые поля будут заменены проверенной информацией конкретного продукта.",
+    },
+  },
+  {
+    question: { he: "איך אבחר מוצר אמיתי?", ru: "Как выбрать реальное средство?" },
+    answer: {
+      he: "לאחר הזנת הקטלוג האמיתי אפשר יהיה להשוות פרטים מאומתים ולפנות לנטליה לייעוץ אישי.",
+      ru: "После загрузки реального каталога можно будет сравнить проверенные данные и обратиться к Наталье за личной консультацией.",
+    },
+  },
+];
+
+function product({
+  handle,
+  variantId,
+  brand,
+  concerns,
+  amount,
+  title,
+  summary,
+  natalyaChoice = false,
+  productKind = "standard",
+  bundleComponents,
+}: {
+  handle: string;
+  variantId: string;
+  brand: CommerceProduct["metadata"]["brand"];
+  concerns: CommerceProduct["metadata"]["skinConcernTags"];
+  amount: number;
+  title: LocalizedCommerceText;
+  summary: LocalizedCommerceText;
+  natalyaChoice?: boolean;
+  productKind?: CommerceProduct["metadata"]["productKind"];
+  bundleComponents?: readonly { handle: string; quantity: number }[];
+}): CommerceProduct {
+  return {
+    id: `prod_${handle}`,
+    variantId,
+    handle,
+    price: { amount, currencyCode: "ils" },
+    inventory: "in-stock",
+    metadata: {
+      schemaVersion: 1,
+      testCatalog: true,
+      brand,
+      skinConcernTags: concerns,
+      natalyaChoice,
+      productKind,
+      localizedTitle: title,
+      localizedSummary: summary,
+      forWhom: pendingClaim,
+      ingredients: pendingClaim,
+      fullInci: pendingClaim,
+      usage: pendingClaim,
+      contraindications: {
+        he: "זהו שדה בדיקה, לא הנחיה רפואית או קוסמטית. אין להשתמש במוצר על סמך עמוד זה.",
+        ru: "Это тестовое поле, а не медицинская или косметологическая инструкция. Не выбирайте средство по этой странице.",
+      },
+      faq: testFaq,
+      bundleComponents,
+      whyIRecommend: {
+        he: "זהו טקסט גיבוי לבדיקת המבנה בלבד. הוא אינו המלצה על מוצר אמיתי.",
+        ru: "Это резервный текст для проверки макета, а не рекомендация реального товара.",
+      },
+    },
+    visuals: (["package", "texture", "in-hand"] as const).map((treatment, index) => ({
+      id: `${handle}-${treatment}`,
+      treatment,
+      alt: {
+        he: `הדמיית בדיקה ${index + 1} למיקום צילום מוצר מאומת`,
+        ru: `Тестовый макет ${index + 1} для будущей проверенной фотографии товара`,
+      },
+    })),
+  };
+}
+
+const baseProducts: readonly CommerceProduct[] = [
+  product({
+    handle: "test-meso-protocol-serum",
+    variantId: "variant_test_meso_serum",
+    brand: "mesoestetic",
+    concerns: ["pigmentation", "longevity"],
+    amount: 289,
+    natalyaChoice: true,
+    title: { he: "סרום פרוטוקול — תבנית בדיקה", ru: "Сыворотка для протокола — тестовый шаблон" },
+    summary: {
+      he: "דוגמת ממשק לקטגוריית Mesoestetic. אינה מייצגת מוצר, הרכב או הבטחה אמיתיים.",
+      ru: "Демонстрация интерфейса категории Mesoestetic. Не описывает реальный продукт, состав или обещание.",
+    },
+  }),
+  product({
+    handle: "test-korean-barrier-cream",
+    variantId: "variant_test_korean_cream",
+    brand: "korean-cosmetics",
+    concerns: ["dryness", "sensitive-skin"],
+    amount: 169,
+    title: { he: "קרם מחסום — תבנית בדיקה", ru: "Барьерный крем — тестовый шаблон" },
+    summary: {
+      he: "פריט בדיקה בצורת קטלוג קוריאני; אין מאחוריו מותג או טענה אמיתיים.",
+      ru: "Тестовая позиция в структуре корейской косметики; за ней нет реального бренда или заявленного свойства.",
+    },
+  }),
+  product({
+    handle: "test-daily-spf-fluid",
+    variantId: "variant_test_spf_fluid",
+    brand: "sun-protection",
+    concerns: ["pigmentation", "sensitive-skin"],
+    amount: 149,
+    natalyaChoice: true,
+    title: { he: "פלואיד SPF — תבנית בדיקה", ru: "SPF-флюид — тестовый шаблон" },
+    summary: {
+      he: "מיקום בדיקה למוצר הגנה שייבחר ויאומת בהמשך; לא מצוין כאן SPF אמיתי.",
+      ru: "Тестовое место для будущего проверенного солнцезащитного средства; реальный фактор SPF здесь не указан.",
+    },
+  }),
+  product({
+    handle: "test-gentle-cleanser",
+    variantId: "variant_test_cleanser",
+    brand: "korean-cosmetics",
+    concerns: ["acne", "sensitive-skin"],
+    amount: 119,
+    title: { he: "ניקוי עדין — תבנית בדיקה", ru: "Мягкое очищение — тестовый шаблон" },
+    summary: {
+      he: "פריט בדיקה לניקוי; אין לפרש את השם כהמלצה לעור או למצב רפואי.",
+      ru: "Тестовая позиция очищения; название не является рекомендацией при каком-либо состоянии кожи.",
+    },
+  }),
+  product({
+    handle: "test-longevity-morning-set",
+    variantId: "variant_test_morning_bundle",
+    brand: "mesoestetic",
+    concerns: ["longevity", "pigmentation"],
+    amount: 499,
+    productKind: "bundle",
+    bundleComponents: [
+      { handle: "test-gentle-cleanser", quantity: 1 },
+      { handle: "test-meso-protocol-serum", quantity: 1 },
+      { handle: "test-daily-spf-fluid", quantity: 1 },
+    ],
+    title: { he: "ערכת בוקר Longevity — בדיקה", ru: "Утренний Longevity-набор — тест" },
+    summary: {
+      he: "ערכת בדיקה שמדגימה מחיר מחושב מרכיבים חיים; אינה פרוטוקול או הצעה אמיתיים.",
+      ru: "Тестовый набор для проверки расчёта по текущим ценам компонентов; не является реальным протоколом или предложением.",
+    },
+  }),
+  product({
+    handle: "test-gift-card",
+    variantId: "variant_test_gift_card_300",
+    brand: "mesoestetic",
+    concerns: [],
+    amount: 300,
+    productKind: "gift-card",
+    title: { he: "שובר מתנה ₪300 — בדיקה", ru: "Подарочный сертификат ₪300 — тест" },
+    summary: {
+      he: "זרימת בדיקה בלבד. השובר לא מונפק, לא נשלח ואינו ניתן למימוש.",
+      ru: "Только тестовый сценарий. Сертификат не выпускается, не отправляется и не имеет ценности.",
+    },
+  }),
+];
+
+const curatedCrossSell: Readonly<Record<string, readonly string[]>> = {
+  "test-meso-protocol-serum": ["test-daily-spf-fluid", "test-korean-barrier-cream"],
+  "test-korean-barrier-cream": ["test-gentle-cleanser", "test-daily-spf-fluid"],
+  "test-daily-spf-fluid": ["test-meso-protocol-serum", "test-gentle-cleanser"],
+  "test-gentle-cleanser": ["test-korean-barrier-cream", "test-daily-spf-fluid"],
+  "test-longevity-morning-set": ["test-korean-barrier-cream", "test-gentle-cleanser"],
+  "test-gift-card": ["test-meso-protocol-serum", "test-korean-barrier-cream"],
+};
+
+const mockEnrichment: readonly ProductEnrichment[] = baseProducts.map((item) => ({
+  medusaHandle: item.handle,
+  whyIRecommend: {
+    he: "אני משתמשת בפריט הבדיקה הזה רק כדי לבדוק את חוויית החנות. לפני מכירה אחליף אותו במוצר אמיתי, במידע מאומת ובהמלצה האישית המדויקת שלי.",
+    ru: "Я использую эту тестовую позицию только для проверки магазина. До продаж я заменю её реальным товаром, проверенными данными и своим точным личным комментарием.",
+  },
+  crossSellHandles: curatedCrossSell[item.handle] ?? [],
+  source: "mock-sanity",
+}));
+
+const categories: readonly CommerceCategory[] = [
+  {
+    axis: "brand",
+    slug: "mesoestetic",
+    title: { he: "Mesoestetic", ru: "Mesoestetic" },
+    intro: {
+      he: "זהו קטלוג בדיקה. לפני מכירה אבחר יחד עם נטליה את המק״טים והמידע המאומתים.",
+      ru: "Это тестовый каталог. До продаж вместе с Натальей будут выбраны и проверены реальные позиции и данные.",
+    },
+    productHandles: ["test-meso-protocol-serum", "test-longevity-morning-set"],
+  },
+  {
+    axis: "brand",
+    slug: "korean-cosmetics",
+    title: { he: "קוסמטיקה קוריאנית", ru: "Корейская косметика" },
+    intro: pendingClaim,
+    productHandles: ["test-korean-barrier-cream", "test-gentle-cleanser"],
+  },
+  {
+    axis: "brand",
+    slug: "sun-protection",
+    title: { he: "הגנה מהשמש", ru: "Солнцезащита" },
+    intro: pendingClaim,
+    productHandles: ["test-daily-spf-fluid"],
+  },
+  ...(["acne", "pigmentation", "dryness", "longevity", "sensitive-skin"] as const).map(
+    (slug): CommerceCategory => ({
+      axis: "concern",
+      slug,
+      title: {
+        he: {
+          acne: "אקנה",
+          pigmentation: "פיגמנטציה",
+          dryness: "יובש והתייבשות",
+          longevity: "Longevity",
+          "sensitive-skin": "עור רגיש",
+        }[slug],
+        ru: {
+          acne: "Акне",
+          pigmentation: "Пигментация",
+          dryness: "Сухость и обезвоженность",
+          longevity: "Longevity",
+          "sensitive-skin": "Чувствительная кожа",
+        }[slug],
+      },
+      intro: pendingClaim,
+      productHandles: baseProducts
+        .filter((item) => item.metadata.skinConcernTags.includes(slug))
+        .map((item) => item.handle),
+    }),
+  ),
+  {
+    axis: "collection",
+    slug: "longevity-bundles",
+    title: { he: "ערכות Longevity", ru: "Longevity-наборы" },
+    intro: {
+      he: "המחיר המושווה מחושב בכל טעינה מסכום מחירי הרכיבים. כרגע כל הנתונים הם TEST.",
+      ru: "Сравниваемая цена при каждом отображении считается из текущих цен компонентов. Сейчас все данные — TEST.",
+    },
+    productHandles: ["test-longevity-morning-set"],
+  },
+];
+
+export function getMockCommerceCatalog(): CommerceCatalog {
+  return {
+    categories,
+    products: baseProducts.map((item) => ({
+      ...item,
+      enrichment: mockEnrichment.find((enrichment) => enrichment.medusaHandle === item.handle),
+    })),
+    policy: {
+      testOnly: true,
+      freeShippingThreshold: { amount: 500, currencyCode: "ils" },
+      delivery: {
+        he: "תנאי בדיקה בלבד: אין משלוח אמיתי והזמנה אינה נשמרת.",
+        ru: "Только тестовые условия: реальной доставки нет, заказ не сохраняется.",
+      },
+      returns: {
+        he: "תנאי החזרה אמיתיים ממתינים לאישור משפטי ולא מוצגים כפעילים.",
+        ru: "Реальные условия возврата ожидают юридического согласования и не показаны как действующие.",
+      },
+    },
+    testCatalog: true,
+  };
+}
+
+export function getMockEnrichment(handle: string): ProductEnrichment | undefined {
+  return mockEnrichment.find((item) => item.medusaHandle === handle);
+}
