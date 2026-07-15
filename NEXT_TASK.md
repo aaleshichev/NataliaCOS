@@ -107,6 +107,23 @@ Coordination rules for subagents:
   and honest.
 - Update/close the matching GitHub issue for every ticket.
 
+## Hosting note (supersedes T0.7 / issue #7)
+
+The working deploy target is **Netlify** (`netlify.toml`), because
+Vercel's free tier forbids commercial sites and Netlify's free tier
+allows them. The old natalya-milner.vercel.app placeholder is stale —
+don't maintain it. Required from you:
+
+- Make sure the Netlify site auto-deploys from `main` of
+  `topbnia-prog/Natalya-Milner`, so the owner always sees the current
+  state of the site.
+- Record the Netlify site URL and configuration in
+  `docs/reports/HOSTING.md` (which Netlify account/team owns it, build
+  settings, env vars set — names only, no values). This was missed when
+  `netlify.toml` was added; fix it now.
+- Any future hosting/platform change must be documented in a report in
+  the same PR — silent infrastructure changes are not acceptable.
+
 ## Hard constraints (unchanged from Stage 0)
 
 - No secrets in the repo. `.env.local` (gitignored) + platform env only.
