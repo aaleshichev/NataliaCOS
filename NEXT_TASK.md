@@ -95,6 +95,39 @@ Coordination rules for subagents:
   both languages, no medical guarantees, no fake urgency — even in
   placeholder copy.
 
+## Live-site observability for the reviewer (required, every session)
+
+The reviewer (Claude) audits this project from the repository only — it
+cannot open external URLs. Anything that exists only "online" is
+invisible to review until you commit evidence of it. Therefore, at the
+END of every working session (not per-commit), update and commit:
+
+1. **`docs/STATUS.md`** — the always-current snapshot, overwritten each
+   session:
+   - live production URL(s) and which commit SHA is currently deployed;
+   - deploy state (green/failed) for Netlify and Railway (when it exists);
+   - table of Stage 1 tickets: done / in progress / blocked;
+   - pending owner actions (accounts, credentials, content);
+   - anything broken or degraded on the live site right now.
+2. **`docs/reports/screenshots/<YYYY-MM-DD>/`** — screenshots of the
+   LIVE production site (not localhost): home, one service page,
+   contacts — each in `he` and `ru`, mobile (390px) and desktop widths.
+   Use Playwright/Chromium. Name files clearly
+   (`home-he-mobile.png`, ...). Add an `index.md` with one line per
+   screenshot noting anything unexpected. Keep only the latest two
+   date-folders; delete older ones in the same commit.
+3. **`docs/reports/smoke.md`** — output of a smoke check against the
+   live site: HTTP status for each public route (`/he`, `/ru`,
+   `/he/services`, each service slug, `/he/about`, `/he/contact`),
+   the deployed commit SHA (compare against `main`), plus Lighthouse
+   mobile scores (performance + accessibility) for home and one
+   service page. A simple script in `scripts/smoke.mjs` is fine —
+   commit the script too so the check is reproducible.
+
+If the live site is behind `main` (stale deploy) or any route is
+broken, say so in `docs/STATUS.md` explicitly — never let the reviewer
+discover it from a user's phone screenshot.
+
 ## Reports — where and how to write them (required)
 
 - One report per ticket: `docs/reports/T1.<n>.md`, template in
