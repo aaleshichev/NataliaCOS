@@ -41,3 +41,13 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Test shop contracts
+        run: npm run test:shop
+
+      - name: Build with the Stage 2 TEST shop enabled
+        run: npm run build
+        env:
+          CONTEXT: deploy-preview
+          NEXT_PUBLIC_COMMERCE_URL: mock://natalya-stage2
+          NEXT_PUBLIC_COMMERCE_PUBLISHABLE_KEY: pk_stage2_preview

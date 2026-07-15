@@ -5,19 +5,65 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 
-const serviceSlugs = ["acne", "pigmentation", "longevity", "laser"];
+const serviceSlugs = [
+  "acne",
+  "pigmentation",
+  "longevity",
+  "laser",
+  "laser-hair-removal",
+];
 const legalSlugs = [
   "privacy",
   "medical-disclaimer",
   "photo-consent",
   "accessibility",
+  "store-terms",
 ];
 const locales = ["he", "ru"];
 const lighthouseVersion = "12.8.2";
 const lighthouseRunCount = 3;
 const lighthouseLcpThresholdMs = 2_500;
-const lighthouseRoutes = ["/he", "/he/services/acne"];
-const valueArguments = new Set(["url", "expected-sha", "output", "site-id"]);
+const productionLighthouseRoutes = ["/he", "/he/services/laser-hair-removal"];
+const previewLighthouseRoutes = [
+  "/he/shop/category/brand/mesoestetic",
+  "/he/shop/products/test-meso-protocol-serum",
+];
+const previewCategoryPaths = [
+  "/shop/category/brand/mesoestetic",
+  "/shop/category/brand/korean-cosmetics",
+  "/shop/category/brand/sun-protection",
+  "/shop/category/concern/acne",
+  "/shop/category/concern/pigmentation",
+  "/shop/category/concern/dryness",
+  "/shop/category/concern/longevity",
+  "/shop/category/concern/sensitive-skin",
+  "/shop/category/collection/longevity-bundles",
+];
+const previewProductHandles = [
+  "test-meso-protocol-serum",
+  "test-korean-barrier-cream",
+  "test-daily-spf-fluid",
+  "test-gentle-cleanser",
+  "test-longevity-morning-set",
+  "test-gift-card",
+];
+const previewShopPaths = [
+  "/shop",
+  ...previewCategoryPaths,
+  ...previewProductHandles.map((handle) => `/shop/products/${handle}`),
+  "/shop/cart",
+  "/shop/checkout",
+  "/shop/gift-card",
+  "/shop/thank-you?order=TEST-EVIDENCE",
+];
+const valueArguments = new Set([
+  "url",
+  "expected-sha",
+  "output",
+  "preview-sha",
+  "preview-url",
+  "site-id",
+]);
 const flagArguments = new Set(["skip-lighthouse"]);
 
 function readArguments(argv) {
@@ -91,6 +137,27 @@ function readArguments(argv) {
     throw new Error("--expected-sha must be a 7 to 40 character Git SHA");
   }
 
+  const previewSha = values.get("preview-sha");
+  if (previewSha && !/^[a-f\d]{7,40}$/i.test(previewSha)) {
+    throw new Error("--preview-sha must be a 7 to 40 character Git SHA");
+  }
+
+  const rawPreviewUrl = values.get("preview-url");
+  const previewUrl = rawPreviewUrl ? new URL(rawPreviewUrl) : undefined;
+  if (previewUrl && !["http:", "https:"].includes(previewUrl.protocol)) {
+    throw new Error("--preview-url must use HTTP or HTTPS");
+  }
+
+  if (!previewUrl && previewSha) {
+    throw new Error("--preview-sha requires --preview-url");
+  }
+
+  if (previewUrl) {
+    previewUrl.pathname = "/";
+    previewUrl.search = "";
+    previewUrl.hash = "";
+  }
+
   const output = values.get("output") ?? "docs/reports/smoke.md";
   if (!output.trim()) {
     throw new Error("--output must not be empty");
@@ -99,6 +166,8 @@ function readArguments(argv) {
   return {
     expectedSha,
     output,
+    previewSha,
+    previewUrl,
     siteId: values.get("site-id"),
     siteUrl,
     skipLighthouse: values.get("skip-lighthouse") === true,
@@ -112,9 +181,16 @@ function localizedPublicRoutes() {
     ...serviceSlugs.map((slug) => `/${locale}/services/${slug}`),
     `/${locale}/about`,
     `/${locale}/contact`,
+    `/${locale}/shop`,
     `/${locale}/booking/thank-you`,
     ...legalSlugs.map((slug) => `/${locale}/legal/${slug}`),
   ]);
+}
+
+function localizedPreviewRoutes() {
+  return locales.flatMap((locale) =>
+    previewShopPaths.map((path) => `/${locale}${path}`),
+  );
 }
 
 async function fetchWithTimeout(url, init = {}, timeoutMs = 20_000) {
@@ -231,12 +307,30 @@ function normalizeNetlifyDeploy(deployment) {
         ? deployment.created_at
         : undefined,
     id: typeof deployment.id === "string" ? deployment.id : undefined,
+    deployUrl:
+      typeof deployment.deploy_ssl_url === "string"
+        ? deployment.deploy_ssl_url
+        : typeof deployment.deploy_url === "string"
+          ? deployment.deploy_url
+          : undefined,
     publishedAt:
       typeof deployment.published_at === "string"
         ? deployment.published_at
         : undefined,
     state: typeof deployment.state === "string" ? deployment.state : undefined,
   };
+}
+
+function normalizedOrigin(value) {
+  if (typeof value !== "string" || !value) {
+    return undefined;
+  }
+
+  try {
+    return new URL(value).origin.toLowerCase();
+  } catch {
+    return undefined;
+  }
 }
 
 async function fetchNetlifyJson(url, label) {
@@ -249,13 +343,14 @@ async function fetchNetlifyJson(url, label) {
   return response.json();
 }
 
-async function readNetlifyDeployment(siteId) {
+async function readNetlifyDeployment(siteId, previewUrl) {
   const notes = [];
 
   if (!siteId) {
     return {
       latestProduction: {},
       notes: ["Netlify site ID was not supplied."],
+      preview: {},
       published: {},
     };
   }
@@ -267,7 +362,7 @@ async function readNetlifyDeployment(siteId) {
       "Netlify public site API",
     ),
     fetchNetlifyJson(
-      `https://api.netlify.com/api/v1/sites/${encodedSiteId}/deploys?per_page=20`,
+      `https://api.netlify.com/api/v1/sites/${encodedSiteId}/deploys?per_page=100`,
       "Netlify public deploy-list API",
     ),
   ]);
@@ -287,6 +382,7 @@ async function readNetlifyDeployment(siteId) {
   }
 
   let latestProduction = {};
+  let preview = {};
   if (deploysResult.status === "fulfilled") {
     if (Array.isArray(deploysResult.value)) {
       const productionDeploys = deploysResult.value
@@ -300,6 +396,23 @@ async function readNetlifyDeployment(siteId) {
       if (!latestProduction.id) {
         notes.push("The deploy list did not contain a production event.");
       }
+
+      if (previewUrl) {
+        const targetOrigin = previewUrl.origin.toLowerCase();
+        const matchingPreview = deploysResult.value.find(
+          (deploy) =>
+            deploy?.context === "deploy-preview" &&
+            [deploy.deploy_ssl_url, deploy.deploy_url]
+              .map(normalizedOrigin)
+              .includes(targetOrigin),
+        );
+        preview = normalizeNetlifyDeploy(matchingPreview);
+        if (!preview.id) {
+          notes.push(
+            `The deploy list did not contain deploy-preview URL ${previewUrl.origin}.`,
+          );
+        }
+      }
     } else {
       notes.push("The Netlify deploy-list response was not an array.");
     }
@@ -311,7 +424,7 @@ async function readNetlifyDeployment(siteId) {
     );
   }
 
-  return { latestProduction, notes, published };
+  return { latestProduction, notes, preview, published };
 }
 
 function runGit(arguments_) {
@@ -348,6 +461,20 @@ function resolveExpectedCommit(explicitSha) {
   throw new Error(
     "Could not resolve the expected commit from local main or origin/main. Supply --expected-sha explicitly.",
   );
+}
+
+function resolvePreviewCommit(explicitSha, productionExpectedCommit) {
+  if (!explicitSha) {
+    return {
+      sha: productionExpectedCommit.sha,
+      source: `${productionExpectedCommit.source} (preview fallback)`,
+    };
+  }
+
+  return {
+    sha: resolveGitCommit(explicitSha) ?? explicitSha.toLowerCase(),
+    source: "--preview-sha override",
+  };
 }
 
 function exactCommitMatch(expectedSha, deployedSha) {
@@ -678,18 +805,39 @@ function seconds(milliseconds) {
   return `${(milliseconds / 1000).toFixed(3)} s`;
 }
 
+function renderRouteRows(routes, baseUrl) {
+  return routes.map((route) => {
+    const expectedPath = new URL(route.route, baseUrl).pathname;
+    const details = route.isRootRedirect
+      ? `redirect to ${cell(route.location)}; target HTTP ${cell(route.targetStatus)}`
+      : route.finalUrl && new URL(route.finalUrl).pathname !== expectedPath
+        ? `followed to ${cell(route.finalUrl)}`
+        : "—";
+
+    return `| \`${cell(route.route)}\` | ${cell(route.status || "error")} | ${cell(`${route.elapsedMs} ms`)} | ${route.ok ? "pass" : `FAIL${route.error ? ` — ${cell(route.error)}` : ""}`} | ${details} |`;
+  });
+}
+
 function renderReport({
   deployment,
   deployRelevantComparison,
   expectedCommit,
+  expectedPreviewCommit,
   lighthouse,
+  previewDeployRelevantComparison,
+  previewRoutes,
+  previewUrl,
   routes,
   siteId,
   siteUrl,
 }) {
   const published = deployment.published;
   const latestProduction = deployment.latestProduction;
+  const preview = deployment.preview;
   const commitMatch = exactCommitMatch(expectedCommit.sha, published.commitRef);
+  const previewCommitMatch = previewUrl
+    ? exactCommitMatch(expectedPreviewCommit.sha, preview.commitRef)
+    : undefined;
   const rootRedirect = routes.find((route) => route.isRootRedirect);
   const contentComparison =
     deployRelevantComparison.differs === undefined
@@ -703,6 +851,22 @@ function renderReport({
         ? "current"
         : "current (the SHA mismatch is outside `apps/web` and `netlify.toml`)"
       : deployRelevantComparison.differs
+        ? "STALE"
+        : "unknown";
+  const previewContentComparison = previewUrl
+    ? previewDeployRelevantComparison.differs === undefined
+      ? `not available${previewDeployRelevantComparison.note ? ` — ${cell(previewDeployRelevantComparison.note)}` : ""}`
+      : previewDeployRelevantComparison.differs
+        ? "DIFFERS"
+        : "identical"
+    : "not requested";
+  const effectivePreviewState = !previewUrl
+    ? "not requested"
+    : previewDeployRelevantComparison.differs === false
+      ? previewCommitMatch
+        ? "current"
+        : "current by deploy-relevant tree"
+      : previewDeployRelevantComparison.differs
         ? "STALE"
         : "unknown";
   const generatedAt = new Intl.DateTimeFormat("en-CA", {
@@ -752,15 +916,34 @@ function renderReport({
     "",
     "| Route | HTTP | Time | Result | Details |",
     "| --- | ---: | ---: | --- | --- |",
-    ...routes.map((route) => {
-      const details = route.isRootRedirect
-        ? `redirect to ${cell(route.location)}; target HTTP ${cell(route.targetStatus)}`
-        : route.finalUrl && new URL(route.finalUrl).pathname !== route.route
-          ? `followed to ${cell(route.finalUrl)}`
-          : "—";
-
-      return `| \`${cell(route.route)}\` | ${cell(route.status || "error")} | ${cell(`${route.elapsedMs} ms`)} | ${route.ok ? "pass" : `FAIL${route.error ? ` — ${cell(route.error)}` : ""}`} | ${details} |`;
-    }),
+    ...renderRouteRows(routes, siteUrl),
+    "",
+    "## Deploy preview",
+    "",
+    `- Preview requested: ${previewUrl ? "yes" : "no"}`,
+    ...(previewUrl
+      ? [
+          `- Preview URL: ${previewUrl.toString().replace(/\/$/, "")}`,
+          `- Preview deploy state: ${cell(preview.state ?? "unknown")}`,
+          `- Preview deploy ID: \`${cell(preview.id)}\``,
+          `- Preview deploy branch: \`${cell(preview.branch)}\``,
+          `- Preview deployed commit: \`${cell(preview.commitRef)}\``,
+          `- Expected preview commit: \`${cell(expectedPreviewCommit.sha)}\` (${cell(expectedPreviewCommit.source)})`,
+          `- Exact preview commit comparison: ${previewCommitMatch === undefined ? "not available" : previewCommitMatch ? "match" : "MISMATCH"}`,
+          `- Preview deploy-relevant comparison (\`apps/web\`, \`netlify.toml\`): ${previewContentComparison}`,
+          `- Effective preview app state: ${effectivePreviewState}`,
+        ]
+      : ["- Preview deployment and shop routes were not requested."]),
+    "",
+    "## Preview shop routes",
+    "",
+    `Checked endpoints: ${previewRoutes.length}`,
+    "",
+    "| Route | HTTP | Time | Result | Details |",
+    "| --- | ---: | ---: | --- | --- |",
+    ...(previewUrl
+      ? renderRouteRows(previewRoutes, previewUrl)
+      : ["| — | — | — | skipped | preview URL not supplied |"]),
     "",
     "## Lighthouse mobile",
     "",
@@ -771,27 +954,27 @@ function renderReport({
     "",
     "### Route medians",
     "",
-    "| Route | Runs | Performance | Accessibility | Median LCP | Result |",
-    "| --- | ---: | ---: | ---: | ---: | --- |",
+    "| Target | Route | Runs | Performance | Accessibility | Median LCP | Result |",
+    "| --- | --- | ---: | ---: | ---: | ---: | --- |",
   );
 
   if (lighthouse.length === 0) {
-    lines.push("| — | — | — | — | — | skipped |", "");
+    lines.push("| — | — | — | — | — | — | skipped |", "");
   } else {
     lines.push(
       ...lighthouse.map(
         (result) =>
-          `| \`${cell(result.route)}\` | ${result.runs.length} | ${cell(result.medianPerformance)} | ${cell(result.medianAccessibility)} | ${result.medianLcpMs === undefined ? "—" : seconds(result.medianLcpMs)} | ${result.error ? `FAIL — ${cell(result.error)}` : result.medianLcpMs < lighthouseLcpThresholdMs ? "pass" : `FAIL — median LCP is not < ${seconds(lighthouseLcpThresholdMs)}`} |`,
+          `| ${cell(result.target)} | \`${cell(result.route)}\` | ${result.runs.length} | ${cell(result.medianPerformance)} | ${cell(result.medianAccessibility)} | ${result.medianLcpMs === undefined ? "—" : seconds(result.medianLcpMs)} | ${result.error ? `FAIL — ${cell(result.error)}` : result.medianLcpMs < lighthouseLcpThresholdMs ? "pass" : `FAIL — median LCP is not < ${seconds(lighthouseLcpThresholdMs)}`} |`,
       ),
       "",
       "### Individual cold runs",
       "",
-      "| Route | Run | Version | Performance | Accessibility | LCP | Invocation |",
-      "| --- | ---: | ---: | ---: | ---: | ---: | --- |",
+      "| Target | Route | Run | Version | Performance | Accessibility | LCP | Invocation |",
+      "| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |",
       ...lighthouse.flatMap((result) =>
         result.runs.map(
           (run) =>
-            `| \`${cell(run.route)}\` | ${run.runNumber} | ${cell(run.version)} | ${cell(run.performance)} | ${cell(run.accessibility)} | ${run.lcpMs === undefined ? "—" : seconds(run.lcpMs)} | ${run.error ? `FAIL — ${cell(run.error)}` : run.warning ? `pass with warning — ${cell(run.warning)}` : "pass"} |`,
+            `| ${cell(result.target)} | \`${cell(run.route)}\` | ${run.runNumber} | ${cell(run.version)} | ${cell(run.performance)} | ${cell(run.accessibility)} | ${run.lcpMs === undefined ? "—" : seconds(run.lcpMs)} | ${run.error ? `FAIL — ${cell(run.error)}` : run.warning ? `pass with warning — ${cell(run.warning)}` : "pass"} |`,
         ),
       ),
       "",
@@ -802,10 +985,10 @@ function renderReport({
     "## Reproduce",
     "",
     "```powershell",
-    `node scripts/smoke.mjs --url ${siteUrl.toString().replace(/\/$/, "")} --site-id ${siteId ?? "<site-id>"} --output docs/reports/smoke.md`,
+    `node scripts/smoke.mjs --url ${siteUrl.toString().replace(/\/$/, "")} --site-id ${siteId ?? "<site-id>"}${previewUrl ? ` --preview-url ${previewUrl.toString().replace(/\/$/, "")} --preview-sha ${expectedPreviewCommit.sha}` : ""} --output docs/reports/smoke.md`,
     "```",
     "",
-    "By default the expected commit is local `main`, with `origin/main` as a fallback. Use `--expected-sha <git-sha>` only for an intentional override.",
+    "By default the expected production commit is local `main`, with `origin/main` as a fallback. Use `--expected-sha <git-sha>` only for an intentional override. When a preview URL is supplied, `--preview-sha` should identify the preview branch commit.",
     "",
     `The script uses Lighthouse ${lighthouseVersion} plus the public Netlify site and deploy-list endpoints; it does not read or print secrets. Each cold run is a fresh Lighthouse CLI process with Lighthouse's default storage reset.`,
     "",
@@ -817,20 +1000,38 @@ function renderReport({
 async function main() {
   const options = readArguments(process.argv.slice(2));
   const expectedCommit = resolveExpectedCommit(options.expectedSha);
-  const [rootRedirect, localizedRoutes, deployment] = await Promise.all([
-    checkRootRedirect(options.siteUrl),
-    Promise.all(
-      localizedPublicRoutes().map((route) =>
-        checkRoute(options.siteUrl, route),
+  const expectedPreviewCommit = resolvePreviewCommit(
+    options.previewSha,
+    expectedCommit,
+  );
+  const [rootRedirect, localizedRoutes, previewRoutes, deployment] =
+    await Promise.all([
+      checkRootRedirect(options.siteUrl),
+      Promise.all(
+        localizedPublicRoutes().map((route) =>
+          checkRoute(options.siteUrl, route),
+        ),
       ),
-    ),
-    readNetlifyDeployment(options.siteId),
-  ]);
+      options.previewUrl
+        ? Promise.all(
+            localizedPreviewRoutes().map((route) =>
+              checkRoute(options.previewUrl, route),
+            ),
+          )
+        : Promise.resolve([]),
+      readNetlifyDeployment(options.siteId, options.previewUrl),
+    ]);
   const routeResults = [rootRedirect, ...localizedRoutes];
   const deployRelevantComparison = compareDeployRelevantContent(
     deployment.published.commitRef,
     expectedCommit.sha,
   );
+  const previewDeployRelevantComparison = options.previewUrl
+    ? compareDeployRelevantContent(
+        deployment.preview.commitRef,
+        expectedPreviewCommit.sha,
+      )
+    : { note: "Preview was not requested." };
   const temporaryDirectory = path.resolve("docs/reports/.smoke-tmp");
   const lighthouseResults = [];
 
@@ -838,15 +1039,30 @@ async function main() {
     await fs.mkdir(temporaryDirectory, { recursive: true });
     const invocation = await resolveNpxInvocation();
 
-    for (const route of lighthouseRoutes) {
-      lighthouseResults.push(
-        await auditLighthouseRoute(
+    for (const route of productionLighthouseRoutes) {
+      lighthouseResults.push({
+        ...(await auditLighthouseRoute(
           options.siteUrl,
           route,
           temporaryDirectory,
           invocation,
-        ),
-      );
+        )),
+        target: "production",
+      });
+    }
+
+    if (options.previewUrl) {
+      for (const route of previewLighthouseRoutes) {
+        lighthouseResults.push({
+          ...(await auditLighthouseRoute(
+            options.previewUrl,
+            route,
+            temporaryDirectory,
+            invocation,
+          )),
+          target: "deploy preview",
+        });
+      }
     }
   }
 
@@ -858,7 +1074,11 @@ async function main() {
       deployment,
       deployRelevantComparison,
       expectedCommit,
+      expectedPreviewCommit,
       lighthouse: lighthouseResults,
+      previewDeployRelevantComparison,
+      previewRoutes,
+      previewUrl: options.previewUrl,
       routes: routeResults,
       siteId: options.siteId,
       siteUrl: options.siteUrl,
@@ -871,6 +1091,7 @@ async function main() {
 
   const hasFailure =
     routeResults.some((result) => !result.ok) ||
+    previewRoutes.some((result) => !result.ok) ||
     lighthouseResults.some((result) => result.error) ||
     lighthouseResults.some(
       (result) =>
@@ -878,7 +1099,10 @@ async function main() {
         result.medianLcpMs >= lighthouseLcpThresholdMs,
     ) ||
     deployRelevantComparison.differs !== false ||
-    deployment.published.state !== "ready";
+    deployment.published.state !== "ready" ||
+    (options.previewUrl &&
+      (previewDeployRelevantComparison.differs !== false ||
+        deployment.preview.state !== "ready"));
 
   process.stdout.write(`${outputPath}\n`);
   process.exitCode = hasFailure ? 1 : 0;
