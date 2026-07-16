@@ -1,173 +1,153 @@
-# Next Task for Codex — Stage 2: Real Content + Full Shop
+# Next Task for Codex — Stage 3: Conversion Foundation
 
-> Standing instruction. Stage 1 (MVP) is done — see
-> `docs/reports/STAGE1-SUMMARY.md`. The owner has now re-prioritized:
-> **real content integration and the complete product shop come first**;
-> the conversion features (quiz, lead magnet, problem pages) move to a
-> later stage. When this stage is done, write
-> `docs/reports/STAGE2-SUMMARY.md` and stop.
+> Standing instruction. Stage 2 real-content/shop implementation exists
+> locally and its code/build acceptance is recorded in
+> `docs/reports/STAGE2-SUMMARY.md`. Live Stage 2 acceptance remains blocked by
+> the suspended GitHub account, the failed Netlify preview and the unselected
+> Railway plan. Do not redo Stage 2. This stage resumes the conversion backlog
+> that was deliberately deferred, while preserving its existing ticket IDs
+> `T2.1`–`T2.8` from `docs/TASKS.md`.
 
 ## Read first, in this order
 
-1. `CLAUDE.md` — rules, report convention, principal-only decisions.
-2. `docs/STATUS.md` + `docs/reports/STAGE1-SUMMARY.md` — where the
-   project stands.
-3. **`docs/CONTENT.md` — NEW. Confirmed real clinic data (phone, email,
-   socials, taglines) and the photo inventory with a usage map. This is
-   the single source of truth for what may go live; anything not listed
-   there stays a fail-closed placeholder.**
-4. **`docs/SHOP.md` — NEW. The complete shop specification: catalog
-   structure, product-page anatomy, Medusa↔Sanity data split,
-   bundles, cart/checkout. Every shop ticket builds against it.**
-5. `docs/DESIGN.md` — photo treatment and placement rules; §1–§3 are
-   now directly actionable because real photos exist.
-6. `docs/ARCHITECTURE.md`, `docs/TASKS.md`, `docs/BRIEF.md` — as before.
+1. `CLAUDE.md` — engineering rules, report convention and principal-only
+   decisions.
+2. `docs/STATUS.md` and `docs/reports/STAGE2-SUMMARY.md` — current local/live
+   boundary.
+3. `docs/CONTENT.md` — the only source of truth for publishable facts and
+   consent.
+4. `docs/ARCHITECTURE.md` — Sanity content model, analytics and lead-provider
+   boundaries.
+5. `docs/CONVERSION.md` — mandatory publication, private-asset and PII
+   contract for T2.1–T2.8.
+6. `docs/TASKS.md` T2.1–T2.8 and `docs/BRIEF.md` §6.1–§6.4.
+7. `docs/DESIGN.md` — bilingual, RTL and photo-treatment rules.
 
-## Photos: how you receive them and what to do
+## Completed checkpoint — T2.1
 
-- The owner supplies original photos directly in your session, and the
-  clinic's public listing https://easy.co.il/en/page/26527608 is an
-  owner-approved source for additional clinic photos.
-- Commit originals to `assets/photos/` with descriptive names
-  (`natalya-portrait-sofa.jpg`, `laser-procedure.jpg`, ...). Serve
-  optimized derivatives (AVIF/WebP via `next/image`), never the raw
-  originals directly on pages.
-- Apply ONE consistent warm color treatment to the whole set before
-  integration (DESIGN.md §1.1). Set focal points manually per crop —
-  the circular FromNatalyaBlock crop of the portrait (P1) and mobile
-  hero crops must never cut the face.
-- Localized `alt` (he/ru) for every image. No stock people, ever.
+The Sanity conversion model, private-asset/PII contract, version-bound human
+approvals and read-only reviewed-snapshot fingerprints are complete locally.
+Read `docs/reports/T2.1.md`; do not weaken or duplicate those gates.
 
-## Work streams (subagents, parallel where the graph allows)
+## Current ticket — T2.2 quiz engine and UI
 
-### Stream CONTENT (design-critical — strongest design effort here)
+Build the educational skin-guidance quiz against an explicit bilingual TEST
+fixture first. Do not invent Natalya's real questions, diagnoses,
+recommendations, product claims or routes.
 
-- **TC.1 Photo integration.** Per the usage map in `docs/CONTENT.md`:
-  P1 portrait becomes the home hero (replacing the geometric
-  placeholder until a hero video exists), the dominant About portrait,
-  and the FromNatalyaBlock circular photo (all placements). P2–P5 go to
-  their mapped slots. The hero must be re-art-directed around the real
-  photo: text overlay on the calm side of the frame per locale
-  direction (DESIGN.md §3.1), scrim only as needed for contrast, and
-  the photo color-matched to the brand palette. Verify rendered result
-  at 390px and desktop, he+ru. This page is the brand's face — iterate
-  until it genuinely looks like the design was built around this
-  photograph, not like a photo dropped into a template.
-- **TC.2 Verified contacts activation.** From `docs/CONTENT.md` wire
-  through the existing fail-closed config: phone +972 54-350-0500
-  (tel: link), email naleshic@gmail.com, WhatsApp wa.me/972543500500
-  (floating button becomes ACTIVE on all pages with per-page prefilled
-  text), Facebook + Instagram links, taglines he/ru in the hero.
-  Trust signals (96% recommend / 18 reviews / 6.2K followers) via
-  config values, not hardcoded copy. Exact address, hours, and prices
-  remain unverified — keep their fail-closed placeholders.
-- **TC.3 Laser hair removal service page.** New fifth service
-  («Лазерная эпиляция / הסרת שיער בלייזר»), same template as the
-  other services (video facade slot, FAQ, FromNatalyaBlock, booking
-  CTA), P5 photo as the page's visual. First-person copy, both
-  locales, no medical guarantees. Also add it to the home services
-  grid and the booking module's service list.
+- Add a pure deterministic scoring engine that consumes the T2.1 quiz shape.
+  Sum mappings and resolve a tie by the unique lower `priority`.
+- Build `/[locale]/quiz` for HE/RTL and RU/LTR: one closed question at a time,
+  visible progress, back/forward controls, keyboard/focus support and an
+  accessible result summary.
+- Keep the full answer set in current in-memory UI state only. Never write it
+  to URL/search params, cookies, localStorage/sessionStorage, Sanity, analytics
+  or logs. Refresh may restart the quiz.
+- Results are educational orientation, not diagnosis. Render the approved
+  bilingual disclaimer and only destinations that still resolve through the
+  full runtime gate: approved service, approved lead magnet or allowed current
+  commerce products. Missing/stale targets fail closed with an honest fallback.
+- Do not add name, phone, email or WhatsApp capture in T2.2. Contact capture,
+  `LeadStore` and provider delivery belong to T2.3.
+- Implement a typed server-only quiz repository boundary, not a raw
+  `SanityClient`. Real/private reads use `SANITY_SERVER_*`, fixed GROQ
+  projection and recompute lifecycle, all reviewer versions, fingerprint and
+  dereferenced-target gates. A clearly marked TEST fixture may be enabled only
+  in local/deploy-preview configuration; production remains unavailable until
+  a real approved document and private dataset exist.
 
-### Stream SHOP (build fully; live activation stays gated)
+### T2.2 acceptance
 
-Implement `docs/TASKS.md` T3.1–T3.6 exactly per `docs/SHOP.md`:
+- Unit tests cover score accumulation, lower-priority tie break, incomplete
+  answers, unknown result keys and stale/missing destinations.
+- HE/RTL and RU/LTR work at 390 px and desktop without overflow; progress,
+  controls and result are keyboard/screen-reader usable.
+- No free-text answer control or lead form exists, and tests prove the engine
+  does not persist or serialize the answer set.
+- The TEST fixture is visibly labelled and cannot activate in production.
+- Production/private loader is server-only, approved-only, strictly projected
+  and fail-closed; no workflow, consent reference or `storageKey` reaches the
+  browser.
+- Web lint, typecheck, focused tests and production/deploy-preview builds pass.
+- Write `docs/reports/T2.2.md`, update `docs/STATUS.md`, and refresh live
+  observability only if the deployed application SHA actually changes.
 
-- **T3.1** Medusa product metadata (`videoReviewUrl`, `whyIRecommend`,
-  `skinConcernTags`, `brand`, `natalyaChoice`) + Sanity
-  `productEnrichment` schema linked by Medusa handle.
-- **T3.2** Category pages: two-axis navigation (brand / skin concern),
-  filters, category intro slot, P3 photo where mapped.
-- **T3.3** Product page exactly per SHOP.md §2 (gallery, price in ₪,
-  sticky add-to-cart on mobile, video facade slot, «Почему я
-  рекомендую» FromNatalyaBlock, ingredients/usage/contraindications
-  accordion, product FAQ + FAQPage JSON-LD, curated cross-sell,
-  delivery/returns block, `Product`+`Offer` JSON-LD).
-- **T3.4** Cart + checkout fully on our domain via Medusa Store API,
-  mock payment provider, FromNatalyaBlock in cart, free-shipping
-  progress bar, thank-you page.
-- **T3.5** Longevity bundles with honest price anchoring (sum of
-  components computed from live prices).
-- **T3.6** Gift cards: localized purchase page and complete mock flow. Real
-  self-hosted Medusa v2 OSS issuance requires a separate module/plugin; see
-  `docs/SHOP.md` §4.1.
+## Publication and privacy boundary
 
-Shop go-live gating: build against a local/dev Medusa with a clearly
-marked TEST catalog (realistic Mesoestetic/Korean-cosmetics-shaped test
-products, no invented claims about real products). The shop routes ship
-behind a feature flag: enabled when `NEXT_PUBLIC_COMMERCE_URL` (and the
-publishable key) are configured, otherwise the current noncommercial
-stub stays. Going truly live still requires the principal: Railway
-project (T0.8 config is ready), real catalog entered by Natalya, and a
-payment processor decision. State this in your reports; do not fake a
-live shop.
+- The quiz is an educational orientation tool, not a diagnosis. Do not publish
+  real questions, recommendations or routing until Natalya approves them.
+- Do not collect or persist full health-answer sets, free-form health text or
+  client medical history in URL, localStorage, analytics, public Sanity or
+  application logs.
+- Captured leads belong behind a future `LeadStore` adapter. Production stays
+  `503`/fail-closed until the principal chooses storage, retention/deletion and
+  an email/WhatsApp delivery provider.
+- Before/after media stays outside standard Sanity assets and invisible unless
+  consent is approved for the exact file hashes and for this website. Never
+  infer consent from social-media publication.
+- Gated PDFs and client media use provider-neutral private-asset descriptors;
+  direct Sanity CDN URLs are forbidden. Selection of the real asset provider
+  remains a principal decision.
+- Problem-page medical explanations, treatment claims and expected results
+  remain placeholders until professionally approved by Natalya.
+- Google reviews must come from an approved API/provider or verified supplied
+  records; never scrape Google pages.
+- Existing analytics consent is not authorization for advertising
+  personalization. T2.7 must split analytics and marketing consent before any
+  retargeting activation.
 
-### Stream QA (after both streams merge)
+## Work graph after T2.2
 
-- Full locale/RTL + accessibility + performance pass over everything
-  new (shop pages included; LCP < 2.5s target holds — careful with the
-  new hero photo: preload it, size it correctly, keep priority hints).
-- Update smoke script routes (new service page, shop routes when the
-  flag is on in preview) and refresh all observability evidence.
+After the quiz engine/UI is complete, the coordinator may parallelize:
 
-## Quality bar («чтобы всё получилось идеально»)
+- **Quiz / lead stream:** T2.3 `LeadStore` + `MessageProvider` interfaces and
+  mock-only delivery.
+- **Content stream:** T2.4 accessible comparison component with an empty
+  approved-only state; T2.5 draft/noindex problem-page template; T2.8 first
+  visit block with placeholder copy until Natalya supplies the real flow.
+- **Trust stream:** T2.6 provider interface and honest empty state; no invented
+  Google reviews.
+- **Integration stream:** T2.7 typed events, real booking-click semantics,
+  route-aware page keys and separate analytics/marketing consent.
 
-- The reviewer will compare screenshots against `docs/DESIGN.md` and
-  `docs/SHOP.md` section by section. Deviations need a written reason
-  in the ticket report, not silence.
-- Design-critical surfaces (home hero with P1, product page, cart) get
-  the same treatment as Stage 1's best work: check rendered output at
-  both widths, both locales, before calling done.
-- Copy: first person, warm, honest; no urgency theater, no medical
-  guarantees; he and ru are equals — never machine-translate one from
-  the other without adapting tone.
-- Every ticket: report in `docs/reports/<id>.md`; stage end:
-  `docs/reports/STAGE2-SUMMARY.md`.
+Finish with HE/RTL + RU/LTR mobile/desktop QA, accessibility, privacy/security,
+SEO, performance and refreshed live observability evidence.
 
-## Live-site observability for the reviewer (unchanged, required)
+## Decisions still required from Natalya / the principal
 
-End every session by refreshing `docs/STATUS.md`, live screenshots
-(`docs/reports/screenshots/<date>/` — now also include the shop
-category + product page from the preview with the flag on), and
-`docs/reports/smoke.md`. The reviewer sees only the repository.
+Natalya:
 
-## Railway: owner authorization granted (2026-07-16)
+- approved quiz questions, answers, result wording and routing;
+- lead-magnet topic, actual PDF and 3–4 welcome messages;
+- per-case source files, timeframe/protocol wording and explicit website
+  consent evidence;
+- professionally approved bilingual content for acne, pigmentation, rosacea
+  and dull-skin pages;
+- the real first-visit flow/video and review publication permissions.
 
-The owner confirmed the existing Railway account (the one your CLI is
-already authenticated to per `docs/reports/T0.8.md`) is approved for
-this project. You may now CREATE the Railway project yourself:
+Principal:
 
-1. `railway whoami` / `railway list` — record which account you're on
-   and confirm the project doesn't already exist under another name.
-2. Create the project (`natalya-milner-commerce`) with the managed
-   Postgres service named `Postgres` and the Medusa service from this
-   repo, root `/commerce`, exactly per `commerce/RAILWAY.md`.
-3. Generate the Railway domain, set the documented variables (generate
-   fresh `JWT_SECRET`/`COOKIE_SECRET`; never commit values), deploy,
-   and verify `/health`, `/app` (Medusa Admin), `/store/regions`.
-4. Put the backend URL + publishable key into the Netlify env
-   (`NEXT_PUBLIC_COMMERCE_URL`, `NEXT_PUBLIC_COMMERCE_PUBLISHABLE_KEY`).
-   Production remains fail-closed until `NATALYA_COMMERCE_LIVE_APPROVED=true`
-   and the confirmed server-only `COMMERCE_*` policy variables are also set.
-5. Record everything (account, project name, service IDs, domain, env
-   var NAMES only) in `docs/reports/HOSTING.md` and `docs/STATUS.md`,
-   including the billing plan you found on the account — the owner
-   should see the cost implication explicitly.
+- restore GitHub access;
+- select the Railway plan;
+- create/approve the dedicated Sanity project and dataset;
+- choose lead storage, retention/deletion policy and email/WhatsApp provider;
+- approve Google Business/API access and separate GA4/Meta marketing consent;
+- obtain final privacy, marketing, medical and photo-consent legal review.
 
-Still forbidden: changing the account's billing plan yourself, buying
-domains, wiring a real payment processor.
+Do not wait on these decisions for schema/interfaces/tests. Do wait before
+publishing real content, accepting production PII, sending messages or loading
+marketing pixels.
 
-Current blocker (2026-07-16): `railway init` was attempted in the approved
-workspace and Railway returned `Your trial has expired. Please select a plan
-to continue using Railway.` No project, database or service was created. The
-owner must select the intended plan before provisioning can resume.
+## Live-site observability
 
-## Hard constraints (unchanged)
+At the end of each working session update `docs/STATUS.md`. Refresh
+`docs/reports/smoke.md` and the dated production/preview screenshots only when
+the live deployment or expected deploy-relevant application SHA changes. Never
+replace honest failure evidence with localhost screenshots.
 
-- No secrets in the repo; env only.
-- Principal-only: Railway project creation/funding, payment processor,
-  Google/Sanity/analytics accounts, domain, final legal copy, final
-  prices. Build behind flags/mocks and flag pending actions.
-- Both locales for every page; localized alt for every image; captions
-  slots for video.
-- Publication rules of `docs/CONTENT.md`: only confirmed data goes
-  live; everything else stays fail-closed.
+## GitHub state
+
+GitHub issue creation and branch delivery are currently blocked by account
+suspension. Work locally in a dedicated `codex/` branch, write the required
+reports and record the failed push honestly. Create/update issues only after
+the canonical account is restored.

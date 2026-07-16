@@ -16,4 +16,22 @@ export const structure: StructureResolver = (S) =>
       S.documentTypeListItem("fromNatalyaBlock").title("From Natalya blocks"),
       S.documentTypeListItem("certificate").title("Certificates / trust shelf"),
       S.documentTypeListItem("legalPage").title("Legal pages"),
+      S.divider(),
+      S.listItem()
+        .id("conversionContent")
+        .title("Conversion content")
+        .child(
+          S.list()
+            .title("Conversion content")
+            .items([
+              S.documentTypeListItem("quiz").title("Skin guidance quizzes"),
+              S.documentTypeListItem("leadMagnet").title("Lead magnets"),
+              S.documentTypeListItem("problemSolutionPage").title(
+                "Problem / solution pages",
+              ),
+              S.documentTypeListItem("beforeAfterCase").title(
+                "Before / after cases",
+              ),
+            ]),
+        ),
     ]);

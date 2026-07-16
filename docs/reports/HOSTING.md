@@ -69,6 +69,11 @@ observable through the public site API.
 - `NEXT_PUBLIC_SANITY_PROJECT_ID`
 - `NEXT_PUBLIC_SANITY_DATASET`
 - `NEXT_PUBLIC_SANITY_API_VERSION`
+- `SANITY_SERVER_PROJECT_ID` (server-only; required before real T2.x content)
+- `SANITY_SERVER_DATASET` (server-only; the single private dataset keeps Sanity
+  references inside one dataset)
+- `SANITY_SERVER_API_VERSION` (server-only)
+- `SANITY_SERVER_READ_TOKEN` (server-only least-privilege viewer token)
 - `NATALYA_SITE_URL`
 - `NATALYA_ALLOW_INDEXING`
 

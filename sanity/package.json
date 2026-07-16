@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "sanity dev",
     "build": "sanity build",
+    "test:approval": "node --experimental-strip-types --test approval/fingerprintCore.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
