@@ -40,9 +40,12 @@ repositories обязаны:
 - выполнять consent-sensitive чтения динамически с `cache: "no-store"` и без
   Full Route/Data Cache; withdrawal дополнительно запускает явную purge/
   revalidation процедуру;
-- оставлять production route `503`/fail-closed, пока отдельные readiness gates
-  LeadStore, private storage, delivery и legal consent не подтверждены. Одного
-  наличия Sanity env недостаточно для go-live.
+- оставлять contact/PDF delivery routes `503`/fail-closed, пока отдельные
+  readiness gates LeadStore, private storage, delivery и legal consent не
+  подтверждены. T2.2 без контактов может показывать только полностью
+  одобренный quiz snapshot из dedicated private dataset и отдельно проверенные
+  текущие цели; недоступная lead-magnet цель остаётся fail-closed до T2.3.
+  Одного наличия Sanity env недостаточно для go-live.
 
 ## Публикация не равна одобрению
 

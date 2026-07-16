@@ -55,6 +55,8 @@ not change `apps/web` or `netlify.toml`.
 | Plugin package version       | `5.15.12` in `apps/web/package-lock.json`                              |
 | Production commerce mode     | fail-closed unless the complete real-commerce contract is configured   |
 | Deploy-preview commerce mode | deterministic non-secret TEST catalog configured by file-based context |
+| Production quiz mode         | fail-closed without private approved Sanity content and live approval  |
+| Deploy-preview quiz mode     | non-secret TEST marker compiled only for the exact preview build       |
 
 No local `.netlify` linkage or Netlify access token is committed.
 
@@ -76,6 +78,22 @@ observable through the public site API.
 - `SANITY_SERVER_READ_TOKEN` (server-only least-privilege viewer token)
 - `NATALYA_SITE_URL`
 - `NATALYA_ALLOW_INDEXING`
+
+### T2.2 quiz activation
+
+- `NATALYA_QUIZ_TEST_FIXTURE` (non-secret build input; `true` only in local
+  development or the file-based Netlify deploy-preview context)
+- `NATALYA_QUIZ_LIVE_APPROVED` (server-only principal attestation; Netlify
+  Functions scope when a real approved private dataset is connected)
+
+`SANITY_SERVER_*` and `NATALYA_QUIZ_LIVE_APPROVED` must be configured through
+the Netlify UI/CLI/API with Functions scope for a future real quiz. Variables
+declared only in `netlify.toml` are not available inside Functions. The app
+therefore compiles two non-secret internal values,
+`NATALYA_BUILD_CONTEXT` and `NATALYA_QUIZ_BUILD_MODE`, in `next.config.ts`;
+operators must not set those generated names manually. Only an exact
+deploy-preview build can compile TEST mode, while production and branch builds
+compile it disabled.
 
 ### Commerce feature flag and live-approval boundary
 

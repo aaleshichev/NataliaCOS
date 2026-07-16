@@ -1,153 +1,200 @@
 # Next Task for Codex — Stage 3: Conversion Foundation
 
-> Standing instruction. Stage 2 real-content/shop implementation exists
-> locally and its code/build acceptance is recorded in
-> `docs/reports/STAGE2-SUMMARY.md`. Live Stage 2 acceptance remains blocked by
-> the suspended GitHub account, the failed Netlify preview and the unselected
-> Railway plan. Do not redo Stage 2. This stage resumes the conversion backlog
-> that was deliberately deferred, while preserving its existing ticket IDs
-> `T2.1`–`T2.8` from `docs/TASKS.md`.
+> Standing instruction. Stage 2 and T2.1–T2.2 are complete locally. Read their
+> reports and do not redo or weaken them. Live acceptance remains blocked by
+> suspended GitHub access, the failed/stale Netlify preview and missing
+> owner-selected production services.
 
 ## Read first, in this order
 
 1. `CLAUDE.md` — engineering rules, report convention and principal-only
    decisions.
-2. `docs/STATUS.md` and `docs/reports/STAGE2-SUMMARY.md` — current local/live
-   boundary.
-3. `docs/CONTENT.md` — the only source of truth for publishable facts and
+2. `docs/STATUS.md` — current local/live boundary.
+3. `docs/reports/T2.1.md` and `docs/reports/T2.2.md` — completed conversion
+   foundation and quiz contract.
+4. `docs/CONTENT.md` — the only source of truth for publishable facts and
    consent.
-4. `docs/ARCHITECTURE.md` — Sanity content model, analytics and lead-provider
-   boundaries.
-5. `docs/CONVERSION.md` — mandatory publication, private-asset and PII
-   contract for T2.1–T2.8.
-6. `docs/TASKS.md` T2.1–T2.8 and `docs/BRIEF.md` §6.1–§6.4.
-7. `docs/DESIGN.md` — bilingual, RTL and photo-treatment rules.
+5. `docs/ARCHITECTURE.md` — provider and data boundaries.
+6. `docs/CONVERSION.md` — mandatory publication, private-asset and PII
+   contract.
+7. `docs/TASKS.md` T2.3–T2.8 and `docs/BRIEF.md` §6.2.
+8. `docs/DESIGN.md` — bilingual, RTL and accessibility rules.
 
-## Completed checkpoint — T2.1
+## Completed checkpoint — T2.1 and T2.2
 
-The Sanity conversion model, private-asset/PII contract, version-bound human
-approvals and read-only reviewed-snapshot fingerprints are complete locally.
-Read `docs/reports/T2.1.md`; do not weaken or duplicate those gates.
+- T2.1 established version-bound human approvals, fingerprints,
+  private-asset descriptors and the rule that PII never belongs in Sanity,
+  URLs, browser storage, analytics or logs.
+- T2.2 added the deterministic bilingual quiz, in-memory-only answers,
+  approved-only server repository and production/deploy-preview activation
+  boundary.
+- Do not add contact fields to the quiz answer model and never send the answer
+  set into T2.3.
+- The quiz is educational orientation, not diagnosis. Real copy and routing
+  still require Natalya's explicit approval.
 
-## Current ticket — T2.2 quiz engine and UI
+## Current ticket — T2.3 mock-only lead-magnet gate
 
-Build the educational skin-guidance quiz against an explicit bilingual TEST
-fixture first. Do not invent Natalya's real questions, diagnoses,
-recommendations, product claims or routes.
+Build the lead-magnet/contact boundary and an obvious bilingual TEST flow
+without accepting, retaining or delivering real PII.
 
-- Add a pure deterministic scoring engine that consumes the T2.1 quiz shape.
-  Sum mappings and resolve a tie by the unique lower `priority`.
-- Build `/[locale]/quiz` for HE/RTL and RU/LTR: one closed question at a time,
-  visible progress, back/forward controls, keyboard/focus support and an
-  accessible result summary.
-- Keep the full answer set in current in-memory UI state only. Never write it
-  to URL/search params, cookies, localStorage/sessionStorage, Sanity, analytics
-  or logs. Refresh may restart the quiz.
-- Results are educational orientation, not diagnosis. Render the approved
-  bilingual disclaimer and only destinations that still resolve through the
-  full runtime gate: approved service, approved lead magnet or allowed current
-  commerce products. Missing/stale targets fail closed with an honest fallback.
-- Do not add name, phone, email or WhatsApp capture in T2.2. Contact capture,
-  `LeadStore` and provider delivery belong to T2.3.
-- Implement a typed server-only quiz repository boundary, not a raw
-  `SanityClient`. Real/private reads use `SANITY_SERVER_*`, fixed GROQ
-  projection and recompute lifecycle, all reviewer versions, fingerprint and
-  dereferenced-target gates. A clearly marked TEST fixture may be enabled only
-  in local/deploy-preview configuration; production remains unavailable until
-  a real approved document and private dataset exist.
+### Required server-only boundaries
 
-### T2.2 acceptance
+Define provider-neutral interfaces; do not choose, install or silently reuse a
+real provider:
 
-- Unit tests cover score accumulation, lower-priority tie break, incomplete
-  answers, unknown result keys and stale/missing destinations.
-- HE/RTL and RU/LTR work at 390 px and desktop without overflow; progress,
-  controls and result are keyboard/screen-reader usable.
-- No free-text answer control or lead form exists, and tests prove the engine
-  does not persist or serialize the answer set.
-- The TEST fixture is visibly labelled and cannot activate in production.
-- Production/private loader is server-only, approved-only, strictly projected
-  and fail-closed; no workflow, consent reference or `storageKey` reaches the
-  browser.
+```ts
+interface LeadStore {
+  create(input: MinimalLead): Promise<LeadReceipt>;
+  revokeMarketing(leadId: string): Promise<void>;
+  delete(leadId: string): Promise<void>;
+}
+
+interface MessageProvider {
+  deliverRequestedGuide(input: GuideDelivery): Promise<MessageReceipt>;
+  scheduleWelcome(input: WelcomeDelivery): Promise<readonly MessageReceipt[]>;
+  cancelWelcome(leadId: string): Promise<void>;
+}
+```
+
+`MinimalLead` may contain only:
+
+- an opaque approved lead-magnet identifier;
+- locale and requested channel;
+- the minimum contact destination needed by a future provider;
+- required processing-consent evidence bound to the approved content
+  version/fingerprint and server timestamp;
+- a separate optional marketing choice, its reviewed copy
+  version/fingerprint and server timestamp.
+
+It must not contain a name, free-form text, quiz question/answer/result,
+diagnosis, medical history, IP, user agent or analytics identifier. Receipts
+are opaque IDs and must never echo the contact.
+
+### TEST implementations
+
+- Add deterministic volatile/no-op mocks only.
+- TEST mode accepts only fixed synthetic fixture contacts such as an `.invalid`
+  address. Reject real-looking contacts and never log them.
+- Mock delivery returns an explicit “TEST — simulated; no PDF or message was
+  sent” receipt. Do not add a public PDF or fake a protected download.
+- Mock storage must not write files or survive process restart.
+- When marketing consent is false, simulate only the requested-guide action
+  and schedule zero welcome messages.
+- When marketing consent is true, simulate only the approved three-to-four
+  TEST messages in their defined order.
+- Implement revoke/delete/cancel behavior in the mock contract so future
+  retention and STOP flows have a tested boundary.
+
+### UI and route behavior
+
+- Add HE/RTL and RU/LTR TEST lead-magnet UI. A future live entry may resolve
+  only from a currently approved lead-magnet destination; stale or missing
+  targets show an honest unavailable state.
+- Use an obvious bilingual TEST fixture; do not invent Natalya's real guide
+  topic, claims, PDF or welcome copy.
+- Processing consent and marketing consent are separate, unticked controls.
+  Processing consent is required; marketing consent remains optional.
+- Keep the synthetic contact and consent UI state only in current React
+  memory. Never place it in URL/search params, cookies, local/session storage,
+  Sanity, analytics or logs.
+- Use a server route with fixed validation, strict body-size/content-type and
+  same-origin checks, `Cache-Control: no-store`, safe non-echoing errors and no
+  contact value in redirects.
+- Recheck lead-magnet lifecycle, all matching reviewer versions, fingerprint,
+  PDF SHA-256 and delivery readiness at request time. Never expose
+  `storageKey`, workflow fields or provider credentials to the browser.
+
+### Production fail-closed rule
+
+- In production, the contact/delivery endpoint returns HTTP `503` before
+  reading/parsing the request body and before constructing or calling a
+  provider.
+- A TEST flag can never activate under production or branch Netlify builds.
+  TEST is allowed only in local development or an exact deploy-preview build
+  with explicit non-secret opt-in.
+- Production stays unavailable until all are human-approved: real
+  `LeadStore`; retention/deletion policy; private asset provider with
+  signed/proxied delivery; email/WhatsApp provider with tested unsubscribe/STOP;
+  final HE/RU processing and marketing copy; dedicated private Sanity dataset
+  and least-privilege viewer token.
+
+## T2.3 acceptance
+
+- Contract tests cover create, revoke, delete, transactional mock delivery,
+  welcome scheduling and cancellation.
+- Missing processing consent is rejected. Marketing defaults false; false
+  schedules no welcome messages, true schedules exactly the approved three to
+  four TEST messages.
+- Production returns `503` before body parsing and provider spies remain
+  untouched. TEST cannot activate in production or branch deploys, and
+  non-synthetic contacts are rejected in TEST mode.
+- Stale approval, fingerprint/PDF mismatch, missing target and unavailable
+  provider all fail closed.
+- Responses/errors contain no contact, private storage key, consent copy or
+  provider detail.
+- Tests prove no URL, cookie, browser-storage, Sanity, analytics, log or
+  quiz-answer persistence.
+- HE/RTL and RU/LTR work at 390 px and desktop with keyboard/screen-reader
+  support.
 - Web lint, typecheck, focused tests and production/deploy-preview builds pass.
-- Write `docs/reports/T2.2.md`, update `docs/STATUS.md`, and refresh live
-  observability only if the deployed application SHA actually changes.
+- Write `docs/reports/T2.3.md`, update `docs/STATUS.md`, and refresh live
+  smoke/screenshots only if the deployed SHA actually changes.
 
 ## Publication and privacy boundary
 
-- The quiz is an educational orientation tool, not a diagnosis. Do not publish
-  real questions, recommendations or routing until Natalya approves them.
-- Do not collect or persist full health-answer sets, free-form health text or
-  client medical history in URL, localStorage, analytics, public Sanity or
-  application logs.
-- Captured leads belong behind a future `LeadStore` adapter. Production stays
-  `503`/fail-closed until the principal chooses storage, retention/deletion and
-  an email/WhatsApp delivery provider.
-- Before/after media stays outside standard Sanity assets and invisible unless
-  consent is approved for the exact file hashes and for this website. Never
-  infer consent from social-media publication.
-- Gated PDFs and client media use provider-neutral private-asset descriptors;
-  direct Sanity CDN URLs are forbidden. Selection of the real asset provider
-  remains a principal decision.
-- Problem-page medical explanations, treatment claims and expected results
-  remain placeholders until professionally approved by Natalya.
-- Google reviews must come from an approved API/provider or verified supplied
-  records; never scrape Google pages.
-- Existing analytics consent is not authorization for advertising
-  personalization. T2.7 must split analytics and marketing consent before any
-  retargeting activation.
+- No real PII, PDF delivery or marketing message may pass through this ticket.
+- A guide request is not marketing consent; welcome messages require the
+  separate opt-in.
+- Never put a protected PDF in a normal Sanity asset or public repository path.
+- Do not infer consent from social publication or quiz completion.
+- Real provider credentials are server-only and never use `NEXT_PUBLIC_*`.
 
-## Work graph after T2.2
+## Parallel work after T2.3
 
-After the quiz engine/UI is complete, the coordinator may parallelize:
+After shared loader/component ownership is assigned, the coordinator may run:
 
-- **Quiz / lead stream:** T2.3 `LeadStore` + `MessageProvider` interfaces and
-  mock-only delivery.
-- **Content stream:** T2.4 accessible comparison component with an empty
-  approved-only state; T2.5 draft/noindex problem-page template; T2.8 first
-  visit block with placeholder copy until Natalya supplies the real flow.
-- **Trust stream:** T2.6 provider interface and honest empty state; no invented
-  Google reviews.
-- **Integration stream:** T2.7 typed events, real booking-click semantics,
-  route-aware page keys and separate analytics/marketing consent.
+- **Content:** T2.4 approved-only before/after component and T2.5 draft/noindex
+  problem-page template.
+- **Trust:** T2.6 review-provider interface and honest empty state; never
+  scrape or invent Google reviews.
+- **Integration:** T2.7 typed events, real booking/WhatsApp semantics and
+  separate analytics/marketing consent.
+- **First visit:** T2.8 bilingual placeholder flow independently.
 
-Finish with HE/RTL + RU/LTR mobile/desktop QA, accessibility, privacy/security,
-SEO, performance and refreshed live observability evidence.
+Finish with one integrated HE/RTL + RU/LTR mobile/desktop accessibility,
+privacy, SEO and performance pass.
 
-## Decisions still required from Natalya / the principal
+## Decisions still required
 
 Natalya:
 
-- approved quiz questions, answers, result wording and routing;
-- lead-magnet topic, actual PDF and 3–4 welcome messages;
-- per-case source files, timeframe/protocol wording and explicit website
-  consent evidence;
-- professionally approved bilingual content for acne, pigmentation, rosacea
-  and dull-skin pages;
-- the real first-visit flow/video and review publication permissions.
+- final guide topic, exact PDF, cover, public copy and delivery channel;
+- three to four welcome messages and CTAs;
+- explicit approval of processing and optional marketing wording.
 
 Principal:
 
 - restore GitHub access;
-- select the Railway plan;
-- create/approve the dedicated Sanity project and dataset;
-- choose lead storage, retention/deletion policy and email/WhatsApp provider;
-- approve Google Business/API access and separate GA4/Meta marketing consent;
-- obtain final privacy, marketing, medical and photo-consent legal review.
+- choose private asset storage, `LeadStore`, retention/deletion policy and
+  email/WhatsApp provider;
+- approve unsubscribe/STOP and deletion flows;
+- create the dedicated private Sanity dataset and viewer token;
+- obtain final privacy/marketing/legal review;
+- select the Railway plan for the still-blocked commerce deployment.
 
-Do not wait on these decisions for schema/interfaces/tests. Do wait before
-publishing real content, accepting production PII, sending messages or loading
-marketing pixels.
+Do not wait on these decisions for interfaces, mocks and tests. Do wait before
+accepting production PII, serving a real PDF or sending any message.
 
 ## Live-site observability
 
-At the end of each working session update `docs/STATUS.md`. Refresh
-`docs/reports/smoke.md` and the dated production/preview screenshots only when
-the live deployment or expected deploy-relevant application SHA changes. Never
-replace honest failure evidence with localhost screenshots.
+Update `docs/STATUS.md` every session. Refresh production/preview screenshots
+and `docs/reports/smoke.md` only when the corresponding deployed SHA changes.
+Never substitute localhost evidence for a failed or stale live deployment.
 
 ## GitHub state
 
-GitHub issue creation and branch delivery are currently blocked by account
-suspension. Work locally in a dedicated `codex/` branch, write the required
-reports and record the failed push honestly. Create/update issues only after
-the canonical account is restored.
+GitHub delivery remains blocked by account suspension. Continue locally on
+the dedicated `codex/` branch, write the ticket report and record any failed
+push honestly. Create/update issues only after the canonical account is
+restored.

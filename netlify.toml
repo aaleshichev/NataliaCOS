@@ -6,12 +6,13 @@
 [build.environment]
   NODE_VERSION = "22"
 
-# Deploy previews exercise the complete Stage 2 storefront against the
-# deterministic, non-secret TEST catalog. Production intentionally has no
-# commerce variables and therefore keeps the noncommercial shop stub.
+# Deploy previews exercise the Stage 2 storefront and Stage 3 quiz against
+# deterministic, non-secret TEST fixtures. Production intentionally has none
+# of these variables and keeps both features fail-closed.
 [context.deploy-preview.environment]
   NEXT_PUBLIC_COMMERCE_URL = "mock://natalya-stage2"
   NEXT_PUBLIC_COMMERCE_PUBLISHABLE_KEY = "pk_stage2_preview"
+  NATALYA_QUIZ_TEST_FIXTURE = "true"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"

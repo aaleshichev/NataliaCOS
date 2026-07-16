@@ -47,7 +47,8 @@ const previewProductHandles = [
   "test-longevity-morning-set",
   "test-gift-card",
 ];
-const previewShopPaths = [
+const previewFeaturePaths = [
+  "/quiz",
   "/shop",
   ...previewCategoryPaths,
   ...previewProductHandles.map((handle) => `/shop/products/${handle}`),
@@ -189,7 +190,7 @@ function localizedPublicRoutes() {
 
 function localizedPreviewRoutes() {
   return locales.flatMap((locale) =>
-    previewShopPaths.map((path) => `/${locale}${path}`),
+    previewFeaturePaths.map((path) => `/${locale}${path}`),
   );
 }
 
@@ -1019,7 +1020,7 @@ function renderReport({
         ]
       : ["- Preview deployment and shop routes were not requested."]),
     "",
-    "## Preview shop routes",
+    "## Preview feature routes",
     "",
     `Checked endpoints: ${previewRoutes.length}`,
     "",

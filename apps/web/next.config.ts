@@ -9,8 +9,25 @@ const hasConfirmedSanityImageConfig = Boolean(
   /^[a-z0-9]+$/.test(sanityProjectId) &&
   /^[a-z0-9][a-z0-9_-]*$/.test(sanityDataset),
 );
+const netlifyBuildContext = ["production", "deploy-preview", "branch-deploy"].includes(
+  process.env.CONTEXT ?? "",
+)
+  ? process.env.CONTEXT
+  : "";
+const quizBuildMode =
+  netlifyBuildContext === "deploy-preview" && process.env.NATALYA_QUIZ_TEST_FIXTURE === "true"
+    ? "test"
+    : "disabled";
 
 const nextConfig: NextConfig = {
+  // Netlify variables declared in netlify.toml exist during the build but not
+  // inside Functions. Compile only this non-secret, exact-context marker so a
+  // preview SSR/proxy can distinguish itself without trusting a request or a
+  // runtime variable. A production/branch build is always compiled disabled.
+  env: {
+    NATALYA_BUILD_CONTEXT: netlifyBuildContext,
+    NATALYA_QUIZ_BUILD_MODE: quizBuildMode,
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     qualities: [75, 84, 86],
