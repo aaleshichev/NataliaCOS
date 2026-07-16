@@ -8,12 +8,18 @@ The dedicated Netlify production site is online at
 `https://helpful-gumdrop-34d290.netlify.app`, but it still serves the **Stage 1
 application**, not the Stage 2 implementation.
 
-Stage 2 is implemented locally on `codex/stage2-integration`. Its current
-deploy-relevant application target is commit
+Stage 2 remains implemented locally, and the current working branch is now
+`codex/stage3-conversion-foundation`. The Stage 2 deploy-relevant application
+target is still commit
 `28c841467edd90096d448ff1ce861c5a85a2d4f9`; later evidence-only work does not
 change `apps/web` or `netlify.toml`. This target has not reached GitHub or
 Netlify. Live acceptance is therefore blocked even where the local
 implementation and automated checks are complete.
+
+Stage 3 T2.1 is complete locally at
+`2a5c54e6bb2c0a88cd0e73cd9b3132b3afeb6667`. It adds CMS schemas and governance,
+not a public route, so the expected Netlify application output and live-site
+screenshots are unchanged. T2.2 quiz engine/UI is the next ticket.
 
 ## Deployment checkpoint
 
@@ -64,6 +70,14 @@ See `docs/reports/STAGE1-SUMMARY.md` for the ticket-level Stage 1 record.
 All nine issues remain open. They must not be reported as live-complete until
 the current branch can be pushed and fresh production/preview evidence exists.
 
+## Stage 3 — Conversion Foundation
+
+| Ticket    | Current status                                                                                                                                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T2.1      | **Done locally** at `2a5c54e`: bilingual conversion schemas, private-asset/PII contract, version-bound reviewer approvals, consent-bound media/PDF hashes, approval fingerprints and Studio sealing action; no real content published |
+| T2.2      | Next: deterministic bilingual TEST quiz engine/UI with in-memory answers and typed approved-only server repository                                                                                                                    |
+| T2.3–T2.8 | Pending after the dependency order in `NEXT_TASK.md`; all real PII, delivery, reviews and medical content remain fail-closed                                                                                                          |
+
 ## Local verification checkpoint
 
 - Web lint, TypeScript, 33 shop tests, 12 booking tests and 8 SEO tests pass.
@@ -82,6 +96,13 @@ the current branch can be pushed and fresh production/preview evidence exists.
 - Normal mock checkout ends in a `TEST-*` thank-you and clears the cart. Gift
   personalization stays volatile: client navigation can complete the TEST
   flow, while reload removes PII and fails closed before checkout.
+- T2.1 Sanity approval tests pass (3/3), including canonical fingerprinting,
+  changed-copy detection, consent-record binding and PDF-byte binding.
+- Final Sanity strict TypeScript and production Studio build pass. Final web
+  typecheck and lint also pass.
+- Two final independent P0/P1 audits passed after fixing mutable service
+  targets, stale approvals, consent fingerprinting, anonymous case identifiers
+  and service slug uniqueness.
 
 These are local implementation checks only. The live Netlify preview and
 Lighthouse acceptance gates remain blocked as recorded below.
@@ -103,6 +124,9 @@ using Railway.`
   Production checkout remains deliberately fail-closed.
 - Real gift-certificate issuance, code balance, redemption, resend and refund
   are not implemented; the current Stage 2 scope is an honest mock flow only.
+- Stage 3 T2.1 is not deployed and intentionally adds no live route. Production
+  remains on Stage 1; T2.2 must not present its future TEST quiz as Natalya's
+  approved medical guidance.
 
 ## Owner actions
 
@@ -116,8 +140,14 @@ using Railway.`
    privacy, delivery, returns, store terms and gift-certificate lifecycle.
 5. Confirm the exact clinic address, public opening hours, service prices,
    credentials/certificates and any additional publication permissions.
-6. Create the dedicated Sanity project/dataset and, separately, the Google
-   Calendar credentials before switching booking away from mock mode.
+6. Create the dedicated Sanity project and private production dataset with a
+   least-privilege server viewer token. A public/free dataset may contain only
+   obvious TEST records without real PII, protected files or consent evidence.
+7. Select private asset storage, `LeadStore`, retention/deletion and the
+   email/WhatsApp provider before T2.3 accepts a production contact or delivers
+   a gated PDF.
+8. Create the dedicated Google Calendar credentials before switching booking
+   away from mock mode.
 
 ## Evidence
 
@@ -126,6 +156,8 @@ using Railway.`
 - `docs/reports/T3.1.md` through `docs/reports/T3.6.md`
 - `docs/reports/HOSTING.md`
 - `docs/reports/smoke.md`
+- `docs/CONVERSION.md`
+- `docs/reports/T2.1.md`
 
 The current smoke report and 2026-07-16 screenshots must be treated as failed
 or partial evidence while the Stage 2 preview returns 404 and production still
