@@ -37,9 +37,10 @@ The preview is both unavailable and behind the local integration branch. The
 latest push was rejected with HTTP 403 because the GitHub account is
 suspended. A fresh preview cannot be produced until GitHub access is restored.
 
-The current deploy-relevant Stage 2 application target is local commit
-`28c841467edd90096d448ff1ce861c5a85a2d4f9`. Evidence-only commits after it do
-not change `apps/web` or `netlify.toml`.
+The current deploy-relevant application target is local commit
+`0f9355508f8e6c3baa0259a1a8ac92bf398ab955`. It contains the
+local Stage 2 application and the T2.2 quiz boundary; neither has reached the
+stale preview.
 
 ## Repository build configuration
 
