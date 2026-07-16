@@ -29,7 +29,7 @@ change `apps/web` or `netlify.toml`.
 | #44 / `TC.1.md` | Real photo inventory, warm derivatives, photo-led hero/About/FromNatalyaBlock and consent-safe publication boundary                | local implementation complete; production proof blocked                  |
 | #45 / `TC.2.md` | Confirmed phone, email, WhatsApp, socials, taglines and dated trust snapshot                                                       | local implementation complete; production proof blocked                  |
 | #46 / `TC.3.md` | HE/RU route, imagery, placeholder FAQ, WhatsApp and mock-booking integration; unconfirmed medical/service details stay fail-closed | **partial**: owner content and production proof blocked                  |
-| #47 / `T3.1.md` | Medusa metadata contract, shared TEST fixtures and Sanity `productEnrichment`                                                      | **partial**: clean Admin/Vite bundle remains unverified                  |
+| #47 / `T3.1.md` | Medusa metadata contract, shared TEST fixtures, Sanity `productEnrichment`, clean backend and Admin/Vite build                     | local implementation and build acceptance complete                       |
 | #48 / `T3.2.md` | Two-axis categories, price/brand/concern/skin filters, mobile drawer and TEST/noindex boundary                                     | local implementation complete; live preview blocked                      |
 | #49 / `T3.3.md` | Product gallery, ₪ price, recommendation, accordion, FAQ/JSON-LD, cross-sell and policy blocks                                     | local implementation complete; live preview and Lighthouse proof blocked |
 | #50 / `T3.4.md` | Persistent non-PII cart, same-origin mock checkout, mock order, thank-you and exact Store API contract tests                       | **partial**: no real Medusa/Postgres runtime UAT                         |
@@ -95,8 +95,9 @@ requires a separate module, so Stage 2 provides an honest mock flow only.
   responsive sticky-CTA geometry/state, and both preserved-client-navigation
   and reload-fail-closed gift personalization paths without PII persistence.
 - Sanity typecheck and build passed.
-- T3.1 backend source/contracts were checked, but the clean Medusa Admin/Vite
-  bundle is still incomplete; the report remains partial.
+- T3.1 passed a clean lock-based install and the complete Medusa backend plus
+  Admin/Vite build; the generated Admin index and standalone server output were
+  verified without manifest or lock changes.
 
 These local results are not substitutes for the required production/preview
 browser evidence.

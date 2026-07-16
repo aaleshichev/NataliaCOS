@@ -54,7 +54,7 @@ See `docs/reports/STAGE1-SUMMARY.md` for the ticket-level Stage 1 record.
 | #44 / TC.1     | Implemented locally: verified photo library and photo-led hero/About/FromNatalyaBlock; production proof blocked                                      |
 | #45 / TC.2     | Implemented locally: confirmed phone, email, WhatsApp, socials, taglines and dated trust snapshot; production proof blocked                          |
 | #46 / TC.3     | Partial: bilingual route/photo/mock-booking integration exists; all unconfirmed service details stay explicit placeholders; production proof blocked |
-| #47 / T3.1     | **Partial**: data contracts and Sanity schema are implemented; clean Medusa Admin/Vite bundle remains unverified                                     |
+| #47 / T3.1     | Done locally: data contracts, Sanity schema, clean dependency install, backend compile and Medusa Admin/Vite bundle all pass                         |
 | #48 / T3.2     | Implemented locally: TEST categories, two-axis navigation and filters; preview proof blocked                                                         |
 | #49 / T3.3     | Implemented locally: full TEST product-page anatomy and structured data; preview/LCP proof blocked                                                   |
 | #50 / T3.4     | **Partial**: mock checkout and Store API contract are implemented; real Medusa runtime UAT is blocked                                                |
@@ -67,6 +67,9 @@ the current branch can be pushed and fresh production/preview evidence exists.
 ## Local verification checkpoint
 
 - Web lint, TypeScript, 33 shop tests, 12 booking tests and 8 SEO tests pass.
+- Clean Medusa dependency installation and the complete backend + Admin/Vite
+  build pass from the committed lock; the generated Admin index and standalone
+  server output were verified.
 - Both production-context builds pass: commerce-disabled production remains
   fail-closed, while the exact `CONTEXT=deploy-preview` pair enables only the
   visibly marked TEST catalog.
@@ -96,9 +99,6 @@ Lighthouse acceptance gates remain blocked as recorded below.
   `topbnia-prog's Projects`, but project creation stopped before any resource
   was created with: `Your trial has expired. Please select a plan to continue
 using Railway.`
-- The Medusa Admin/Vite bundle has not passed from a clean dependency
-  installation in this worktree. Backend contracts and focused tests do not
-  replace that missing verification.
 - A real Medusa Store API order has not been exercised against Railway/Postgres.
   Production checkout remains deliberately fail-closed.
 - Real gift-certificate issuance, code balance, redemption, resend and refund
