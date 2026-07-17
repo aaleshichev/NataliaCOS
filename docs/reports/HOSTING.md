@@ -1,6 +1,6 @@
 # Hosting — Netlify and Railway
 
-Last verified: 2026-07-16 (Asia/Jerusalem)
+Last verified: 2026-07-17 (Asia/Jerusalem)
 
 ## Active production site
 
@@ -38,9 +38,17 @@ latest push was rejected with HTTP 403 because the GitHub account is
 suspended. A fresh preview cannot be produced until GitHub access is restored.
 
 The current deploy-relevant application target is local commit
-`0f9355508f8e6c3baa0259a1a8ac92bf398ab955`. It contains the
-local Stage 2 application and the T2.2 quiz boundary; neither has reached the
-stale preview.
+`e7a7a254d5073cf7bf1d517a2363b75b47b0cb25`. It contains the
+local Stage 2 application, the T2.2 quiz boundary, React 19.2.7 and the
+Deploy Preview Functions runtime fix; none has reached the stale preview.
+
+On 2026-07-17 the owner requested a full deployment. Direct Git delivery was
+retried and still returned GitHub HTTP 403 because the account is suspended.
+The official Netlify CLI manual fallback was therefore prepared against only
+site `9c89b30b-c062-4176-84dd-9f6f2673e5c2`. Its production and exact
+deploy-preview builds pass locally, but upload is waiting for the owner to
+approve the short-lived Netlify OAuth ticket. No draft or production deploy was
+created or promoted while authorization remained pending.
 
 ## Repository build configuration
 
@@ -55,7 +63,7 @@ stale preview.
 | Runtime plugin               | `@netlify/plugin-nextjs`                                               |
 | Plugin package version       | `5.15.12` in `apps/web/package-lock.json`                              |
 | Production commerce mode     | fail-closed unless the complete real-commerce contract is configured   |
-| Deploy-preview commerce mode | deterministic non-secret TEST catalog configured by file-based context |
+| Deploy-preview commerce mode | deterministic TEST catalog compiled only from the exact file context    |
 | Production quiz mode         | fail-closed without private approved Sanity content and live approval  |
 | Deploy-preview quiz mode     | non-secret TEST marker compiled only for the exact preview build       |
 
@@ -210,7 +218,8 @@ that it was caused by a local port collision and resolved by using host port
 
 ## Owner actions
 
-1. Restore GitHub account access and push the current Stage 2 branch.
+1. Complete Netlify OAuth for the prepared manual release and restore GitHub
+   access for the normal branch/PR deployment path.
 2. Select the Railway plan, then create only the dedicated project and its
    Medusa/Postgres services.
 3. Add the supported Netlify/Railway variable names with approved values; never

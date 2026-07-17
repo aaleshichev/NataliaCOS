@@ -1,6 +1,6 @@
 # Project status
 
-Last verified: 2026-07-16 (Asia/Jerusalem)
+Last verified: 2026-07-17 (Asia/Jerusalem)
 
 ## Current outcome
 
@@ -10,8 +10,10 @@ application**, not the Stage 2 implementation.
 
 Stage 2 remains implemented locally, and the current working branch is
 `codex/stage3-conversion-foundation`. The current deploy-relevant application
-target is commit `0f9355508f8e6c3baa0259a1a8ac92bf398ab955`; it includes
-the local Stage 2 storefront and the T2.2 TEST quiz boundary. This target has
+target is commit `e7a7a254d5073cf7bf1d517a2363b75b47b0cb25`; it includes
+the local Stage 2 storefront, the T2.2 TEST quiz boundary, React 19.2.7 and a
+compiled exact-context marker that keeps dynamic TEST shop routes available
+inside Deploy Preview Functions without weakening production. This target has
 not reached GitHub or Netlify. Live acceptance is therefore blocked even where
 the local implementation and automated checks are complete.
 
@@ -37,6 +39,7 @@ deployed, so live screenshots and smoke evidence are intentionally unchanged.
 | Deploy-preview state         | **error**; the URL returns HTTP 404                                                |
 | Preview freshness            | stale even if restored: local Stage 2/T2.2 has advanced beyond the preview commit  |
 | GitHub delivery              | **blocked**: the GitHub account is suspended and the latest push returned HTTP 403 |
+| Manual Netlify delivery      | prepared and locally verified; blocked only on owner OAuth approval                 |
 | Railway                      | **blocked before provisioning**: no project, service, database or domain exists    |
 
 Production remains a safe noncommercial Stage 1 site. The Stage 2 TEST catalog
@@ -106,6 +109,14 @@ the current branch can be pushed and fresh production/preview evidence exists.
   quiz at runtime without Netlify build variables being present in Functions;
   the production build returns HTTP 503/no-store even when the runtime TEST
   flag is deliberately set `true`, while `/he` remains HTTP 200.
+- React and React DOM are pinned to 19.2.7 before public release. A clean
+  install, lint, typecheck, 33 shop tests, 22 quiz tests, 12 booking tests and
+  8 SEO tests pass from the release worktree.
+- The exact preview build serves HE/RU shop, category, product, cart, checkout,
+  gift-card and quiz routes with HTTP 200 after all runtime TEST variables are
+  removed. The adversarial production build keeps category/product routes at
+  HTTP 404 and the quiz at HTTP 503 while the bilingual site, contacts, fifth
+  service and noncommercial shop landing remain HTTP 200.
 - T2.2 browser QA passes HE/RTL and RU/LTR at both 390 px and desktop with no
   horizontal overflow, console/page errors or contact controls. Native radio
   keyboard behavior, mobile Back → Next Tab order, skip-link focus, safe CTA
@@ -128,6 +139,9 @@ Lighthouse acceptance gates remain blocked as recorded below.
   reviewed.
 - GitHub account suspension prevents pushing the current local branch. The
   preview commit is consequently behind local work.
+- The approved manual Netlify fallback cannot upload until the owner completes
+  the short-lived Netlify OAuth ticket. No deploy was created or promoted
+  during the pending authorization.
 - Railway CLI is authenticated as `top.bnia@gmail.com` in workspace
   `topbnia-prog's Projects`, but project creation stopped before any resource
   was created with: `Your trial has expired. Please select a plan to continue
@@ -142,8 +156,9 @@ using Railway.`
 
 ## Owner actions
 
-1. Resolve the GitHub account suspension so the current branch can be pushed
-   and PR #53 can receive a new Netlify preview.
+1. Complete the pending Netlify OAuth approval for the manual release fallback.
+   Separately resolve the GitHub account suspension so the branch and PR can
+   return to the normal auditable Git-triggered deployment flow.
 2. Select the intended Railway plan. Do not reuse another project or workspace;
    no Natalya Milner Railway resource currently exists.
 3. Supply and approve the real catalog, prices, inventory, product photography,
