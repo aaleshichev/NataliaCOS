@@ -32,8 +32,38 @@ test("mock catalog is accepted only in development/test or deploy previews", () 
     parseCommerceConfig({ ...common, NODE_ENV: "production", CONTEXT: "deploy-preview" }).enabled,
     true,
   );
+  assert.equal(
+    parseCommerceConfig({
+      NODE_ENV: "production",
+      NATALYA_BUILD_CONTEXT: "deploy-preview",
+      NATALYA_COMMERCE_BUILD_MODE: "test",
+    }).enabled,
+    true,
+  );
   assert.deepEqual(
     parseCommerceConfig({ ...common, NODE_ENV: "production", CONTEXT: "production" }),
+    {
+      enabled: false,
+      reason: "mock-forbidden",
+    },
+  );
+  assert.deepEqual(
+    parseCommerceConfig({
+      NODE_ENV: "production",
+      NATALYA_BUILD_CONTEXT: "production",
+      NATALYA_COMMERCE_BUILD_MODE: "test",
+    }),
+    {
+      enabled: false,
+      reason: "mock-forbidden",
+    },
+  );
+  assert.deepEqual(
+    parseCommerceConfig({
+      NODE_ENV: "production",
+      NATALYA_BUILD_CONTEXT: "branch-deploy",
+      NATALYA_COMMERCE_BUILD_MODE: "test",
+    }),
     {
       enabled: false,
       reason: "mock-forbidden",

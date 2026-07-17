@@ -15,6 +15,8 @@ export type CommerceEnvironment = {
   COMMERCE_DELIVERY_RU?: string;
   COMMERCE_RETURNS_HE?: string;
   COMMERCE_RETURNS_RU?: string;
+  NATALYA_BUILD_CONTEXT?: string;
+  NATALYA_COMMERCE_BUILD_MODE?: string;
 };
 
 export type CommerceConfig =
@@ -61,19 +63,48 @@ function approvedLivePolicy(environment: CommerceEnvironment): CommercePolicy | 
   };
 }
 
+// These direct reads are replaced by Next at build time through next.config.ts.
+// They are non-secret deployment markers, not request- or runtime-controlled values.
+const compiledBuildContext = process.env.NATALYA_BUILD_CONTEXT;
+const compiledCommerceBuildMode = process.env.NATALYA_COMMERCE_BUILD_MODE;
+
+function effectiveBuildValue(
+  environment: CommerceEnvironment,
+  runtimeKey: "NATALYA_BUILD_CONTEXT" | "NATALYA_COMMERCE_BUILD_MODE",
+  compiledValue: string | undefined,
+): string | undefined {
+  return environment === process.env ? compiledValue : environment[runtimeKey];
+}
+
 function mockIsAllowed(environment: CommerceEnvironment) {
-  return (
-    environment.NODE_ENV === "development" ||
-    environment.NODE_ENV === "test" ||
-    environment.CONTEXT === "deploy-preview"
+  const buildContext = effectiveBuildValue(
+    environment,
+    "NATALYA_BUILD_CONTEXT",
+    compiledBuildContext,
   );
+  const context = buildContext || environment.CONTEXT;
+  if (context) {
+    return context === "deploy-preview";
+  }
+
+  return environment.NODE_ENV === "development" || environment.NODE_ENV === "test";
 }
 
 export function parseCommerceConfig(
   environment: CommerceEnvironment = process.env,
 ): CommerceConfig {
-  const backendUrl = environment.NEXT_PUBLIC_COMMERCE_URL?.trim();
-  const publishableKey = environment.NEXT_PUBLIC_COMMERCE_PUBLISHABLE_KEY?.trim();
+  const compiledTestCatalog =
+    effectiveBuildValue(
+      environment,
+      "NATALYA_COMMERCE_BUILD_MODE",
+      compiledCommerceBuildMode,
+    ) === "test";
+  const backendUrl = compiledTestCatalog
+    ? STAGE2_MOCK_COMMERCE_URL
+    : environment.NEXT_PUBLIC_COMMERCE_URL?.trim();
+  const publishableKey = compiledTestCatalog
+    ? STAGE2_MOCK_PUBLISHABLE_KEY
+    : environment.NEXT_PUBLIC_COMMERCE_PUBLISHABLE_KEY?.trim();
 
   if (!backendUrl && !publishableKey) {
     return { enabled: false, reason: "missing" };
