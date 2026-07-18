@@ -14,6 +14,7 @@ export function SiteFooter({ locale }: SiteFooterProps) {
     { href: `/${locale}/legal/medical-disclaimer`, label: copy.medicalDisclaimer },
     { href: `/${locale}/legal/photo-consent`, label: copy.photoConsent },
     { href: `/${locale}/legal/accessibility`, label: copy.accessibility },
+    { href: `/${locale}/legal/store-terms`, label: copy.storeTerms },
   ];
 
   return (

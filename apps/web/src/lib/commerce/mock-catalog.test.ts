@@ -37,6 +37,15 @@ test("every preview product and category is explicitly TEST and bilingual", () =
   const catalog = getMockCommerceCatalog();
 
   assert.equal(catalog.testCatalog, true);
+  assert.equal(catalog.policy?.testOnly, true);
+  assert.deepEqual(catalog.policy?.freeShippingThreshold, {
+    amount: 350,
+    currencyCode: "ils",
+  });
+  assert.match(catalog.policy?.delivery.he ?? "", /₪35/);
+  assert.match(catalog.policy?.delivery.ru ?? "", /₪35/);
+  assert.match(catalog.policy?.returns.he ?? "", /5%.*₪100/);
+  assert.match(catalog.policy?.returns.ru ?? "", /5%.*₪100/);
   assert.ok(catalog.products.length >= 6);
   for (const product of catalog.products) {
     assert.equal(product.metadata.testCatalog, true);

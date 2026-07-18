@@ -26,6 +26,7 @@ type LegalNavigationCopy = {
   photoConsent: string;
   privacy: string;
   sectionLabel: string;
+  storeTerms: string;
 };
 
 export const legalTypeBySlug: Record<LegalSlug, string> = {
@@ -62,6 +63,7 @@ const legalNavigationCopy: Record<StorefrontLocale, LegalNavigationCopy> = {
     photoConsent: "מידע על הסכמה לצילום",
     privacy: "מדיניות פרטיות",
     sectionLabel: "מידע משפטי ונגישות",
+    storeTerms: "תנאי החנות — טיוטה",
   },
   ru: {
     accessibility: "Заявление о доступности",
@@ -71,6 +73,7 @@ const legalNavigationCopy: Record<StorefrontLocale, LegalNavigationCopy> = {
     photoConsent: "Информация о согласии на съёмку",
     privacy: "Политика конфиденциальности",
     sectionLabel: "Правовая информация и доступность",
+    storeTerms: "Условия магазина — черновик",
   },
 };
 

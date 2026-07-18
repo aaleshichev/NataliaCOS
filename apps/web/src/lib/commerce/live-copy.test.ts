@@ -34,3 +34,20 @@ test("live storefront copy does not describe the catalog, cart, or checkout as T
     assert.match(detail.checkoutIntro, /אינו אוסף|не собирает/);
   }
 });
+
+test("store terms stay bilingual, reviewable, and distinguish TEST from a real catalog", () => {
+  for (const locale of ["he", "ru"] as const) {
+    const testDetail = getCommerceDetailCopy(locale, "test");
+    const liveDetail = getCommerceDetailCopy(locale, "live");
+
+    assert.ok(testDetail.storeTermsSections.length >= 10);
+    assert.equal(liveDetail.storeTermsSections.length, testDetail.storeTermsSections.length);
+    assert.match(testDetail.storeTermsSections[0]?.body ?? "", /TEST/);
+    assert.doesNotMatch(liveDetail.storeTermsSections[0]?.body ?? "", /TEST/);
+    assert.ok(
+      liveDetail.storeTermsSections.every(
+        (section) => section.title.trim().length > 0 && section.body.trim().length > 0,
+      ),
+    );
+  }
+});
