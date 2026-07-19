@@ -5,20 +5,12 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { createPortableCacheBundle } from "./index.mjs";
+import { createPortableCacheBundle } from "./portable-cache.mjs";
 
 const pluginDirectory = path.dirname(fileURLToPath(import.meta.url));
 const webDirectory = path.resolve(pluginDirectory, "..", "..");
-const runtimeDist = path.join(
-  webDirectory,
-  "node_modules",
-  "@netlify",
-  "plugin-nextjs",
-  "dist",
-);
-const testDirectory = await mkdtemp(
-  path.join(tmpdir(), "natalya-netlify-runtime-test-"),
-);
+const runtimeDist = path.join(webDirectory, "node_modules", "@netlify", "plugin-nextjs", "dist");
+const testDirectory = await mkdtemp(path.join(tmpdir(), "natalya-netlify-runtime-test-"));
 
 try {
   const bundle = await createPortableCacheBundle(runtimeDist, webDirectory);
@@ -48,9 +40,7 @@ try {
       const method = String(
         init.method ?? (input instanceof Request ? input.method : "GET"),
       ).toUpperCase();
-      const scope = url.startsWith("https://api.netlify.com/")
-        ? "api"
-        : "signed";
+      const scope = url.startsWith("https://api.netlify.com/") ? "api" : "signed";
       fetchCalls.push(`${scope}:${method}`);
 
       if (scope === "api") {
@@ -106,15 +96,8 @@ try {
     const hit = await cacheHandler.get(key, {});
     assert.equal(typeof hit.lastModified, "number");
     assert.deepEqual(hit.value, value);
-    assert.deepEqual(fetchCalls, [
-      "api:PUT",
-      "signed:PUT",
-      "api:GET",
-      "signed:GET",
-    ]);
-    console.log(
-      "Portable Netlify cache runtime loaded and completed cache miss/set/get.",
-    );
+    assert.deepEqual(fetchCalls, ["api:PUT", "signed:PUT", "api:GET", "signed:GET"]);
+    console.log("Portable Netlify cache runtime loaded and completed cache miss/set/get.");
   } finally {
     globalThis.netlifyBlobsContext = originalBlobsContext;
     globalThis.fetch = originalFetch;
