@@ -5,7 +5,10 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import * as plugin from "./index.mjs";
 import { createPortableCacheBundle } from "./portable-cache.mjs";
+
+assert.deepEqual(Object.keys(plugin), ["onBuild"]);
 
 const pluginDirectory = path.dirname(fileURLToPath(import.meta.url));
 const webDirectory = path.resolve(pluginDirectory, "..", "..");

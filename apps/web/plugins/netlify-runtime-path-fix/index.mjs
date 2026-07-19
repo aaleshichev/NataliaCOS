@@ -7,6 +7,8 @@ const functionRootPath = path.join(".netlify", "functions-internal", "___netlify
 const runtimeDistPath = path.join(functionRootPath, ".netlify", "dist");
 const runtimeConstantsPath = path.join(runtimeDistPath, "run", "constants.js");
 const runtimeConfigPath = path.join(runtimeDistPath, "run", "config.js");
+const functionEntryPath = path.join(functionRootPath, "___netlify-server-handler.mjs");
+const functionBundleMarker = "// natalya-netlify-manual-runtime-package-v2";
 
 const originalPluginRootLine = "var PLUGIN_DIR = resolve(`${MODULE_DIR}../../..`);";
 const patchedPluginRootLine =
@@ -46,6 +48,7 @@ export const onBuild = async ({ constants, utils }) => {
   const runtimeDist = path.join(appDirectory, runtimeDistPath);
   const constantsTarget = path.join(appDirectory, runtimeConstantsPath);
   const configTarget = path.join(appDirectory, runtimeConfigPath);
+  const functionEntryTarget = path.join(appDirectory, functionEntryPath);
   const runConfigTarget = path.join(functionRoot, "run-config.json");
   const cacheHandlerSource = path.join(runtimeDist, "run", "handlers", "cache.cjs");
 
@@ -54,13 +57,15 @@ export const onBuild = async ({ constants, utils }) => {
     access(cacheHandlerSource),
     access(constantsTarget),
     access(configTarget),
+    access(functionEntryTarget),
   ]).catch((error) => {
     utils.build.failPlugin(`Generated Netlify Next runtime is incomplete: ${error.message}`);
   });
 
-  const [constantsSource, configSource] = await Promise.all([
+  const [constantsSource, configSource, functionEntrySource] = await Promise.all([
     readFile(constantsTarget, "utf8"),
     readFile(configTarget, "utf8"),
+    readFile(functionEntryTarget, "utf8"),
   ]);
   const portableCacheBundle = await createPortableCacheBundle(runtimeDist, appDirectory);
   const patchedConstants = replaceExactlyOnce(
@@ -94,10 +99,14 @@ export const onBuild = async ({ constants, utils }) => {
       replaceExactlyOnce(source, original, replacement, label, utils),
     configSource,
   );
+  const patchedFunctionEntry = functionEntrySource.includes(functionBundleMarker)
+    ? functionEntrySource
+    : `${functionEntrySource.trimEnd()}\n${functionBundleMarker}\n`;
 
   await Promise.all([
     writeFile(constantsTarget, patchedConstants, "utf8"),
     writeFile(configTarget, patchedConfig, "utf8"),
+    writeFile(functionEntryTarget, patchedFunctionEntry, "utf8"),
   ]);
   console.log("Applied the Windows manual-deploy path fix and embedded cache runtime.");
 };
