@@ -1,6 +1,7 @@
 import type { ProductEnrichment } from "./types.ts";
 
-import { getSanityClient, hasSanityPublicConfig } from "../sanity/client.ts";
+import { getSanityClient } from "../sanity/client.ts";
+import { hasSanityContentConfig } from "../sanity/client-config.ts";
 
 type SanityEnrichmentRow = {
   medusaHandle?: string;
@@ -148,7 +149,7 @@ export function mergeProductEnrichment({
 export async function getPublishedProductEnrichments(
   handles: readonly string[],
 ): Promise<Record<string, ProductEnrichment | undefined>> {
-  if (!handles.length || !hasSanityPublicConfig()) return {};
+  if (!handles.length || !hasSanityContentConfig()) return {};
 
   try {
     const rows = await getSanityClient().fetch<PublishedSanityEnrichmentRow[]>(

@@ -18,7 +18,8 @@ The implementation backlog is in `docs/TASKS.md`.
 - **Frontend**: Next.js (App Router) + TypeScript + Tailwind CSS. Hosted
   on **Netlify** while the site is being built (`netlify.toml`; Vercel's
   free tier forbids commercial use, Netlify's allows it). The old
-  natalya-milner.vercel.app placeholder is stale — ignore it. Production
+  `natalya-milner-web` Vercel project was removed after the Netlify migration
+  and must not be recreated. Production
   hosting for the commercial launch is a separate principal decision.
 - **Content (editable by Natalya)**: Sanity CMS (Sanity Studio as the
   editor UI) — services, blog/video entries, testimonials, before/after

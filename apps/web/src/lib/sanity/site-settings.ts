@@ -5,7 +5,8 @@ import {
   type PublishedSeoSiteSettings,
 } from "@/lib/seo/site-settings-data";
 
-import { getSanityClient, hasSanityPublicConfig } from "./client";
+import { getSanityClient } from "./client";
+import { hasSanityContentConfig } from "./client-config";
 
 const siteSettingsQuery = `*[_type == "siteSettings" && _id == "siteSettings"][0]{
   schemaOrgType,
@@ -19,7 +20,7 @@ const siteSettingsQuery = `*[_type == "siteSettings" && _id == "siteSettings"][0
 
 export const getPublishedSeoSiteSettings = cache(
   async (): Promise<PublishedSeoSiteSettings | null> => {
-    if (!hasSanityPublicConfig()) {
+    if (!hasSanityContentConfig()) {
       return null;
     }
 

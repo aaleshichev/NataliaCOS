@@ -21,7 +21,7 @@
 ревью и координацию — Claude.
 
 - **Репозиторий (единственный)**: `topbnia-prog/Natalya-Milner`
-- **Живой сайт**: https://helpful-gumdrop-34d290.netlify.app (`/he`, `/ru`)
+- **Живой сайт**: https://natalya-milner.netlify.app (`/he`, `/ru`)
 - **Правила поведения агентов**: `AGENTS.md` (корень) — читать первым,
   особенно раздел GitHub Conduct.
 
@@ -129,12 +129,12 @@ netlify.toml                 деплой витрины на Netlify (base=apps
 
 | Сервис | Статус | Что дальше |
 |---|---|---|
-| Netlify | ⚠️ Production активен и не менялся (Stage 1); последний manual test-shop preview до остановки вернул HTTP 502; последующий plugin fix только локальный и не deployed | Никаких внешних действий до явного разрешения владельца; затем live-проверка B1/plugin и B4 |
+| Netlify | ✅ Выделенный site ID `9c89b30b-c062-4176-84dd-9f6f2673e5c2` переименован в `natalya-milner`; безопасные env настроены | Сначала TEST deploy + live QA, затем отдельное решение о production promotion |
 | GitHub | ⛔ Аккаунт владельца сейчас заблокирован | Никаких push/fetch/API/PR/issues до явного подтверждения владельца; всегда соблюдать AGENTS.md §GitHub Conduct |
 | Railway (Medusa+Postgres) | ⏸ Проект не создан; создание авторизовано, но trial истёк | Владелец выбирает/активирует план; только после подтверждения продолжить по NEXT_TASK и `commerce/RAILWAY.md` |
-| Sanity Cloud | ❌ Проект не создан (принципал) | Схемы готовы, ждут project ID |
+| Sanity Cloud | ✅ Выделенный project `bvbkguk9`, private dataset `production`, Studio `https://natalya-milner.sanity.studio` | Viewer-token для Netlify остаётся fail-closed до отдельного разрешения на передачу секрета |
 | Google Calendar | ❌ Кредов нет (принципал) | Модуль работает на mock |
-| Vercel | 🗑 Локальный `vercel.json` удалён; внешний устаревший проект всё ещё может быть подключён | Владелец отключает Git-интеграцию/проект; до подтверждения B2 частично заблокирован |
+| Vercel | ✅ Устаревший `natalya-milner-web` удалён; Git-интеграция, deploy URL, локальная связь и auth очищены | Не возвращать как hosting/CDN-зависимость |
 | Платёжный процессор | ❌ Не выбран (принципал) | Mock через адаптер |
 | Домен | ❌ Не куплен (принципал) | — |
 

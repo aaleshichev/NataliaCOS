@@ -5,7 +5,6 @@
   "author": "Natalya Milner project contributors",
   "license": "MIT",
   "keywords": [
-    "sqlite",
     "postgres",
     "typescript",
     "ecommerce",

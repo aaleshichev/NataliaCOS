@@ -5,4 +5,7 @@ export default defineCliConfig({
     projectId: process.env.SANITY_STUDIO_PROJECT_ID ?? "your-project-id",
     dataset: process.env.SANITY_STUDIO_DATASET ?? "production",
   },
+  deployment: {
+    appId: "l2ijr2zrot2whrvmgercxods",
+  },
 });

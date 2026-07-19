@@ -43,15 +43,17 @@ resolves both Next and Tailwind to 8.5.19.
 
 | Target | Verified state |
 |---|---|
-| Production URL | `https://helpful-gumdrop-34d290.netlify.app` |
+| Production URL | `https://natalya-milner.netlify.app` |
 | Netlify site ID | `9c89b30b-c062-4176-84dd-9f6f2673e5c2` |
 | Last published app SHA | `a9fdc259d2ab4f5aba85bcc1091db63cc50ee9df` |
 | Production content | Stage 1; current branch is not deployed |
 | Current local branch | `codex/stage3-conversion-foundation` |
 | GitHub delivery | blocked until explicit owner confirmation |
-| Deploy preview | latest manual test-shop preview before the stop returned HTTP 502; the later local plugin fix is not deployed and is not acceptance evidence |
+| Deploy preview | previous preview evidence is obsolete; a fresh `test-shop` upload of the current committed tree is pending |
 | Railway | no project/service/database/domain |
-| Sanity Cloud | no dedicated project/private dataset |
+| Sanity Cloud | dedicated project `bvbkguk9`, private `production` dataset, Studio deployed; website read token deliberately absent |
+| Sanity Studio | `https://natalya-milner.sanity.studio/` |
+| Vercel | obsolete `natalya-milner-web` project and Git integration removed |
 | Google Calendar | mock only; credentials absent |
 | Payment | mock only; real provider not selected |
 
@@ -87,9 +89,9 @@ modified.
 | Bug | Status |
 |---|---|
 | B1 | local implementation done; live Netlify skip event pending |
-| B2 | local cleanup done; external Vercel disconnect pending owner |
+| B2 | done; external Vercel project and Git integration removed |
 | B3 | blocked on dedicated Railway project/Postgres |
-| B4 | blocked on owner/external Netlify rename decision |
+| B4 | done; existing Netlify site renamed to `natalya-milner` |
 | B5 | local dependency remediation done |
 | B6 | local rendered mobile verification done |
 | B7 | local metadata tests + rendered verification done |
@@ -102,27 +104,27 @@ modified.
 ## Broken or degraded
 
 - Production is healthy but stale relative to the current branch.
-- The latest manual test-shop preview returned HTTP 502; the subsequent local
-  plugin fix has not been deployed, so there is no live Stage 2/3 acceptance
-  evidence.
+- The old failed preview is not acceptance evidence. A fresh isolated
+  `test-shop` deploy of the current committed tree still needs live QA.
 - The portable Netlify runtime passes base cache miss/set/get locally. Its
   guarded ISR/prerender metadata path still uses six dynamic Next imports and
   remains pending live Lambda acceptance.
-- External Vercel disconnect is not confirmed.
 - Railway migration/seed/runtime UAT cannot run before plan/project/database.
-- Real commerce, gift-card lifecycle, private Sanity content and Google
-  Calendar remain deliberately fail-closed.
+- Real commerce, gift-card lifecycle and Google Calendar remain deliberately
+  fail-closed. The private Sanity project exists, but website reads remain
+  fail-closed until an owner-authorized least-privilege viewer token is added
+  only to the dedicated Netlify site.
 
 ## Owner actions
 
 1. Confirm GitHub is unblocked before any GitHub operation.
-2. Disable the stale Vercel integration/project.
-3. Decide/approve the Netlify rename and live verification sequence.
-4. Select/activate the dedicated Railway plan.
-5. Create dedicated private Sanity resources and least-privilege token.
-6. Provide Google Calendar credentials and approve UAT.
-7. Select payment, legal, delivery, returns and real catalog inputs.
-8. Approve private asset/lead storage and delivery provider before T2.3.
+2. Select/activate the dedicated Railway plan, then explicitly authorize
+   provisioning of `natalya-milner-commerce`.
+3. Explicitly authorize creation and transfer of a least-privilege Sanity
+   viewer token to Netlify site `9c89b30b-c062-4176-84dd-9f6f2673e5c2`.
+4. Provide Google Calendar credentials and approve UAT.
+5. Select payment, legal, delivery, returns and real catalog inputs.
+6. Approve private asset/lead storage and delivery provider before T2.3.
 
 ## Evidence
 

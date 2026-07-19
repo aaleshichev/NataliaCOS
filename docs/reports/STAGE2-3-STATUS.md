@@ -21,8 +21,9 @@ Netlify runtime plugin исправлены.
 - последний manual test-shop preview до остановки вернул HTTP 502;
 - исправление plugin сделано локально после этого preview и ещё не deployed,
   поэтому live acceptance текущего дерева отсутствует;
-- Railway, Sanity Cloud, Google Calendar и реальный payment provider не
-  активированы.
+- Railway, Google Calendar и реальный payment provider не активированы.
+- Dedicated private Sanity Cloud создан и Studio развёрнута; server viewer
+  token для website намеренно отсутствует до явного разрешения владельца.
 
 Никаких GitHub API/fetch/push/PR/issues в этой сессии не было.
 
@@ -142,16 +143,18 @@ Principal schemas:
 - `quiz`
 - `problemSolutionPage`
 
-Dedicated private Sanity project/dataset и least-privilege server token не
-предоставлены. Real protected content и PII не должны попадать в public/free
-dataset.
+Dedicated private Sanity project `bvbkguk9` и private dataset `production`
+созданы; Studio доступна на `https://natalya-milner.sanity.studio/`.
+Least-privilege server viewer token ещё не предоставлен website, поэтому
+private reads остаются fail-closed. Real protected content и PII не должны
+попадать в public dataset.
 
 ## Deployment hygiene
 
 - B1: `netlify.toml` содержит docs-only `build.ignore`; live deploy event
   ещё не проверен.
-- B2: локальный `apps/web/vercel.json` удалён; внешний Vercel disconnect
-  ждёт владельца.
+- B2: локальная Vercel-конфигурация удалена; внешний проект
+  `natalya-milner-web` отключён от Git и удалён.
 - Windows-only Netlify plugin больше не полагается на отсутствующий
   workspace runtime path. Его embedded cache bundle проверяется реальным
   cache miss/set/get с полностью локальным mock transport.
@@ -237,7 +240,7 @@ WhatsApp control.
 Последнее допустимое live-доказательство:
 
 - production:
-  `https://helpful-gumdrop-34d290.netlify.app`;
+  `https://natalya-milner.netlify.app`;
 - published app SHA:
   `a9fdc259d2ab4f5aba85bcc1091db63cc50ee9df`;
 - уровень: Stage 1;
@@ -250,17 +253,17 @@ WhatsApp control.
 ## Действия владельца / блокеры
 
 1. Явно подтвердить разблокировку GitHub до любого GitHub-действия.
-2. Отключить старую Vercel Git-интеграцию/проект.
-3. Решить имя Netlify site (B4) и затем разрешить live-проверку B1/B9.
-4. Выбрать/активировать Railway plan перед B3 и provisioning.
-5. Создать dedicated private Sanity project/dataset и viewer token.
-6. Предоставить Google Calendar credentials и провести UAT.
-7. Выбрать payment provider, реальные catalog/policy/legal данные.
-8. Выбрать private asset storage, lead store и delivery provider до T2.3.
+2. Выбрать/активировать Railway plan перед B3 и provisioning.
+3. Явно разрешить создание least-privilege Sanity viewer token и передачу
+   только в dedicated Netlify site.
+4. Предоставить Google Calendar credentials и провести UAT.
+5. Выбрать payment provider, реальные catalog/policy/legal данные.
+6. Выбрать private asset storage, lead store и delivery provider до T2.3.
 
 ## Следующий порядок
 
 1. Получить owner confirmation по GitHub и внешним сервисам.
-2. Закрыть live-половины B1/B2/B4 и Railway B3 в указанном порядке.
+2. Проверить свежий `test-shop` Netlify deploy, затем закрыть live-половины
+   B1/B9 и Railway B3 в указанном порядке.
 3. Записать fresh deployed smoke/Lighthouse evidence.
 4. После локально завершённых P2 и внешних P1 продолжить оставшиеся T2.x.

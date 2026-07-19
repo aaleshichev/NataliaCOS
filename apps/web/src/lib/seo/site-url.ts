@@ -1,4 +1,4 @@
-export const FALLBACK_SITE_URL = "https://helpful-gumdrop-34d290.netlify.app";
+export const FALLBACK_SITE_URL = "https://natalya-milner.netlify.app";
 
 export type SiteUrlEnvironment = {
   [key: string]: string | undefined;

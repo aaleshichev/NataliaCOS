@@ -1,54 +1,44 @@
 # Hosting — Netlify and Railway
 
-Last verified: 2026-07-17 (Asia/Jerusalem)
+Last verified: 2026-07-19 (Asia/Jerusalem)
 
 ## Active production site
 
-| Setting                     | Verified value                               |
-| --------------------------- | -------------------------------------------- |
-| Platform                    | Netlify                                      |
-| HTTPS production URL        | `https://helpful-gumdrop-34d290.netlify.app` |
-| Site name                   | `helpful-gumdrop-34d290`                     |
-| Site ID                     | `9c89b30b-c062-4176-84dd-9f6f2673e5c2`       |
-| Account / team              | `topbnia-prog's team`                        |
-| Account slug                | `topbnia-prog`                               |
-| Canonical repository        | `topbnia-prog/Natalya-Milner`                |
-| Production branch           | `main`                                       |
-| Published deploy            | `6a57bd55f8f98c0009528c3d`                   |
-| Published application SHA   | `a9fdc259d2ab4f5aba85bcc1091db63cc50ee9df`   |
-| Published application level | Stage 1                                      |
+| Setting                     | Verified value                              |
+| --------------------------- | ------------------------------------------- |
+| Platform                    | Netlify                                     |
+| HTTPS production URL        | `https://natalya-milner.netlify.app`        |
+| Site name                   | `natalya-milner`                            |
+| Site ID                     | `9c89b30b-c062-4176-84dd-9f6f2673e5c2`      |
+| Admin URL                   | `https://app.netlify.com/projects/natalya-milner` |
+| Account / team              | `topbnia-prog's team`                       |
+| Account slug                | `topbnia-prog`                              |
+| Canonical repository        | `topbnia-prog/Natalya-Milner`               |
+| Production branch           | `main`                                      |
+| Published deploy            | `6a57bd55f8f98c0009528c3d`                  |
+| Published application SHA   | `a9fdc259d2ab4f5aba85bcc1091db63cc50ee9df`  |
+| Published application level | Stage 1                                     |
 
 The production site is reachable, but it does not contain the local Stage 2
 implementation. It must not be cited as proof of the real-photo/contact work,
 the fifth service or the TEST shop.
 
-## Draft PR and deploy preview
+## Historical preview and next test release
 
 | Setting        | Verified value                                                  |
 | -------------- | --------------------------------------------------------------- |
 | Draft PR       | [#53](https://github.com/topbnia-prog/Natalya-Milner/pull/53)   |
-| Preview URL    | `https://deploy-preview-53--helpful-gumdrop-34d290.netlify.app` |
+| Preview URL    | retired with the old generated site name                        |
 | Preview deploy | `6a5803211cd7da0008683a5b`                                      |
 | Preview commit | `d32fc4ee83e62ae6e0b907f8fc30aab6f37e92a2`                      |
 | Netlify state  | `error`                                                         |
 | HTTP result    | 404                                                             |
 
-The preview is both unavailable and behind the local integration branch. The
-latest push was rejected with HTTP 403 because the GitHub account is
-suspended. A fresh preview cannot be produced until GitHub access is restored.
-
-The current deploy-relevant application target is local commit
-`e7a7a254d5073cf7bf1d517a2363b75b47b0cb25`. It contains the
-local Stage 2 application, the T2.2 quiz boundary, React 19.2.7 and the
-Deploy Preview Functions runtime fix; none has reached the stale preview.
-
-On 2026-07-17 the owner requested a full deployment. Direct Git delivery was
-retried and still returned GitHub HTTP 403 because the account is suspended.
-The official Netlify CLI manual fallback was therefore prepared against only
-site `9c89b30b-c062-4176-84dd-9f6f2673e5c2`. Its production and exact
-deploy-preview builds pass locally, but upload is waiting for the owner to
-approve the short-lived Netlify OAuth ticket. No draft or production deploy was
-created or promoted while authorization remained pending.
+The historical preview is unavailable and is not acceptance evidence. GitHub
+delivery remains blocked until the owner explicitly confirms reinstatement.
+The dedicated Netlify site is authenticated for a manual CLI fallback; the
+next release must first use the isolated `test-shop` alias and be verified
+before any production promotion.
 
 ## Repository build configuration
 
@@ -57,7 +47,7 @@ created or promoted while authorization remained pending.
 | Setting                      | Value                                                                  |
 | ---------------------------- | ---------------------------------------------------------------------- |
 | Base directory               | `apps/web`                                                             |
-| Build command                | `npm run build`                                                        |
+| Build command                | `npm run build -- --webpack`                                            |
 | Publish directory            | `.next`                                                                |
 | Node.js                      | `22`                                                                   |
 | Runtime plugin               | `@netlify/plugin-nextjs`                                               |
@@ -71,9 +61,10 @@ No local `.netlify` linkage or Netlify access token is committed.
 
 ## Netlify environment-variable inventory
 
-Only names are recorded. This list is an application contract, not a claim that
-the names are present in the Netlify dashboard; dashboard variables are not
-observable through the public site API.
+Only names are recorded; values and secrets are never copied into this file.
+The 2026-07-19 Netlify audit confirmed the non-secret and fail-closed names
+listed below on the dedicated site. `SANITY_SERVER_READ_TOKEN` is intentionally
+absent pending explicit owner authorization.
 
 ### Content, canonical URL and indexing
 
@@ -210,24 +201,40 @@ local migration hang is not an open blocker: `docs/reports/T0.4.md` records
 that it was caused by a local port collision and resolved by using host port
 `5433`. Migrations still need ordinary first-deploy verification on Railway.
 
-## Other platforms
+## Sanity Cloud
 
-- Sanity: schema code exists, but no dedicated production project/dataset is
-  confirmed as connected.
-- Vercel: the old placeholder is stale and is not production.
+| Field | Verified value |
+| --- | --- |
+| Organization | `Natalya Milner` (`oQtObHQok`) |
+| Project | `Natalya Milner` (`bvbkguk9`) |
+| Dataset | `production`, private |
+| Studio | `https://natalya-milner.sanity.studio/` |
+| Studio app ID | `l2ijr2zrot2whrvmgercxods` |
+| Website viewer token | absent; private reads fail closed |
+
+Studio schema deployment and HTTP 200 were verified on 2026-07-19. A
+least-privilege viewer token must be created only after the owner explicitly
+authorizes its transfer to the dedicated Netlify site.
+
+## Removed platform
+
+The obsolete Vercel project `natalya-milner-web`
+(`prj_19jbpO9po41WLKmjPc8xJFsVeDf3`) was disconnected from Git and deleted on
+2026-07-19. Its former URL now returns HTTP 404. Do not recreate or relink it.
 
 ## Owner actions
 
-1. Complete Netlify OAuth for the prepared manual release and restore GitHub
-   access for the normal branch/PR deployment path.
-2. Select the Railway plan, then create only the dedicated project and its
+1. Confirm GitHub reinstatement before restoring the normal branch/PR delivery
+   path.
+2. Select the Railway plan, then authorize creation of only the dedicated
+   `natalya-milner-commerce` project and its
    Medusa/Postgres services.
-3. Add the supported Netlify/Railway variable names with approved values; never
-   copy secrets into the repository.
+3. Explicitly authorize creation of a least-privilege Sanity viewer token and
+   its transfer only to Netlify site
+   `9c89b30b-c062-4176-84dd-9f6f2673e5c2`.
 4. Keep production commerce approval disabled until catalog, payment, legal,
    delivery and returns decisions are complete.
-5. Optionally rename the generated Netlify site and connect a dedicated domain
-   later.
+5. Connect a dedicated domain later if desired.
 
 ## Platform references
 

@@ -20,4 +20,5 @@ Environment names and fail-closed feature gates are documented in
 `.env.example` and `docs/reports/HOSTING.md`.
 
 The storefront is hosted on the dedicated Netlify site configured by the
-root `netlify.toml`. The old Vercel project is stale and must not be used.
+root `netlify.toml`. The replaced Vercel project was removed and must not be
+recreated.
