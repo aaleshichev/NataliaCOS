@@ -1,6 +1,9 @@
 [build]
   base = "apps/web"
-  command = "npm run build"
+  # Netlify's Windows Edge bundler cannot currently package the Turbopack
+  # middleware runtime from a workspace path containing spaces. Webpack is a
+  # supported Next.js production bundler and produces an equivalent app bundle.
+  command = "npm run build -- --webpack"
   publish = ".next"
 
 [build.environment]
