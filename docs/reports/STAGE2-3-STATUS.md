@@ -1,6 +1,6 @@
 # STAGE2-3-STATUS — честный снимок локальной ветки
 
-Status: locally stable; live delivery blocked
+Status: locally stable; isolated TEST release accepted; production unchanged
 Date: 2026-07-19
 Branch: `codex/stage3-conversion-foundation`
 Stabilization baseline: `e9880dd` (`Stabilize Stage 2 storefront and deployment`)
@@ -13,14 +13,14 @@ lint и production builds проходят. Найденные недоделк�
 PostCSS lockfile, booking/SEO/smoke coverage, TEST-catalog seed и Windows
 Netlify runtime plugin исправлены.
 
-Это **не означает live-релиз**:
+Это **не означает production-релиз**:
 
 - production Netlify по последнему допустимому live-доказательству всё ещё
   показывает Stage 1;
 - текущая ветка не отправлялась на GitHub;
-- последний manual test-shop preview до остановки вернул HTTP 502;
-- исправление plugin сделано локально после этого preview и ещё не deployed,
-  поэтому live acceptance текущего дерева отсутствует;
+- текущий manual `test-shop` deploy прошёл live acceptance: 42/42 HE/RU
+  feature routes и 20/20 визуальных сценариев;
+- TEST alias не является production и не принимает реальные платежи;
 - Railway, Google Calendar и реальный payment provider не активированы.
 - Dedicated private Sanity Cloud создан и Studio развёрнута; server viewer
   token для website намеренно отсутствует до явного разрешения владельца.
@@ -151,19 +151,19 @@ private reads остаются fail-closed. Real protected content и PII не �
 
 ## Deployment hygiene
 
-- B1: `netlify.toml` содержит docs-only `build.ignore`; live deploy event
-  ещё не проверен.
+- B1: `netlify.toml` содержит docs-only `build.ignore`; обычный live TEST build
+  принят, но отдельный docs-only skip event ещё не проверен.
 - B2: локальная Vercel-конфигурация удалена; внешний проект
   `natalya-milner-web` отключён от Git и удалён.
 - Windows-only Netlify plugin больше не полагается на отсутствующий
   workspace runtime path. Его embedded cache bundle проверяется реальным
   cache miss/set/get с полностью локальным mock transport.
-- Это локальная проверка core runtime. Исправление после HTTP 502 ещё не
-  развёрнуто и не считается live-доказательством.
-- В guarded ISR/prerender metadata path остаются шесть dynamic imports из
-  Next.js. При базовом `NetlifyCacheHandler({})` они не выполняются и не
-  влияют на проверенный cache miss/set/get, но этот optional path требует
-  отдельной live Lambda acceptance после разрешения внешних действий.
+- Исправление после HTTP 502 развёрнуто на изолированный TEST alias. Runtime,
+  Next function и optional dynamic-import path возвращают HTTP 200 на текущем
+  deploy и считаются live TEST-доказательством.
+- Guarded ISR/prerender metadata path с шестью dynamic imports из Next.js
+  принят на текущем live TEST Lambda. Базовый cache miss/set/get дополнительно
+  остаётся покрыт локальным contract test.
 - CI запускает lint, typecheck, booking/SEO/quiz/shop/plugin tests,
   production build и TEST-shop build.
 - `scripts/smoke.mjs` проверяет HE/RU routes, WhatsApp markers,
@@ -211,6 +211,26 @@ console/page errors для HE/RU shop, TEST product, TEST category и HE quiz;
 на всех проверенных routes присутствуют видимый TEST marker и готовый
 WhatsApp control.
 
+### Live TEST alias
+
+- URL: `https://test-shop--natalya-milner.netlify.app`.
+- Immutable URL:
+  `https://6a5cd67c13e70a88cebf2541--natalya-milner.netlify.app`.
+- Deploy ID: `6a5cd67c13e70a88cebf2541`.
+- Source commit: `cb9d76a1001458c1a9d5c31a4eb0eeee2c211086`.
+- 42/42 HE/RU quiz/shop/category/product/cart/checkout routes: HTTP 200,
+  WhatsApp ready.
+- 20/20 desktop/mobile screenshots: correct RTL/LTR, no page or console
+  errors, no horizontal overflow.
+- 4/4 TEST Lighthouse category/product mobile medians: LCP `< 2.5s`,
+  accessibility 100.
+- All catalog, price, checkout and quiz content is visibly TEST-only.
+
+Netlify's public deploy-list endpoint does not expose this manual alias as a
+Git-backed preview, so it cannot independently attest the commit SHA. The
+exact local commit, immutable deploy ID and build log form the traceability
+record.
+
 ### Sanity
 
 - approval fingerprints — 3/3.
@@ -231,7 +251,9 @@ WhatsApp control.
 - Полный `npm audit` не выполнялся: registry metadata требует внешнего
   сетевого разрешения. Уязвимое resolved PostCSS dependency устранено и
   проверено через `npm ls postcss --all`.
-- Live smoke/Lighthouse не перезапускались: новый deployed SHA отсутствует.
+- Live route smoke and visual QA were rerun on the TEST alias. Lighthouse
+  12.8.2 ran three cold mobile processes per TEST category/product route;
+  all four medians pass LCP `< 2.5s` and accessibility is 100.
 - Railway/Postgres migration/seed integration не запускался: dedicated
   project/database отсутствуют.
 
@@ -244,11 +266,16 @@ WhatsApp control.
 - published app SHA:
   `a9fdc259d2ab4f5aba85bcc1091db63cc50ee9df`;
 - уровень: Stage 1;
-- последний manual test-shop preview до остановки вернул HTTP 502;
-  последующий локальный plugin fix не deployed и не доказывает live-готовность.
+- TEST review:
+  `https://test-shop--natalya-milner.netlify.app`;
+- TEST deploy/source:
+  `6a5cd67c13e70a88cebf2541` /
+  `cb9d76a1001458c1a9d5c31a4eb0eeee2c211086`;
+- TEST live acceptance: 42/42 route smoke and 20/20 visual QA pass.
 
-`docs/reports/smoke.md` — исторический failed/non-acceptance отчёт, а не
-доказательство текущего локального дерева.
+`docs/reports/smoke.md` честно разделяет устаревший production и принятый
+TEST preview. TEST Lighthouse прошёл; production Lighthouse явно заблокирован
+устаревшими Stage 1 routes/markers и не выдаётся за измеренный.
 
 ## Действия владельца / блокеры
 
@@ -263,7 +290,11 @@ WhatsApp control.
 ## Следующий порядок
 
 1. Получить owner confirmation по GitHub и внешним сервисам.
-2. Проверить свежий `test-shop` Netlify deploy, затем закрыть live-половины
-   B1/B9 и Railway B3 в указанном порядке.
-3. Записать fresh deployed smoke/Lighthouse evidence.
-4. После локально завершённых P2 и внешних P1 продолжить оставшиеся T2.x.
+2. Получить Railway plan confirmation и только затем создать dedicated
+   Medusa/Postgres project.
+3. После восстановления GitHub проверить отдельный docs-only Netlify skip
+   event; TEST Lighthouse medians уже закрыты.
+4. После просмотра TEST alias отдельно решить, продвигать ли новый storefront
+   в production. Реальный магазин остаётся закрыт до catalog/payment/policy
+   approval.
+5. После локально завершённых P2 и внешних P1 продолжить оставшиеся T2.x.

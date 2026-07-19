@@ -23,22 +23,31 @@ The production site is reachable, but it does not contain the local Stage 2
 implementation. It must not be cited as proof of the real-photo/contact work,
 the fifth service or the TEST shop.
 
-## Historical preview and next test release
+## Isolated TEST release
 
-| Setting        | Verified value                                                  |
-| -------------- | --------------------------------------------------------------- |
-| Draft PR       | [#53](https://github.com/topbnia-prog/Natalya-Milner/pull/53)   |
-| Preview URL    | retired with the old generated site name                        |
-| Preview deploy | `6a5803211cd7da0008683a5b`                                      |
-| Preview commit | `d32fc4ee83e62ae6e0b907f8fc30aab6f37e92a2`                      |
-| Netlify state  | `error`                                                         |
-| HTTP result    | 404                                                             |
+| Setting | Verified value |
+| --- | --- |
+| Review alias | `https://test-shop--natalya-milner.netlify.app` |
+| Immutable URL | `https://6a5cd67c13e70a88cebf2541--natalya-milner.netlify.app` |
+| Deploy ID | `6a5cd67c13e70a88cebf2541` |
+| Build log | `https://app.netlify.com/projects/natalya-milner/deploys/6a5cd67c13e70a88cebf2541` |
+| Source commit | `cb9d76a1001458c1a9d5c31a4eb0eeee2c211086` |
+| Build context | `deploy-preview` |
+| HTTP result | 42/42 HE/RU TEST feature routes pass |
+| Visual QA | 20/20 live captures pass |
+| Lighthouse mobile | 4/4 TEST category/product medians pass LCP < 2.5 s; accessibility 100 |
 
-The historical preview is unavailable and is not acceptance evidence. GitHub
-delivery remains blocked until the owner explicitly confirms reinstatement.
-The dedicated Netlify site is authenticated for a manual CLI fallback; the
-next release must first use the isolated `test-shop` alias and be verified
-before any production promotion.
+This TEST release exposes the deterministic catalog, quiz and mock checkout
+for review. Every product and price is explicitly marked TEST. It is not a
+production sales release and must not receive real customer orders.
+
+The public Netlify deploy-list endpoint does not expose a manual alias as a
+Git-backed deploy preview. The source identity above is therefore supported by
+the exact local committed tree, build log, immutable deploy ID and deploy
+message; it is not independently attested by that public endpoint.
+
+GitHub delivery remains blocked until the owner explicitly confirms
+reinstatement. Production promotion remains a separate owner decision.
 
 ## Repository build configuration
 
@@ -59,12 +68,52 @@ before any production promotion.
 
 No local `.netlify` linkage or Netlify access token is committed.
 
+### Windows manual deployment rule
+
+The repository path contains a space. On this workstation the Netlify Edge
+bundler succeeds through the existing same-directory `N:\` alias
+(`N:\` maps to `D:\Natalya Milner`) and fails when it receives the spaced path
+directly. This alias does not copy project files outside the repository.
+
+For a full atomic deployment:
+
+1. enter the repository through `N:\`;
+2. run the ordinary full Netlify deploy/build flow;
+3. do **not** pass `--skip-functions-cache`;
+4. require the deploy output to state `Deploying functions from cache`;
+5. verify both the alias and immutable deploy URL before promotion.
+
+On Windows, `--skip-functions-cache` caused Netlify CLI to repackage the
+function outside the correct build manifest and omit the Next runtime,
+producing HTTP 502 with a missing
+`next/dist/server/lib/start-server.js`. The accepted deploy above uploaded the
+function from the build cache and returns HTTP 200.
+
 ## Netlify environment-variable inventory
 
 Only names are recorded; values and secrets are never copied into this file.
-The 2026-07-19 Netlify audit confirmed the non-secret and fail-closed names
-listed below on the dedicated site. `SANITY_SERVER_READ_TOKEN` is intentionally
-absent pending explicit owner authorization.
+The 2026-07-19 Netlify audit confirmed these variables on the dedicated site:
+
+- `NATALYA_SITE_URL`
+- `NATALYA_ALLOW_INDEXING`
+- `BOOKING_PROVIDER`
+- `NATALYA_COMMERCE_LIVE_APPROVED`
+- `NATALYA_QUIZ_LIVE_APPROVED`
+- `NEXT_PUBLIC_SANITY_PROJECT_ID`
+- `NEXT_PUBLIC_SANITY_DATASET`
+- `NEXT_PUBLIC_SANITY_API_VERSION`
+- `SANITY_SERVER_PROJECT_ID`
+- `SANITY_SERVER_DATASET`
+- `SANITY_SERVER_API_VERSION`
+- `NODE_VERSION`
+
+Their recorded state remains safe and fail-closed: indexing and both live
+approval gates are disabled, while booking uses the mock provider. Exact
+values are intentionally not duplicated in this report.
+
+The remaining names below document the complete deployment contract; they are
+not all currently set. `SANITY_SERVER_READ_TOKEN` is intentionally absent
+pending explicit owner authorization.
 
 ### Content, canonical URL and indexing
 

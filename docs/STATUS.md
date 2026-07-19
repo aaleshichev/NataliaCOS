@@ -5,14 +5,17 @@ Last verified: 2026-07-19 (Asia/Jerusalem)
 ## Current outcome
 
 `codex/stage3-conversion-foundation` is locally stable after the Stage 2/3
-architecture pass. The code in the current report commit passes the required
-web, Sanity and commerce checks. Local Stage 2 plus Stage 3 T2.1/T2.2 are
-implemented; remaining T2.x work is sequenced after P1/P2.
+architecture pass. The code in commit
+`cb9d76a1001458c1a9d5c31a4eb0eeee2c211086` passes the required web, Sanity
+and commerce checks and is deployed to an isolated Netlify TEST alias for
+review. Local Stage 2 plus Stage 3 T2.1/T2.2 are implemented; remaining T2.x
+work is sequenced after P1/P2.
 
-This is not a live release. Production Netlify still serves the older Stage 1
-application according to the last valid deployment evidence. No GitHub API,
-fetch, push, PR or issue action was performed because the owner's account is
-still treated as suspended.
+This is not a production release. Production Netlify still serves the older
+Stage 1 application. The current TEST build is live only at
+`https://test-shop--natalya-milner.netlify.app` and cannot accept real
+payments. No GitHub API, fetch, push, PR or issue action was performed because
+the owner's account is still treated as suspended.
 
 ## Local verification
 
@@ -24,9 +27,12 @@ still treated as suspended.
 | SEO contracts | 8/8 pass |
 | Quiz contracts | 22/22 pass |
 | Shop contracts | 35/35 pass |
-| Netlify runtime plugin | local contract pass, including cache miss/set/get; post-502 fix not deployed |
+| Netlify runtime plugin | contract pass plus live Lambda acceptance; the repaired TEST deploy returns HTTP 200 |
 | Web production + deploy-preview Webpack builds | pass; 47 routes generated |
 | Local rendered HE/RU mobile | pass; RTL/LTR, WhatsApp, cookie geometry, localized 404, TEST preview routes |
+| Live TEST route smoke | 42/42 HE/RU quiz and shop routes pass with WhatsApp ready |
+| Live TEST visual QA | 20/20 captures pass; HTTP 200, correct RTL/LTR, no console/page errors or horizontal overflow |
+| Live TEST Lighthouse mobile | 4/4 category/product medians pass LCP < 2.5 s; accessibility 100 |
 | Sanity approvals | 3/3 pass |
 | Sanity typecheck/build | pass |
 | Commerce unit tests | 2 suites, 12/12 pass |
@@ -46,10 +52,13 @@ resolves both Next and Tailwind to 8.5.19.
 | Production URL | `https://natalya-milner.netlify.app` |
 | Netlify site ID | `9c89b30b-c062-4176-84dd-9f6f2673e5c2` |
 | Last published app SHA | `a9fdc259d2ab4f5aba85bcc1091db63cc50ee9df` |
-| Production content | Stage 1; current branch is not deployed |
+| Production content | Stage 1; current branch is not deployed to production |
 | Current local branch | `codex/stage3-conversion-foundation` |
 | GitHub delivery | blocked until explicit owner confirmation |
-| Deploy preview | previous preview evidence is obsolete; a fresh `test-shop` upload of the current committed tree is pending |
+| TEST preview URL | `https://test-shop--natalya-milner.netlify.app` |
+| Immutable TEST URL | `https://6a5cd67c13e70a88cebf2541--natalya-milner.netlify.app` |
+| TEST deploy / source | `6a5cd67c13e70a88cebf2541` / `cb9d76a1001458c1a9d5c31a4eb0eeee2c211086` |
+| TEST mode | deploy-preview; TEST catalog, mock checkout and TEST quiz only |
 | Railway | no project/service/database/domain |
 | Sanity Cloud | dedicated project `bvbkguk9`, private `production` dataset, Studio deployed; website read token deliberately absent |
 | Sanity Studio | `https://natalya-milner.sanity.studio/` |
@@ -57,8 +66,9 @@ resolves both Next and Tailwind to 8.5.19.
 | Google Calendar | mock only; credentials absent |
 | Payment | mock only; real provider not selected |
 
-`docs/reports/smoke.md` remains historical failed/non-acceptance evidence and
-was not refreshed because there is no new deployed SHA.
+`docs/reports/smoke.md` now records both states without conflating them:
+production is healthy but stale, while the isolated TEST build passes all 42
+preview feature routes and all four mobile Lighthouse median gates.
 
 Project-specific caches, temporary files, and optional CLI toolchains are now
 contained in ignored `D:\Natalya Milner\.local`. The protected shared Netlify
@@ -88,7 +98,7 @@ modified.
 
 | Bug | Status |
 |---|---|
-| B1 | local implementation done; live Netlify skip event pending |
+| B1 | local implementation done; normal live build accepted, but a real docs-only skip event is still pending |
 | B2 | done; external Vercel project and Git integration removed |
 | B3 | blocked on dedicated Railway project/Postgres |
 | B4 | done; existing Netlify site renamed to `natalya-milner` |
@@ -96,7 +106,7 @@ modified.
 | B6 | local rendered mobile verification done |
 | B7 | local metadata tests + rendered verification done |
 | B8 | local rendered HE/RU 404 verification done |
-| B9 | script implementation done; live smoke/Lighthouse pending deploy |
+| B9 | live TEST route smoke passes 42/42; 4/4 TEST Lighthouse medians pass; production remains stale |
 | B10 | local booking edge regression coverage done |
 | B11 | env examples audited and completed |
 | B12–B14 | owner content/assets dependent |
@@ -104,11 +114,18 @@ modified.
 ## Broken or degraded
 
 - Production is healthy but stale relative to the current branch.
-- The old failed preview is not acceptance evidence. A fresh isolated
-  `test-shop` deploy of the current committed tree still needs live QA.
-- The portable Netlify runtime passes base cache miss/set/get locally. Its
-  guarded ISR/prerender metadata path still uses six dynamic Next imports and
-  remains pending live Lambda acceptance.
+- The isolated TEST shop is healthy, but it is intentionally not production:
+  its catalog, prices and checkout are TEST-only and payment is mock.
+- The public Netlify deploy-list endpoint does not expose this manual alias as
+  a Git-backed deploy preview. Commit identity is therefore tied to the exact
+  local build/deploy record and immutable deploy ID, not independently
+  attested by that public endpoint.
+- The portable Netlify runtime and guarded dynamic-import path have live
+  Lambda acceptance on the current TEST deploy. The separate B1 docs-only
+  build-skip event is still untested.
+- TEST Lighthouse mobile medians pass LCP < 2.5 s in both locales. Production
+  Lighthouse remains blocked until the current routes/markers are actually
+  promoted.
 - Railway migration/seed/runtime UAT cannot run before plan/project/database.
 - Real commerce, gift-card lifecycle and Google Calendar remain deliberately
   fail-closed. The private Sanity project exists, but website reads remain
@@ -129,7 +146,9 @@ modified.
 ## Evidence
 
 - `docs/reports/STAGE2-3-STATUS.md`
+- `docs/reports/SERVICES-2026-07-19.md`
 - `docs/reports/DOCS-REVIEW.md`
 - `docs/reports/RAILWAY-MEDUSA-AUDIT-2026-07-19.md`
 - `docs/reports/B1.md` through `docs/reports/B11.md`
-- historical live evidence: `docs/reports/smoke.md`
+- `docs/reports/smoke.md`
+- `docs/reports/screenshots/2026-07-19/index.md`
