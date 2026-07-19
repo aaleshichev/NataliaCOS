@@ -1,5 +1,8 @@
 [build]
   base = "apps/web"
+  # Exit 0 only when neither the storefront nor this deployment config changed,
+  # so documentation-only commits are recorded as intentionally skipped.
+  ignore = "if [ \"$CACHED_COMMIT_REF\" = \"$COMMIT_REF\" ]; then exit 1; else git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../../netlify.toml; fi"
   # Netlify's Windows Edge bundler cannot currently package the Turbopack
   # middleware runtime from a workspace path containing spaces. Webpack is a
   # supported Next.js production bundler and produces an equivalent app bundle.
@@ -19,3 +22,9 @@
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
+
+# Manual Windows deploys currently bundle the Next runtime under the Lambda
+# entry module. The local plugin corrects the generated runtime root before
+# Functions packaging and is a no-op on Netlify's Linux build image.
+[[plugins]]
+  package = "./plugins/netlify-runtime-path-fix"

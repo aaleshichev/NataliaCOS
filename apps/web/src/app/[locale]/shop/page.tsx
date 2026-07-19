@@ -20,7 +20,13 @@ export async function generateMetadata({ params }: ShopPageProps): Promise<Metad
   const adapter = getCommerceStoreAdapter();
   if (!adapter) {
     const copy = getCommerceCopy(locale);
-    return commercePageMetadata({ adapter, description: copy.homeIntro, title: copy.homeTitle });
+    return commercePageMetadata({
+      adapter,
+      description: copy.homeIntro,
+      locale,
+      path: "/shop",
+      title: copy.homeTitle,
+    });
   }
   try {
     const catalog = await adapter.getCatalog(locale);
@@ -28,6 +34,8 @@ export async function generateMetadata({ params }: ShopPageProps): Promise<Metad
     return commercePageMetadata({
       adapter,
       description: copy.homeIntro,
+      locale,
+      path: "/shop",
       testCatalog: catalog.testCatalog,
       title: copy.homeTitle,
     });
@@ -36,6 +44,8 @@ export async function generateMetadata({ params }: ShopPageProps): Promise<Metad
     return commercePageMetadata({
       adapter,
       description: copy.homeIntro,
+      locale,
+      path: "/shop",
       testCatalog: true,
       title: copy.homeTitle,
     });
@@ -132,7 +142,7 @@ export default async function ShopPage({ params }: ShopPageProps) {
                         href={`/${locale}/shop/category/${category.axis}/${category.slug}`}
                       >
                         <span>{category.title[locale]}</span>
-                        <span aria-hidden="true">→</span>
+                        <span aria-hidden="true">{locale === "he" ? "←" : "→"}</span>
                       </Link>
                     </li>
                   ))}

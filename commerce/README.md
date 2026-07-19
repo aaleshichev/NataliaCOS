@@ -14,6 +14,36 @@ Self-hosted Medusa v2 backend and Admin. It runs as its own process from
 4. Run migrations with `npm run db:migrate`.
 5. Start the backend and Admin with `npm run dev`.
 
+## Explicit TEST catalog seed
+
+After migrations, seed the six deterministic TEST fixtures with:
+
+```bash
+npm run backend:seed:test-catalog
+```
+
+The command creates or reuses an Israel/ILS region, a dedicated TEST sales
+channel and publishable key, TEST stock and manual delivery configuration,
+the canonical brand/concern/collection categories, six products with ILS
+variants, and deterministic inventory. Every product and category remains
+marked TEST-only. The seed is idempotent: re-running it does not duplicate
+records and restores the configured test stock quantities.
+
+The script fails closed unless the positional `test-catalog` token is present (the package command
+supplies it) or `NATALYA_ENABLE_TEST_CATALOG=true` is explicitly set. Under
+`NODE_ENV=production`, it additionally requires the one-off
+`allow-production-test-catalog` positional token:
+
+```bash
+npm run seed:test-catalog --workspace=@natalya-milner/commerce-backend -- allow-production-test-catalog
+```
+
+That second production decision is deliberately a command-line flag, not a
+persistent Railway variable. The TEST seed does not enable a real payment
+processor or approve real sales. A deployed Railway container must run the
+compiled standalone seed over `railway ssh`; use the exact command in
+[`RAILWAY.md`](./RAILWAY.md), not the source-workspace command above.
+
 The development PostgreSQL service is exposed on host port `5433` by default.
 This avoids silently connecting to a separately installed PostgreSQL instance
 that commonly occupies the standard host port `5432`; the container still uses

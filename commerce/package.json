@@ -14,7 +14,8 @@
     "db:up": "docker compose --env-file .env.local up -d postgres",
     "db:down": "docker compose --env-file .env.local down",
     "db:migrate": "npm run db:migrate --workspace=@natalya-milner/commerce-backend",
-    "backend:seed": "turbo seed --filter=@natalya-milner/commerce-backend"
+    "backend:seed": "npm run backend:seed:test-catalog",
+    "backend:seed:test-catalog": "npm run seed:test-catalog --workspace=@natalya-milner/commerce-backend"
   },
   "devDependencies": {
     "@medusajs/eslint-plugin": "2.16.0",

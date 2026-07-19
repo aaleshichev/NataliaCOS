@@ -35,6 +35,8 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   return commercePageMetadata({
     adapter,
     description: category.intro[locale],
+    locale,
+    path: `/shop/category/${axis}/${encodeURIComponent(slug)}`,
     testCatalog: catalog.testCatalog,
     title: category.title[locale],
   });

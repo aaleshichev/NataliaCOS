@@ -18,3 +18,16 @@
 # in apps/web/public/photos may be published.
 assets/photos/consultation-fractora-brochure.png
 assets/photos/easy-clinic-photo-01.jpg
+
+# Local Netlify folder
+.netlify
+
+# Local agent/workspace state and generated task caches
+/.turbo/
+/.claude/
+/.worktrees/
+
+# Owner-provided research drafts are preserved locally. docs/CONTENT.md remains
+# the publication source of truth; do not delete or publish these drafts.
+/Natalya Milner - Extracted Content & Links.md
+/Natalya Milner Clinic - Confirmed Information for Website.md

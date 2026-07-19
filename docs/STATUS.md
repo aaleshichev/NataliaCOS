@@ -1,6 +1,6 @@
 # Project status
 
-Last verified: 2026-07-17 (Asia/Jerusalem)
+Last verified: 2026-07-19 (Asia/Jerusalem)
 
 ## Current outcome
 
@@ -8,20 +8,19 @@ The dedicated Netlify production site is online at
 `https://helpful-gumdrop-34d290.netlify.app`, but it still serves the **Stage 1
 application**, not the Stage 2 implementation.
 
-Stage 2 remains implemented locally, and the current working branch is
-`codex/stage3-conversion-foundation`. The current deploy-relevant application
-target is commit `e7a7a254d5073cf7bf1d517a2363b75b47b0cb25`; it includes
-the local Stage 2 storefront, the T2.2 TEST quiz boundary, React 19.2.7 and a
-compiled exact-context marker that keeps dynamic TEST shop routes available
-inside Deploy Preview Functions without weakening production. This target has
-not reached GitHub or Netlify. Live acceptance is therefore blocked even where
-the local implementation and automated checks are complete.
+Stage 2 remains implemented locally on
+`codex/stage3-conversion-foundation`. The committed HEAD at the start of the
+current stabilization pass is `063798e1872f7360dd5fc59d6c5e6e6c2a032380`.
+The working tree is not clean: it contains the owner-supplied documentation
+update, local Netlify packaging/ignore changes, and the guarded Railway/Medusa
+TEST-catalog seed layer. These uncommitted changes are not represented by any
+deployed SHA and must not be reported as live.
 
 Stage 3 T2.1 is complete locally at
 `2a5c54e6bb2c0a88cd0e73cd9b3132b3afeb6667`; T2.2 is complete locally at
-`0f9355508f8e6c3baa0259a1a8ac92bf398ab955`. T2.3 mock-only
-lead-magnet/provider boundaries are now the next ticket. No Stage 3 route is
-deployed, so live screenshots and smoke evidence are intentionally unchanged.
+`0f9355508f8e6c3baa0259a1a8ac92bf398ab955`. Per `NEXT_TASK.md`, remaining
+T2.x work is paused until this branch is clean and stable and the P1/P2 bug
+sequence is complete. No Stage 3 route is deployed.
 
 ## Deployment checkpoint
 
@@ -70,8 +69,10 @@ See `docs/reports/STAGE1-SUMMARY.md` for the ticket-level Stage 1 record.
 | #51 / T3.5     | Implemented locally: TEST Longevity bundle with computed component anchoring; preview proof blocked                                                  |
 | #52 / T3.6     | Mock UI/flow implemented locally; real issuance/redemption remains intentionally blocked pending a separate Medusa v2 OSS module and owner decisions |
 
-All nine issues remain open. They must not be reported as live-complete until
-the current branch can be pushed and fresh production/preview evidence exists.
+All nine issues were last known open before GitHub access was suspended. That
+state cannot be refreshed without violating the current GitHub stop. They must
+not be reported as live-complete until the current branch can be pushed and
+fresh production/preview evidence exists.
 
 ## Stage 3 — Conversion Foundation
 
@@ -84,54 +85,32 @@ the current branch can be pushed and fresh production/preview evidence exists.
 
 ## Local verification checkpoint
 
-- Web lint, TypeScript, 33 shop tests, 12 booking tests and 8 SEO tests pass.
-- Clean Medusa dependency installation and the complete backend + Admin/Vite
-  build pass from the committed lock; the generated Admin index and standalone
-  server output were verified.
-- Both production-context builds pass: commerce-disabled production remains
-  fail-closed, while the exact `CONTEXT=deploy-preview` pair enables only the
-  visibly marked TEST catalog.
-- Local Playwright against the production preview build passes HE/RTL and
-  RU/LTR category/product routes at 390 px and desktop, with no horizontal
-  overflow, broken images, console errors or page errors.
-- The responsive product CTA keeps one stateful instance, remains fixed on
-  mobile without covering WhatsApp, cookie settings or footer links, and keeps
-  quantity when crossing to desktop.
-- Normal mock checkout ends in a `TEST-*` thank-you and clears the cart. Gift
-  personalization stays volatile: client navigation can complete the TEST
-  flow, while reload removes PII and fails closed before checkout.
-- T2.1 Sanity approval tests pass (3/3), including canonical fingerprinting,
-  changed-copy detection, consent-record binding and PDF-byte binding.
-- T2.2 quiz tests pass (22/22): scoring/tie behavior, incomplete and unknown
-  answers, missing/stale/cross-type targets, approval fingerprints,
-  production/branch TEST rejection and no persistence/PII leakage.
-- Exact preview and production builds pass. The preview build serves the TEST
-  quiz at runtime without Netlify build variables being present in Functions;
-  the production build returns HTTP 503/no-store even when the runtime TEST
-  flag is deliberately set `true`, while `/he` remains HTTP 200.
-- React and React DOM are pinned to 19.2.7 before public release. A clean
-  install, lint, typecheck, 33 shop tests, 22 quiz tests, 12 booking tests and
-  8 SEO tests pass from the release worktree.
-- The exact preview build serves HE/RU shop, category, product, cart, checkout,
-  gift-card and quiz routes with HTTP 200 after all runtime TEST variables are
-  removed. The adversarial production build keeps category/product routes at
-  HTTP 404 and the quiz at HTTP 503 while the bilingual site, contacts, fifth
-  service and noncommercial shop landing remain HTTP 200.
-- T2.2 browser QA passes HE/RTL and RU/LTR at both 390 px and desktop with no
-  horizontal overflow, console/page errors or contact controls. Native radio
-  keyboard behavior, mobile Back → Next Tab order, skip-link focus, safe CTA
-  and missing-target alert were verified.
-- Final Sanity strict TypeScript and production Studio build pass. Final web
-  typecheck and lint also pass.
-- Two final independent P0/P1 audits passed after fixing mutable service
-  targets, stale approvals, consent fingerprinting, anonymous case identifiers
-  and service slug uniqueness.
+Fresh checks against the combined working tree on 2026-07-19 produced:
 
-These are local implementation checks only. The live Netlify preview and
-Lighthouse acceptance gates remain blocked as recorded below.
+- web lint and typecheck: pass;
+- web tests: 12 booking, 8 SEO, 34 shop, and 22 quiz tests pass;
+- web production build: pass;
+- Sanity: 3 approval tests, strict typecheck, and production Studio build pass;
+- commerce TEST-catalog guard: 4 tests pass;
+- commerce TypeScript and lint: pass;
+- Medusa backend compilation: pass;
+- complete Medusa backend + Admin production build: **not complete** — the
+  Admin build process exhausted available memory.
+
+The earlier committed checkpoints retain their recorded browser and
+fail-closed verification in the ticket reports. The current working tree is
+not stable until the full commerce/Admin build either passes in a controlled
+environment or the resource failure is isolated and documented without
+weakening the build. These are local checks only; live preview and Lighthouse
+acceptance remain blocked.
 
 ## Broken or degraded
 
+- The current branch has an uncommitted working tree. No current-tree SHA exists
+  for deployment or review.
+- The fresh commerce backend compile, guard tests, TypeScript and lint pass, but
+  the full Admin production build exhausted available memory. This prevents a
+  fully green stabilization claim.
 - The production application is healthy as a Stage 1 baseline, but it is
   functionally stale relative to the local Stage 2 work.
 - Draft PR #53's Netlify preview is in `error` state and returns HTTP 404, so
@@ -153,6 +132,9 @@ using Railway.`
 - Stage 3 T2.1/T2.2 are not deployed. Production remains on Stage 1, and the
   TEST quiz is absent there; real quiz content remains blocked pending
   Natalya's approval and the dedicated private Sanity dataset.
+- The local Vercel deployment file has been removed. Disconnecting the stale
+  external Vercel Git integration/project still requires the owner and remains
+  the external half of B2.
 
 ## Owner actions
 
@@ -188,6 +170,7 @@ using Railway.`
 - `docs/CONVERSION.md`
 - `docs/reports/T2.1.md`
 - `docs/reports/T2.2.md`
+- `docs/reports/STAGE2-3-STATUS.md`
 
 The current smoke report and 2026-07-16 screenshots must be treated as failed
 or partial evidence while the Stage 2 preview returns 404 and production still

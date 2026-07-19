@@ -6,9 +6,12 @@ Personal-brand website + online shop for Natalya Milner, a paramedical
 cosmetologist (Haifa, Israel). This is a **new, standalone project** — no
 code or history from any other repository is carried over here.
 
-Full brand book / brief lives at `docs/BRIEF.md`. Architecture decisions are
-in `docs/ARCHITECTURE.md`. The implementation backlog (sized for handoff to
-Codex, one ticket per task) is in `docs/TASKS.md`.
+**Start every session by reading `AGENTS.md` (hard GitHub-conduct rules —
+a violation once got the owner's account suspended) and
+`docs/PROJECT-MAP.md` (the project handbook: where everything lives and
+which document governs what).** Full brand book / brief lives at
+`docs/BRIEF.md`. Architecture decisions are in `docs/ARCHITECTURE.md`.
+The implementation backlog is in `docs/TASKS.md`.
 
 ## Stack
 

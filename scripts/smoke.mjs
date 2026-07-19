@@ -23,11 +23,14 @@ const locales = ["he", "ru"];
 const lighthouseVersion = "12.8.2";
 const lighthouseRunCount = 3;
 const lighthouseLcpThresholdMs = 2_500;
-const productionLighthouseRoutes = ["/he", "/he/services/laser-hair-removal"];
-const previewLighthouseRoutes = [
-  "/he/shop/category/brand/mesoestetic",
-  "/he/shop/products/test-meso-protocol-serum",
-];
+const productionLighthouseRoutes = locales.flatMap((locale) => [
+  `/${locale}`,
+  `/${locale}/services/laser-hair-removal`,
+]);
+const previewLighthouseRoutes = locales.flatMap((locale) => [
+  `/${locale}/shop/category/brand/mesoestetic`,
+  `/${locale}/shop/products/test-meso-protocol-serum`,
+]);
 const previewCategoryPaths = [
   "/shop/category/brand/mesoestetic",
   "/shop/category/brand/korean-cosmetics",
@@ -263,18 +266,54 @@ async function checkRootRedirect(siteUrl) {
   }
 }
 
-async function checkRoute(siteUrl, route) {
+async function checkRoute(siteUrl, route, { requireWhatsAppReady = false } = {}) {
   const startedAt = performance.now();
 
   try {
     const response = await fetchWithTimeout(new URL(route, siteUrl), {
       headers: { "user-agent": "Natalya-Milner-live-smoke/1.0" },
     });
+    const html = requireWhatsAppReady ? await response.text() : "";
+    const whatsappReady =
+      requireWhatsAppReady && html.includes('data-whatsapp-state="ready"');
 
     return {
       elapsedMs: Math.round(performance.now() - startedAt),
       finalUrl: response.url,
-      ok: response.status >= 200 && response.status < 400,
+      ok: response.status >= 200 && response.status < 400 && (!requireWhatsAppReady || whatsappReady),
+      route,
+      status: response.status,
+      ...(requireWhatsAppReady ? { whatsappReady } : {}),
+    };
+  } catch (error) {
+    return {
+      elapsedMs: Math.round(performance.now() - startedAt),
+      error: error instanceof Error ? error.message : String(error),
+      ok: false,
+      route,
+      status: 0,
+    };
+  }
+}
+
+async function checkLocalizedNotFound(siteUrl, locale) {
+  const route = `/${locale}/__smoke-not-found__`;
+  const startedAt = performance.now();
+
+  try {
+    const response = await fetchWithTimeout(new URL(route, siteUrl), {
+      headers: { "user-agent": "Natalya-Milner-live-smoke/1.0" },
+    });
+    const html = await response.text();
+    const fromNatalyaNotFound = html.includes(
+      'data-from-natalya-placement="notFound"',
+    );
+
+    return {
+      elapsedMs: Math.round(performance.now() - startedAt),
+      finalUrl: response.url,
+      fromNatalyaNotFound,
+      ok: response.status === 404 && fromNatalyaNotFound,
       route,
       status: response.status,
     };
@@ -282,6 +321,7 @@ async function checkRoute(siteUrl, route) {
     return {
       elapsedMs: Math.round(performance.now() - startedAt),
       error: error instanceof Error ? error.message : String(error),
+      fromNatalyaNotFound: false,
       ok: false,
       route,
       status: 0,
@@ -845,11 +885,21 @@ function powershellArgument(value) {
 function renderRouteRows(routes, baseUrl) {
   return routes.map((route) => {
     const expectedPath = new URL(route.route, baseUrl).pathname;
-    const details = route.isRootRedirect
+    const navigationDetails = route.isRootRedirect
       ? `redirect to ${cell(route.location)}; target HTTP ${cell(route.targetStatus)}`
       : route.finalUrl && new URL(route.finalUrl).pathname !== expectedPath
         ? `followed to ${cell(route.finalUrl)}`
         : "—";
+    const assertions = [
+      route.whatsappReady === true ? "WhatsApp ready" : undefined,
+      route.whatsappReady === false ? "WhatsApp marker missing" : undefined,
+      route.fromNatalyaNotFound === true ? "localized FromNatalya 404 ready" : undefined,
+      route.fromNatalyaNotFound === false ? "localized FromNatalya 404 missing" : undefined,
+    ].filter(Boolean);
+    const details =
+      assertions.length > 0
+        ? `${navigationDetails === "—" ? "" : `${navigationDetails}; `}${assertions.join("; ")}`
+        : navigationDetails;
 
     return `| \`${cell(route.route)}\` | ${cell(route.status || "error")} | ${cell(`${route.elapsedMs} ms`)} | ${route.ok ? "pass" : `FAIL${route.error ? ` — ${cell(route.error)}` : ""}`} | ${details} |`;
   });
@@ -1102,24 +1152,25 @@ async function main() {
   const stageTargetCommit = options.previewUrl
     ? expectedPreviewCommit
     : expectedCommit;
-  const [rootRedirect, localizedRoutes, previewRoutes, deployment] =
+  const [rootRedirect, localizedRoutes, localizedNotFoundRoutes, previewRoutes, deployment] =
     await Promise.all([
       checkRootRedirect(options.siteUrl),
       Promise.all(
         localizedPublicRoutes().map((route) =>
-          checkRoute(options.siteUrl, route),
+          checkRoute(options.siteUrl, route, { requireWhatsAppReady: true }),
         ),
       ),
+      Promise.all(locales.map((locale) => checkLocalizedNotFound(options.siteUrl, locale))),
       options.previewUrl
         ? Promise.all(
             localizedPreviewRoutes().map((route) =>
-              checkRoute(options.previewUrl, route),
+              checkRoute(options.previewUrl, route, { requireWhatsAppReady: true }),
             ),
           )
         : Promise.resolve([]),
       readNetlifyDeployment(options.siteId, options.previewUrl),
     ]);
-  const routeResults = [rootRedirect, ...localizedRoutes];
+  const routeResults = [rootRedirect, ...localizedRoutes, ...localizedNotFoundRoutes];
   const deployRelevantComparison = compareDeployRelevantContent(
     deployment.published.commitRef,
     expectedCommit.sha,

@@ -1,0 +1,6 @@
+{
+  "name": "netlify-runtime-path-fix",
+  "private": true,
+  "type": "module",
+  "main": "index.mjs"
+}

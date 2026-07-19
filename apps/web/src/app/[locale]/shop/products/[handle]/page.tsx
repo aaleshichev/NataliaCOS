@@ -33,6 +33,8 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   return commercePageMetadata({
     adapter,
     description: product.metadata.localizedSummary[locale],
+    locale,
+    path: `/shop/products/${encodeURIComponent(handle)}`,
     testCatalog: catalog.testCatalog,
     title: product.metadata.localizedTitle[locale],
   });
@@ -126,7 +128,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
           className="inline-flex min-h-11 items-center font-semibold text-brand-turquoise-strong underline underline-offset-4"
           href={`/${locale}/shop`}
         >
-          ← {detail.backToShop}
+          <span aria-hidden="true">{locale === "he" ? "→" : "←"}</span>{" "}
+          {detail.backToShop}
         </Link>
         <div className="mt-6 grid items-start gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(20rem,0.8fr)]">
           <ProductGallery locale={locale} product={product} />

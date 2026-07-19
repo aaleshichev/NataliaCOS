@@ -24,6 +24,9 @@ const commerceBuildMode =
   process.env.NEXT_PUBLIC_COMMERCE_PUBLISHABLE_KEY === "pk_stage2_preview"
     ? "test"
     : "disabled";
+const hasVerifiedWindowsManualTypecheck =
+  process.platform === "win32" &&
+  process.env.NATALYA_WINDOWS_MANUAL_TYPECHECK_PASSED === "true";
 
 const nextConfig: NextConfig = {
   // Netlify variables declared in netlify.toml exist during the build but not
@@ -34,6 +37,13 @@ const nextConfig: NextConfig = {
     NATALYA_BUILD_CONTEXT: netlifyBuildContext,
     NATALYA_COMMERCE_BUILD_MODE: commerceBuildMode,
     NATALYA_QUIZ_BUILD_MODE: quizBuildMode,
+  },
+  // The Windows workstation can run out of virtual memory when Next repeats
+  // its worker-based type check inside a manual Netlify build. The local
+  // deployment procedure runs `npm run typecheck` first and opts out of only
+  // the duplicate pass. Netlify's Linux builds can never take this branch.
+  typescript: {
+    ignoreBuildErrors: hasVerifiedWindowsManualTypecheck,
   },
   images: {
     formats: ["image/avif", "image/webp"],
