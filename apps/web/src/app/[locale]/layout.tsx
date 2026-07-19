@@ -8,6 +8,7 @@ import { Suspense } from "react";
 
 import { ConsentAnalytics } from "@/components/analytics/consent-analytics";
 import { FragmentFocus } from "@/components/accessibility/fragment-focus";
+import { FloatingWhatsApp } from "@/components/contact/floating-whatsapp";
 import { RouteAwareWhatsApp } from "@/components/contact/route-aware-whatsapp";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { CookieConsent } from "@/components/privacy/cookie-consent";
@@ -139,7 +140,17 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
         {children}
         <SiteFooter locale={locale} />
         {contactRuntime.whatsappPhone ? (
-          <Suspense fallback={null}>
+          <Suspense
+            fallback={
+              <FloatingWhatsApp
+                label={whatsapp("label")}
+                locale={locale}
+                message={whatsapp("messages.generic")}
+                pageKey="generic"
+                phone={contactRuntime.whatsappPhone}
+              />
+            }
+          >
             <RouteAwareWhatsApp
               copy={{
                 label: whatsapp("label"),
