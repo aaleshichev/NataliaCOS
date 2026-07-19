@@ -26,6 +26,7 @@ assets/photos/easy-clinic-photo-01.jpg
 /.turbo/
 /.claude/
 /.worktrees/
+/.local/
 
 # Owner-provided research drafts are preserved locally. docs/CONTENT.md remains
 # the publication source of truth; do not delete or publish these drafts.

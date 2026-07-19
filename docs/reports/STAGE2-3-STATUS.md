@@ -1,132 +1,135 @@
-# Stage 2/3 local branch status
+# STAGE2-3-STATUS — честный снимок локальной ветки
 
-Status: partial — implemented locally; live delivery is blocked and the
-working tree still needs stabilization
+Status: locally stable; live delivery blocked
 Date: 2026-07-19
 Branch: `codex/stage3-conversion-foundation`
-HEAD at review start: `063798e` (`Use Webpack for reliable Netlify packaging`)
+Stabilization baseline: `e9880dd` (`Stabilize Stage 2 storefront and deployment`)
 
-## Executive snapshot
+## Краткий итог
 
-The branch contains substantially more than the currently deployed site.
-Stage 2 content/shop work and Stage 3 T2.1/T2.2 are implemented locally.
-Production still serves the older Stage 1 application because the owner's
-GitHub account suspension prevented pushing the newer branch and the Netlify
-deploy preview is stale/broken.
+Ветка содержит рабочую локальную реализацию Stage 2 и foundations T2.1/T2.2
+из Stage 3. После архитектурной проверки код, контрактные тесты, typecheck,
+lint и production builds проходят. Найденные недоделки в документации,
+PostCSS lockfile, booking/SEO/smoke coverage, TEST-catalog seed и Windows
+Netlify runtime plugin исправлены.
 
-The committed baseline is coherent and has prior local verification evidence,
-but the working tree was not clean when this report began. It contains a
-newer, uncommitted Railway/Medusa TEST-catalog seed and deployment-hardening
-layer, a local Netlify runtime-path plugin, refreshed documentation, and
-generated/tooling artifacts. These changes are being audited and re-verified
-before any claim that the branch is stable.
+Это **не означает live-релиз**:
 
-No GitHub API, fetch, push, PR, issue, or remote action was performed.
+- production Netlify по последнему допустимому live-доказательству всё ещё
+  показывает Stage 1;
+- текущая ветка не отправлялась на GitHub;
+- последний manual test-shop preview до остановки вернул HTTP 502;
+- исправление plugin сделано локально после этого preview и ещё не deployed,
+  поэтому live acceptance текущего дерева отсутствует;
+- Railway, Sanity Cloud, Google Calendar и реальный payment provider не
+  активированы.
 
-## What is built in Stage 2
+Никаких GitHub API/fetch/push/PR/issues в этой сессии не было.
 
-### Real content integration
+## Что построено в Stage 2
 
-- TC.1: owner-supplied photo library and photo-led home/About/
-  `FromNatalyaBlock` integration are implemented locally.
-- TC.2: confirmed telephone, email, WhatsApp, social links, bilingual
-  taglines, and dated trust signals are wired through fail-closed config.
-- TC.3: the fifth bilingual laser-hair-removal service is integrated into the
-  service routes, home surface, and mock booking service list.
-- Unconfirmed address, hours, prices, claims, and publication permissions
-  remain fail-closed rather than invented.
+### Контент и витрина
 
-### Storefront routes
+- TC.1: реальные owner-supplied фото интегрированы в hero, About,
+  service surfaces и семь контекстов `FromNatalyaBlock`.
+- TC.2: подтверждённые телефон, email, WhatsApp, social links, HE/RU
+  taglines и датированные trust signals проходят через fail-closed config.
+- TC.3: HE/RU услуга laser hair removal присутствует в routes, home и
+  typed booking boundary.
+- Неподтверждённые адрес, часы, цены, claims и permissions не выдуманы.
 
-The localized application currently includes:
+### Магазин
+
+Локально существуют routes:
 
 - `/[locale]/shop`
 - `/[locale]/shop/category/[axis]/[slug]`
 - `/[locale]/shop/products/[handle]`
 - `/[locale]/shop/cart`
 - `/[locale]/shop/checkout`
-- `/[locale]/shop/thank-you`
 - `/[locale]/shop/gift-card`
+- `/[locale]/shop/thank-you`
 - `/api/commerce/checkout`
 
-The branch also retains the bilingual noncommercial shop landing/fail-closed
-state when commerce is not configured.
+Реализованы:
 
-### Shop implementation state
+- typed Medusa metadata + Sanity `productEnrichment`, join по handle;
+- brand/concern category axes и TEST catalog filters;
+- product gallery, ILS prices, mobile cart action, FAQ/structured data,
+  usage/ingredients/contraindications и related products;
+- same-domain mock checkout, cart reconciliation и delivery policy gates;
+- TEST Longevity bundle с вычисляемым сравнением цены;
+- честный TEST gift-card purchase flow.
 
-- T3.1: typed Medusa product metadata and Sanity `productEnrichment`, joined
-  by Medusa handle.
-- T3.2: two-axis category navigation (brand and skin concern), filtering, and
-  TEST catalog category pages.
-- T3.3: product gallery, ILS price, responsive add-to-cart behavior, video
-  facade slot, “why I recommend” block, ingredients/usage/contraindications,
-  FAQ, related products, delivery/returns content, and structured data.
-- T3.4: cart, same-domain mock checkout adapter, delivery policy gates,
-  thank-you flow, and cart reconciliation.
-- T3.5: TEST Longevity bundle with component-sum price anchoring.
-- T3.6: honest TEST gift-card purchase flow. Real issuance, balance,
-  redemption, resend, and refund remain unimplemented and must not be
-  represented as live.
+Реальная gift-card issuance/redemption/balance/refund lifecycle отсутствует
+и не представляется готовой. Реальный payment capture отсутствует.
 
-The storefront is gated by `NEXT_PUBLIC_COMMERCE_URL` and
-`NEXT_PUBLIC_COMMERCE_PUBLISHABLE_KEY`. Exact deploy-preview fixtures may
-enable a visibly marked TEST catalog. Production remains fail-closed unless
-the separate server-side approval and real operational prerequisites are
-provided.
+Публичный commerce gate требует обе переменные:
 
-### Medusa backend
+- `NEXT_PUBLIC_COMMERCE_URL`
+- `NEXT_PUBLIC_COMMERCE_PUBLISHABLE_KEY`
 
-- Self-hosted Medusa v2 backend and Admin live under
-  `commerce/apps/backend`.
-- Israel/ILS region, product metadata contracts, mock/system payment boundary,
-  local Postgres compose configuration, Railway build configuration, and
-  standalone backend build path are present.
-- A previous migration “deadlock” was diagnosed as a local host-port collision,
-  not an unresolved database deadlock.
-- No dedicated Railway project, Postgres service, Medusa service, Railway
-  domain, or live Store API order exists. Railway provisioning stopped because
-  the authenticated account's trial had expired and the principal must select
-  a plan.
-- The current uncommitted layer adds a deterministic, guarded, idempotent TEST
-  catalog seed and Railway standalone-seed instructions. This layer is not yet
-  counted as stable until its code/tests/build pass in the present tree.
+Mock catalog допустим только в точном local/test/deploy-preview контексте.
+Production остаётся fail-closed без server approval и полной двуязычной
+операционной политики.
 
-## What is built in Stage 3
+### Medusa
 
-### T2.1 — conversion content and approval foundation
+- Medusa v2 backend и Admin находятся в `commerce/apps/backend`.
+- Израиль/ILS, mock/system payment boundary, Postgres compose,
+  Railway standalone layout и guarded TEST seed реализованы.
+- TEST seed запускается только positional token `test-catalog`.
+- Production дополнительно требует positional token
+  `allow-production-test-catalog`; один token или один env opt-in
+  недостаточен.
+- Product/category/store collisions проверяются до первой записи.
+- Неоднозначный или явно рабочий Store не перезаписывается.
+- `DISABLE_MEDUSA_ADMIN=true` даёт отдельный backend-only build.
+- Dedicated Railway project/Postgres/domain всё ещё не существуют.
 
-- Bilingual Sanity conversion schemas.
-- Version-bound human approvals and deterministic fingerprints.
-- Private-asset descriptors and PDF byte/hash binding.
-- Consent-bound media/case records.
-- Explicit separation of PII from Sanity, URLs, browser storage, analytics,
-  and logs.
-- Studio sealing/approval controls.
-- No real private content or PII is published.
+## Что построено в Stage 3
 
-### T2.2 — quiz foundation
+### T2.1
 
-- Localized `/[locale]/quiz` route for HE/RTL and RU/LTR.
-- Deterministic closed-answer scoring and tie behavior.
-- In-memory-only browser answers.
-- Approved-target/fingerprint gates.
-- TEST mode restricted to the exact allowed preview context.
-- Production fail-closed response.
-- No contact fields, diagnosis, persistence, or transfer of quiz answers into
-  a lead flow.
+- HE/RU conversion schemas;
+- version-bound approvals и deterministic fingerprints;
+- consent-bound case/media records;
+- PDF byte/hash binding и private-asset descriptors;
+- жёсткая граница: PII не попадает в Sanity, URL, browser storage,
+  analytics или logs;
+- Studio approval/sealing controls.
 
-### Not yet implemented
+Реальные private assets и PII не опубликованы.
 
-- T2.3 lead-magnet `LeadStore`/`MessageProvider` mock boundary.
-- T2.4–T2.8 remaining conversion/trust/problem-page/integration/first-visit
-  work.
+### T2.2
 
-Per the 2026-07-19 sequencing update, these tasks resume only after this
-status report, branch stabilization, and the P1/P2 bug backlog.
+- `/[locale]/quiz` для HE/RTL и RU/LTR;
+- deterministic closed-answer scoring и tie rules;
+- browser answers только в памяти;
+- approved-target/fingerprint gates;
+- точный TEST preview gate;
+- production fail-closed;
+- нет contact fields, diagnosis, persistence или lead handoff.
 
-## Sanity state
+### Ещё не реализовано
 
-The local Studio contains these principal document schemas:
+- T2.3 `LeadStore` / `MessageProvider`;
+- T2.4–T2.8 conversion/trust/problem/integration/first-visit work.
+
+Они возвращаются в очередь только после принятого P1/P2 sequencing.
+
+## Booking
+
+- Typed `CalendarProvider`: deterministic mock + Google adapter.
+- Asia/Jerusalem slots, free/busy parsing, origin/body guards,
+  idempotency fingerprint и double-booking defenses.
+- Добавлены regression tests:
+  min/max horizon, competing mock booking, idempotency и HE/RU conflict copy.
+- Google credentials и real-calendar UAT остаются owner actions.
+
+## Sanity
+
+Principal schemas:
 
 - `siteSettings`
 - `service`
@@ -139,96 +142,125 @@ The local Studio contains these principal document schemas:
 - `quiz`
 - `problemSolutionPage`
 
-Reusable objects include localized values, circular media, caption tracks,
-FAQ items, and video facades.
-
-No dedicated Sanity Cloud project/private production dataset or
-least-privilege viewer token has been supplied. Real protected content,
-consent evidence, gated PDFs, and PII must remain out of a public/free
+Dedicated private Sanity project/dataset и least-privilege server token не
+предоставлены. Real protected content и PII не должны попадать в public/free
 dataset.
 
-## Other application subsystems
+## Deployment hygiene
 
-- Bilingual HE/RU App Router site with locale segments and RTL/LTR direction.
-- `FromNatalyaBlock` supports all seven specified placements:
-  hero, service, product, case, cart, thank-you, and not-found.
-- Custom booking module with typed `CalendarProvider`, deterministic mock,
-  Google adapter, server routes, free/busy boundaries, and double-booking
-  defenses. Google activation awaits owner credentials and UAT.
-- GA4/Meta integration remains behind consent and environment configuration.
-- Cookie controls, WhatsApp/contact configuration, localized SEO, sitemap,
-  legal routes, accessibility helpers, and media facade components are
-  present.
+- B1: `netlify.toml` содержит docs-only `build.ignore`; live deploy event
+  ещё не проверен.
+- B2: локальный `apps/web/vercel.json` удалён; внешний Vercel disconnect
+  ждёт владельца.
+- Windows-only Netlify plugin больше не полагается на отсутствующий
+  workspace runtime path. Его embedded cache bundle проверяется реальным
+  cache miss/set/get с полностью локальным mock transport.
+- Это локальная проверка core runtime. Исправление после HTTP 502 ещё не
+  развёрнуто и не считается live-доказательством.
+- В guarded ISR/prerender metadata path остаются шесть dynamic imports из
+  Next.js. При базовом `NetlifyCacheHandler({})` они не выполняются и не
+  влияют на проверенный cache miss/set/get, но этот optional path требует
+  отдельной live Lambda acceptance после разрешения внешних действий.
+- CI запускает lint, typecheck, booking/SEO/quiz/shop/plugin tests,
+  production build и TEST-shop build.
+- `scripts/smoke.mjs` проверяет HE/RU routes, WhatsApp markers,
+  localized FromNatalya 404 и HE/RU Lighthouse targets.
 
-## Deployment and live truth
+Все project-specific caches/tooling, ZIP, временные screenshots/logs, Medusa
+home и Netlify Deno перенесены в ignored
+`D:\Natalya Milner\.local`. Защищённый shared Netlify config на `C:` не
+является данными проекта и намеренно не изменялся. Для Windows project shell
+добавлен `scripts/Enter-ProjectStorage.ps1`.
 
-- Live URL: `https://helpful-gumdrop-34d290.netlify.app`.
-- Live production content: Stage 1, not this branch's Stage 2/3 application.
-- The last recorded production application SHA is
-  `a9fdc259d2ab4f5aba85bcc1091db63cc50ee9df`.
-- Draft PR #53 and its deploy preview are stale; the recorded preview returns
-  404/error and does not prove the current branch.
-- GitHub delivery is blocked by the owner's suspended account.
-- Manual Netlify delivery was prepared previously but requires the owner's
-  dedicated OAuth approval.
-- The old Vercel project/configuration remains a known stale surface tracked
-  by B2.
+## Свежая локальная проверка
 
-## Working-tree state at the start of stabilization
+### Web
 
-Tracked changes existed in:
+- `npm run lint` — pass.
+- `npm run typecheck` — pass.
+- `npm run test:booking` — 15/15.
+- `npm run test:seo` — 8/8.
+- `npm run test:quiz` — 22/22.
+- `npm run test:shop` — 35/35.
+- `npm run test:netlify-plugin` — pass, включая cache miss/set/get.
+- `npm run build` — pass, 47 static/dynamic routes generated.
+- Точная Netlify-команда `npm run build -- --webpack` — pass.
+- Та же Webpack-сборка в точном deploy-preview TEST context — pass.
+- PostCSS resolved tree — только `8.5.19`; старый resolved lock entry
+  `8.4.31` удалён.
 
-- project rules/task documentation;
-- `.gitignore`;
-- commerce environment examples, package scripts, README, Railway guide, and
-  backend package configuration;
-- `netlify.toml`;
-- `docs/reports/smoke.md`.
+### Rendered browser, local production build
 
-Relevant untracked implementation/report files included:
+Chrome, mobile viewport `390×844`:
 
-- local Netlify plugin under `apps/web/plugins/`;
-- guarded TEST-catalog seed source, guard, and tests under
-  `commerce/apps/backend/src/`;
-- `docs/reports/RAILWAY-MEDUSA-AUDIT-2026-07-19.md`;
-- the new documentation package and documentation-review report.
+- `/he`: HTTP 200, `lang=he`, `dir=rtl`, WhatsApp ready;
+- `/ru`: HTTP 200, `lang=ru`, `dir=ltr`, WhatsApp ready;
+- cookie settings и WhatsApp не перекрываются в обеих локалях;
+- горизонтального overflow нет;
+- HE/RU unknown routes возвращают HTTP 404 и реально содержат
+  `data-from-natalya-placement="notFound"`;
+- laser service и disabled shop имеют точные HE/RU/x-default alternates;
+- disabled shop остаётся `noindex,nofollow`;
+- обычные страницы не дали console/page errors.
 
-Tool-generated/local-only directories such as `.turbo/` and `.claude/` also
-exist and must not be mistaken for product implementation. Two owner-provided
-source-content Markdown files exist at repository root and must be preserved.
+Точная deploy-preview Webpack-сборка дополнительно отдала HTTP 200 без
+console/page errors для HE/RU shop, TEST product, TEST category и HE quiz;
+на всех проверенных routes присутствуют видимый TEST marker и готовый
+WhatsApp control.
 
-## Verification
+### Sanity
 
-Prior reports record passing web lint/typecheck/build, shop, booking, SEO,
-quiz, Sanity approval/typecheck/build, and Medusa backend/Admin build checks
-for their respective committed checkpoints.
+- approval fingerprints — 3/3.
+- `tsc --noEmit` — pass.
+- `sanity build` — pass.
 
-Fresh verification of the current combined working tree is pending in this
-report. The final stabilization result must record the exact commands and
-failures/fixes before this status changes from partial.
+### Commerce
 
-## Principal / owner blockers
+- unit tests — 2 suites, 12/12.
+- TypeScript — pass.
+- Medusa lint — pass.
+- backend-only production build — pass.
+- полный backend + Admin production build — pass.
+- standalone TEST seed artifact и package command создаются build-ом.
 
-- Explicit confirmation that the GitHub account is restored before any GitHub
-  action.
-- Railway plan selection/activation before a dedicated project can be
-  provisioned.
-- Dedicated Sanity project/private dataset and server viewer token.
-- Google Calendar project/credentials and real-calendar UAT.
-- Real payment processor decision.
-- Real catalog, prices, inventory, product claims, contraindications, and
-  approvals.
-- Final legal/privacy/marketing review and real delivery/returns policy.
-- Private asset storage, lead store, retention/deletion policy, and delivery
-  provider before any real lead-magnet flow.
+### Ограничения проверки
 
-## Immediate sequence after this snapshot
+- Полный `npm audit` не выполнялся: registry metadata требует внешнего
+  сетевого разрешения. Уязвимое resolved PostCSS dependency устранено и
+  проверено через `npm ls postcss --all`.
+- Live smoke/Lighthouse не перезапускались: новый deployed SHA отсутствует.
+- Railway/Postgres migration/seed integration не запускался: dedicated
+  project/database отсутствуют.
 
-1. Audit and stabilize the current dirty working tree.
-2. Run fresh web lint, typecheck, tests, and production build; run matching
-   Sanity and commerce checks for touched subsystems.
-3. Record and fix all in-scope failures without weakening fail-closed
-   boundaries.
-4. Bring the local branch to a clean committed state.
-5. Implement B1, then B2, followed by the remaining P1/P2 backlog.
-6. Resume remaining Stage 2/3 feature work only after that sequence.
+## Состояние live
+
+Последнее допустимое live-доказательство:
+
+- production:
+  `https://helpful-gumdrop-34d290.netlify.app`;
+- published app SHA:
+  `a9fdc259d2ab4f5aba85bcc1091db63cc50ee9df`;
+- уровень: Stage 1;
+- последний manual test-shop preview до остановки вернул HTTP 502;
+  последующий локальный plugin fix не deployed и не доказывает live-готовность.
+
+`docs/reports/smoke.md` — исторический failed/non-acceptance отчёт, а не
+доказательство текущего локального дерева.
+
+## Действия владельца / блокеры
+
+1. Явно подтвердить разблокировку GitHub до любого GitHub-действия.
+2. Отключить старую Vercel Git-интеграцию/проект.
+3. Решить имя Netlify site (B4) и затем разрешить live-проверку B1/B9.
+4. Выбрать/активировать Railway plan перед B3 и provisioning.
+5. Создать dedicated private Sanity project/dataset и viewer token.
+6. Предоставить Google Calendar credentials и провести UAT.
+7. Выбрать payment provider, реальные catalog/policy/legal данные.
+8. Выбрать private asset storage, lead store и delivery provider до T2.3.
+
+## Следующий порядок
+
+1. Получить owner confirmation по GitHub и внешним сервисам.
+2. Закрыть live-половины B1/B2/B4 и Railway B3 в указанном порядке.
+3. Записать fresh deployed smoke/Lighthouse evidence.
+4. После локально завершённых P2 и внешних P1 продолжить оставшиеся T2.x.

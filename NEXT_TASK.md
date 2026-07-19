@@ -20,6 +20,21 @@
 > 4. Stage 2 feature work (T2.x, TC.x not yet done) resumes after P1/P2,
 >    unless the owner says otherwise.
 >
+> **Local checkpoint after the 2026-07-19 architecture review:**
+> `STAGE2-3-STATUS.md` is current; the branch passes local web, Sanity and
+> Medusa verification. B1/B2 local halves and B5–B11 local work are done.
+> B1/B2/B3/B4 and fresh B9 evidence still have external owner/deploy
+> blockers. Do not touch GitHub to resolve them. The next external sequence is
+> owner confirmation → B1/B2/B4 live cleanup → B3 Railway acceptance → fresh
+> smoke; remaining T2.x resumes only under this sequencing or a newer direct
+> owner instruction.
+> The latest manual test-shop preview before the stop returned HTTP 502. The
+> plugin fix was made locally afterward and has not been deployed; production
+> was not changed.
+> All project-specific caches/tooling on this machine are contained in ignored
+> `D:\Natalya Milner\.local`; the protected shared Netlify config on `C:` is
+> non-project state and must remain untouched.
+>
 > Everything below this line is the previous Stage 2 assignment — still
 > valid for scope/spec, just not the immediate next action per the
 > sequencing above.

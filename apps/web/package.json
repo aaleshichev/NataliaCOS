@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint . --max-warnings=0",
     "test:booking": "node --experimental-strip-types --import ./src/lib/booking/test-register.mjs --test src/lib/booking/availability.test.ts src/lib/booking/booking-fingerprint.test.ts src/lib/booking/config.test.ts src/lib/booking/google-contract.test.ts src/lib/booking/localized-conflict-copy.test.ts src/lib/booking/mock-provider.test.ts src/lib/booking/request-body.test.ts src/lib/booking/request-origin.test.ts",
+    "test:netlify-plugin": "npm run test --prefix ./plugins/netlify-runtime-path-fix",
     "test:seo": "node --experimental-strip-types --test src/lib/seo/seo.test.ts",
     "test:quiz": "node --experimental-strip-types --test src/lib/quiz/approval-fingerprint.test.ts src/lib/quiz/config.test.ts src/lib/quiz/engine.test.ts src/lib/quiz/privacy-boundary.test.ts src/lib/quiz/repository-contract.test.ts",
     "test:shop": "node --experimental-strip-types --test src/lib/commerce/cart-reconciliation.test.ts src/lib/commerce/config.test.ts src/lib/commerce/metadata.test.ts src/lib/commerce/mock-catalog.test.ts src/lib/commerce/medusa-catalog.test.ts src/lib/commerce/store-adapter.test.ts src/lib/commerce/checkout-validation.test.ts src/lib/commerce/checkout-request.test.ts src/lib/commerce/page-metadata.test.ts src/lib/commerce/live-copy.test.ts",

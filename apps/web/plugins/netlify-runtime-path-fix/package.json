@@ -2,5 +2,8 @@
   "name": "netlify-runtime-path-fix",
   "private": true,
   "type": "module",
-  "main": "index.mjs"
+  "main": "index.mjs",
+  "scripts": {
+    "test": "node test.mjs"
+  }
 }

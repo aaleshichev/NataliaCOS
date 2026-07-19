@@ -1,5 +1,13 @@
 # Live smoke report
 
+> **Evidence status: historical failure / non-acceptance.**
+> This report describes the older deployed Stage 1 SHA and the failed manual
+> preview whose TEST routes returned HTTP 502. The later local plugin fix has
+> not been deployed. This report does not test or prove the current
+> `codex/stage3-conversion-foundation` tree. It is intentionally preserved
+> until a new deployed SHA exists; localhost verification is recorded in
+> `STAGE2-3-STATUS.md` and must not replace live evidence.
+
 Generated: Jul 19, 2026, 10:57:37 a.m. GMT+3 (Asia/Jerusalem)
 Production: https://helpful-gumdrop-34d290.netlify.app
 

@@ -48,6 +48,7 @@
 | `docs/STATUS.md` | Живой снимок состояния (обновляется каждую сессию Codex) |
 | `docs/reports/<id>.md` | Отчёт по каждой закрытой задаче (шаблон в CLAUDE.md §Task Reports) |
 | `docs/reports/STAGE2-3-STATUS.md` | Честный локальный снимок текущей ветки Stage 2/3 и её проверки |
+| `docs/reports/PROJECT-STORAGE.md` | Граница локального хранения: ignored `.local`, D-local toolchains и защищённые исключения |
 | `docs/reports/HOSTING.md` | Хостинг: аккаунты, URL, настройки, имена env-переменных |
 | `docs/reports/smoke.md` + `scripts/smoke.mjs` | Смоук живого сайта + Lighthouse |
 | `docs/reports/screenshots/<дата>/` | Скриншоты продакшна (he/ru × mobile/desktop) |
@@ -82,8 +83,12 @@
                              problemSolutionPage, objects/*
 /docs                        вся документация (см. индекс выше)
 /scripts/smoke.mjs           смоук+Lighthouse живого сайта
+/scripts/Enter-ProjectStorage.ps1
+                             направляет Windows project caches в .local
 /assets/photos               оригиналы фото Натальи/клиники (TC.1)
-/.github/workflows/ci.yml    CI: lint+typecheck+build на PR
+/.local                      ignored machine-local project caches/toolchains;
+                             никогда не коммитить
+/.github/workflows/ci.yml    CI: lint+typecheck+контрактные тесты+build на PR
 netlify.toml                 деплой витрины на Netlify (base=apps/web)
 ```
 
@@ -124,7 +129,7 @@ netlify.toml                 деплой витрины на Netlify (base=apps
 
 | Сервис | Статус | Что дальше |
 |---|---|---|
-| Netlify | ✅ Сайт активен; Git-autodeploy настроен из `main`, но доставка нового кода сейчас заблокирована GitHub | B1 настроен локально и ждёт live-проверки; затем B4 |
+| Netlify | ⚠️ Production активен и не менялся (Stage 1); последний manual test-shop preview до остановки вернул HTTP 502; последующий plugin fix только локальный и не deployed | Никаких внешних действий до явного разрешения владельца; затем live-проверка B1/plugin и B4 |
 | GitHub | ⛔ Аккаунт владельца сейчас заблокирован | Никаких push/fetch/API/PR/issues до явного подтверждения владельца; всегда соблюдать AGENTS.md §GitHub Conduct |
 | Railway (Medusa+Postgres) | ⏸ Проект не создан; создание авторизовано, но trial истёк | Владелец выбирает/активирует план; только после подтверждения продолжить по NEXT_TASK и `commerce/RAILWAY.md` |
 | Sanity Cloud | ❌ Проект не создан (принципал) | Схемы готовы, ждут project ID |
@@ -143,4 +148,10 @@ netlify.toml                 деплой витрины на Netlify (base=apps
    SHA/URL или явного live-аудита.
 4. Решения про деньги/аккаунты/юридику/цены — только принципал
    (список в CLAUDE.md); строить за флагом/моком и помечать в отчёте.
+5. На Windows project-specific caches/temp/tooling держать только в ignored
+   `<repo>\.local`; перед тяжёлыми локальными командами открыть
+   process-scoped shell командой из `README.md`, которая загружает
+   `scripts/Enter-ProjectStorage.ps1` даже при restrictive machine policy.
+   Shared protected Netlify config вне репозитория не является project data
+   и не модифицируется.
 5. Секретов в репозитории нет. Никогда.

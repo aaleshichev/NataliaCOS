@@ -42,8 +42,20 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Test booking contracts
+        run: npm run test:booking
+
+      - name: Test SEO contracts
+        run: npm run test:seo
+
+      - name: Test quiz contracts
+        run: npm run test:quiz
+
       - name: Test shop contracts
         run: npm run test:shop
+
+      - name: Test Netlify runtime plugin
+        run: npm run test:netlify-plugin
 
       - name: Build with the Stage 2 TEST shop enabled
         run: npm run build

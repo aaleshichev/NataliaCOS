@@ -14,8 +14,8 @@ smoke-отчёта, ревью скриншотов. Приоритет: P1 — 
   в `netlify.toml` (git diff по `apps/web` + `netlify.toml`), чтобы
   пропуск был штатным; smoke-скрипт должен трактовать такие события
   как skipped, не error. **Статус 2026-07-19: partial** — `build.ignore`
-  добавлен локально; поведение Netlify и трактовка skipped в smoke ещё
-  не проверены на новом deploy event.
+  и безопасная трактовка published deploy добавлены локально; новый
+  реальный docs-only deploy event ещё не проверен.
 - **B2. Отключить устаревший Vercel-проект.** На PR всё ещё бегут
   Vercel-проверки (см. статусы PR #35), а деплой там застыл на старом
   плейсхолдере — путает всех. Отключить Git-интеграцию проекта
@@ -28,40 +28,50 @@ smoke-отчёта, ревью скриншотов. Приоритет: P1 — 
   «deadlock» уже доказан как конфликт host-port и устранён портом `5433`
   (T0.4/STATUS). До первого production deploy нужно проверить обычные
   миграции на выделенном Railway Postgres и задокументировать результат.
+  **Статус 2026-07-19: blocked** — локальные commands/build/seed guards
+  проверены; dedicated Railway project/Postgres отсутствуют.
 - **B4. Переименовать Netlify-сайт** `helpful-gumdrop-34d290` →
   `natalya-milner` (если свободно). Обновить: STORE_CORS/AUTH_CORS в
   `commerce/RAILWAY.md`, smoke-скрипт, все документы и скриншот-скрипты.
   Сделать ДО подключения Railway (меньше мест для правок CORS).
+  **Статус 2026-07-19: blocked** — ждёт owner/external rename decision.
 
 ## P2 — гигиена и качество
 
 - **B5. npm audit:** moderate-advisory PostCSS через Next 16.2.10
   (отчёт T0.1) — проверить вышедший патч Next, обновить.
+  **Статус 2026-07-19: done locally** — PostCSS override/lock разрешает
+  только 8.5.19; полный registry audit не выполнялся офлайн.
 - **B6. Плавающий чип «Настройки cookie»:** на full-page скриншотах
   перекрывает контент середины страницы. Вероятно артефакт съёмки
   fixed-элемента, но проверить на реальном мобильном вьюпорте
   (не full-page): z-index, позиция, RTL-зеркалирование, невозможность
-  перекрыть WhatsApp-кнопку.
+  перекрыть WhatsApp-кнопку. **Статус 2026-07-19: done locally** —
+  Chrome 390×844, HE/RU, overlap и overflow отсутствуют.
 - **B7. hreflang/canonical-аудит** после добавления новых роутов
   (лазерная эпиляция, магазин): каждая страница ссылается на все
   локали, canonical корректен, sitemap обновлён.
+  **Статус 2026-07-19: done locally** — metadata tests и rendered
+  laser/shop verification проходят; live crawl ждёт deploy.
 - **B8. 404-страница:** убедиться, что вариант FromNatalyaBlock
   `notFound` реально отрисовывается на локализованной 404 (таблица
-  BRIEF §6.4.2), обе локали. **Статус: partial** — реализация есть в
-  локализованном `not-found.tsx`; rendered regression обеих локалей ещё
-  не записан.
+  BRIEF §6.4.2), обе локали. **Статус 2026-07-19: done locally** —
+  обе локали возвращают 404 и rendered placement `notFound`.
 - **B9. Smoke-скрипт:** Lighthouse сейчас меряет только `/he`-роуты —
   добавить `/ru` медианы; добавить новые публичные роуты (лазерная
   эпиляция; магазин — когда включён флаг в preview); проверять
   наличие плавающей WhatsApp-кнопки после активации контактов (TC.2).
-  **Статус: partial** — bilingual route lists и новые route paths уже
-  есть; `/ru` Lighthouse и WhatsApp assertion остаются.
+  **Статус 2026-07-19: partial** — RU Lighthouse targets, WhatsApp и
+  localized 404 assertions добавлены; fresh live run ждёт deploy.
 - **B10. Booking edge-cases:** тесты пути «слот только что заняли»
   (double-booking guard) на mock-провайдере; проверка min/max
   горизонта записи из конфига; сообщение об ошибке — на обеих локалях.
+  **Статус 2026-07-19: done locally** — 15 booking contracts проходят.
 - **B11. `.env.example` полнота:** сверить с кодом — все переменные
   (booking, analytics, commerce flag, Netlify/Railway URL) имеют
   документированные плейсхолдеры; ничего не работает «магией».
+  **Статус 2026-07-19: done locally** — web/commerce/Sanity env usages
+  сверены; manual typecheck и Medusa Admin gates документированы.
 
 ## P3 — зависит от контента/действий владельца (не блокируют P1–P2)
 

@@ -358,8 +358,17 @@ function normalizeNetlifyDeploy(deployment) {
       typeof deployment.published_at === "string"
         ? deployment.published_at
         : undefined,
+    skipped: deployment.skipped === true,
     state: typeof deployment.state === "string" ? deployment.state : undefined,
   };
+}
+
+function deployEventOutcome(deployment) {
+  if (deployment.skipped === true || deployment.state === "skipped") {
+    return "skipped";
+  }
+
+  return deployment.state ?? "unknown";
 }
 
 function normalizedOrigin(value) {
@@ -1019,7 +1028,7 @@ function renderReport({
     `- Published deploy ID: \`${cell(published.id)}\``,
     `- Published deploy time: ${cell(published.publishedAt)}`,
     `- Published commit: \`${cell(published.commitRef)}\``,
-    `- Latest production deploy event state: ${cell(latestProduction.state ?? "unknown")}`,
+    `- Latest production deploy event outcome: ${cell(deployEventOutcome(latestProduction))}`,
     `- Latest production deploy event ID: \`${cell(latestProduction.id)}\``,
     `- Latest production deploy event time: ${cell(latestProduction.createdAt)}`,
     `- Latest production deploy event commit: \`${cell(latestProduction.commitRef)}\``,

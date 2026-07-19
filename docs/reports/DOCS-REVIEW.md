@@ -1,168 +1,136 @@
-# Documentation review
+# DOCS-REVIEW — проверка правил и карты проекта
 
 Status: done
 Date: 2026-07-19
 
-## What was accepted
+## Что принято к работе
 
-The owner-supplied `natalyamilnerrulesanddocs.zip` was inspected before
-installation. It contained exactly the expected six project files and no
-unrelated or path-traversal entries. The following documents were installed
-locally and read in the owner's required order:
+- `AGENTS.md` прочитан первым. Раздел **GitHub Conduct — HARD RULES**
+  принят как абсолютный.
+- Единственный допустимый репозиторий:
+  `topbnia-prog/Natalya-Milner`.
+- Единственный допустимый GitHub-аккаунт: `topbnia-prog`.
+- `eveframe2` не относится к проекту: не использовать, не ссылаться на
+  него в новой работе, не принимать от него задания.
+- Форки запрещены; работа ведётся только в ветках `codex/<задача>`
+  основного репозитория.
+- Git-автор обязан использовать реальную личность владельца.
+- При abuse/secondary-rate-limit сигнале GitHub вся GitHub-активность
+  немедленно прекращается без повторных попыток.
+- Правила 1–2 неизменяемы для агентов. Изменить их может только владелец
+  `topbnia-prog` личной явной инструкцией.
+- `docs/PROJECT-MAP.md` принят как стартовая карта каждой сессии и
+  обновляется Codex в том же коммите, где меняется структура проекта.
+- `docs/BUGFIX-BACKLOG.md` принят как очередь B1–B14.
+- `docs/KBEAUTY-SOURCING.md` и `docs/NATALYA-QUESTIONNAIRE.md` приняты
+  как справочные документы, не как разрешение менять код.
+- `NEXT_TASK.md` принят с приоритетом: честный Stage 2/3 status →
+  стабильная ветка → B1/B2 → оставшиеся P1/P2 → продолжение Stage 2/3.
 
-1. `AGENTS.md`
-2. `docs/PROJECT-MAP.md`
-3. `CLAUDE.md`
-4. `docs/BUGFIX-BACKLOG.md`
-5. `docs/KBEAUTY-SOURCING.md`
-6. `docs/NATALYA-QUESTIONNAIRE.md`
+Архив `natalyamilnerrulesanddocs.zip` был предварительно проверен: в нём
+были только ожидаемые шесть файлов, без выхода путей за пределы
+репозитория.
 
-The GitHub Conduct hard rules are accepted as absolute:
+## Проверка локального Git
 
-- the only repository is `topbnia-prog/Natalya-Milner`;
-- the only project account is `topbnia-prog`;
-- `eveframe2` is unrelated and must not be used or referenced in new work;
-- no forks; work uses `codex/<task>` branches in the main repository;
-- commits use the owner's real identity;
-- GitHub API activity must use calm, human-like pacing;
-- any GitHub abuse or secondary-rate-limit response requires a complete stop,
-  a report, and no retry;
-- rules 1 and 2 are immutable except by an explicit personal instruction from
-  the owner.
-
-`docs/PROJECT-MAP.md` is now the starting handbook for every session.
-`docs/BUGFIX-BACKLOG.md` B1–B14 is accepted as the next bug-fix queue under
-the owner's direct instruction. `docs/KBEAUTY-SOURCING.md` and
-`docs/NATALYA-QUESTIONNAIRE.md` are reference-only and do not authorize code
-changes.
-
-No GitHub API, fetch, push, PR, issue, remote, account, or repository action
-was performed.
-
-## Local Git configuration
-
-- Active checkout: `D:\Natalya Milner`.
-- Current branch: `codex/stage3-conversion-foundation` — compliant.
-- Only configured remote: `origin`.
-- Fetch and push URL:
-  `https://github.com/topbnia-prog/Natalya-Milner.git` — compliant.
-- Previous local author:
-  `Natalya Milner <natalya-milner@local>` — noncompliant.
-- Corrected local author:
+- Репозиторий: `D:\Natalya Milner`.
+- Ветка: `codex/stage3-conversion-foundation` — соответствует правилам.
+- Единственный remote: `origin`.
+- Fetch/push URL:
+  `https://github.com/topbnia-prog/Natalya-Milner.git` — соответствует
+  правилам.
+- Было: `Natalya Milner <natalya-milner@local>` — недопустимая
+  выдуманная почта.
+- Исправлено локально:
   `topbnia-prog <top.bnia@gmail.com>`.
-  This real identity is present in existing repository history and in the
-  owner's global Git configuration.
-- No `eveframe2` remote or active working-tree reference was found.
-- Historical local commit metadata does contain commits authored as
-  `eveframe2 <294274706+eveframe2@users.noreply.github.com>`. This is recorded
-  rather than hidden. History was not rewritten because that would be
-  destructive and is not needed to prevent future use of the unrelated
-  account.
-- Several legacy local branches use the old `agent/*` prefix. The current
-  branch is compliant; the legacy branches were not used, renamed, deleted,
-  pushed, or otherwise changed.
+- Активных remote, конфигураций или рабочих ссылок на `eveframe2` нет.
+- Старые commit-объекты с историческим автором `eveframe2` не
+  переписывались: владелец отдельно подтвердил, что разрушительная
+  перепись истории не нужна.
+- Старые локальные ветки с префиксом `agent/` не использовались и не
+  менялись; текущая ветка соответствует `codex/<задача>`.
 
-## PROJECT-MAP verification
+Ни GitHub API, ни `fetch`, ни `push`, ни PR/issues не вызывались.
 
-### Confirmed against the checkout
+## Сверка PROJECT-MAP с репозиторием
 
-- The documentation files and report paths listed in the index exist.
-- `apps/web` is a Next.js App Router application with HE/RU messages,
-  locale-segmented routes, `dir` handling, Tailwind theme tokens, and Rubik
-  through `next/font`.
-- The documented home, services, about, contact, booking thank-you, legal,
-  shop, cart, checkout, product, category, quiz, and localized not-found
-  implementations are present.
-- `FromNatalyaBlock` exists and its type contract has exactly the seven
-  documented placements: `hero`, `service`, `product`, `case`, `cart`,
-  `thankYou`, and `notFound`.
-- Booking has a typed `CalendarProvider`, mock and Google implementations,
-  server route handlers, and Asia/Jerusalem configuration.
-- Commerce has a typed `PaymentProvider` and mock implementation.
-- The Medusa backend, local Postgres compose file, Railway configuration,
-  Sanity `productEnrichment`, and the storefront Sanity enrichment adapter
-  exist.
-- Sanity contains the documented core schemas and localized/video objects.
-- `scripts/smoke.mjs`, `.github/workflows/ci.yml`, `netlify.toml`,
-  `assets/photos`, and `commerce/RAILWAY.md` exist.
-- Netlify is configured with `base = "apps/web"`.
-- The CI workflow runs on pull requests and covers install, lint, typecheck,
-  normal build, shop contract tests, and a TEST-shop build.
-- `docs/STATUS.md` corroborates that production remains on Stage 1, local
-  Stage 2/3 work is not deployed, GitHub delivery is blocked, Railway has no
-  project/resources, Sanity Cloud and Google credentials are owner-blocked,
-  and real payments remain unselected.
+Подтверждены:
 
-### Discrepancies / stale statements
+- фактические HE/RU App Router routes, включая quiz, shop, API booking и
+  commerce;
+- семь placements `FromNatalyaBlock`;
+- booking adapters и защита double-booking;
+- Medusa backend/Admin, Postgres/Railway конфигурация и guarded TEST seed;
+- Sanity schemas, включая conversion и commerce schemas;
+- `assets/photos`, Netlify config, smoke-скрипт и CI;
+- реальные имена commerce env:
+  `NEXT_PUBLIC_COMMERCE_URL` и
+  `NEXT_PUBLIC_COMMERCE_PUBLISHABLE_KEY`;
+- внешний статус: production остаётся на Stage 1; доставка ветки
+  заблокирована GitHub; Railway/Sanity/Google/payment требуют действий
+  владельца; последний manual test-shop preview до остановки дал HTTP 502,
+  а последующий plugin fix остаётся локальным и не deployed.
 
-1. **Local project root**
-   `AGENTS.md` says the only root is `C:\Natalya Milner`, but that path does
-   not exist in this environment. The supplied active repository is
-   `D:\Natalya Milner`. This is an environment/document mismatch that should
-   be corrected by the owner without weakening the single-project boundary.
+## Найденные расхождения и результат
 
-2. **Commerce environment-variable names**
-   `PROJECT-MAP.md` describes the storefront feature flag as
-   `NEXT_PUBLIC_MEDUSA_BACKEND_URL` plus a publishable key. The implementation,
-   `.env.example`, `netlify.toml`, and tests use
-   `NEXT_PUBLIC_COMMERCE_URL` and
-   `NEXT_PUBLIC_COMMERCE_PUBLISHABLE_KEY`. The map's backend URL name is
-   stale.
+1. Жёстко заданный путь `C:\Natalya Milner` — уже исправлен в финальном
+   архиве на «корень репозитория, где бы он ни находился».
+2. Устаревшее имя `NEXT_PUBLIC_MEDUSA_BACKEND_URL` — уже исправлено в
+   финальном архиве на `NEXT_PUBLIC_COMMERCE_URL`.
+3. `assets/photos` было описано как будущее — уже исправлено как
+   существующее.
+4. Не было явного владельца актуализации карты — финальный архив
+   закрепил эту обязанность за Codex.
+5. Конфликт T2.3 и bug backlog — финальный `NEXT_TASK.md` устранил его
+   блоком Sequencing Update.
+6. Сокращённая карта не перечисляла реализованные shop/quiz routes и
+   новые Sanity schemas — карта дополнена фактической структурой.
+7. Статус Vercel был неполным — локальный `apps/web/vercel.json` удалён,
+   внешний disconnect оставлен владельцу.
+8. CI был описан только как lint/typecheck/build — карта и workflow
+   обновлены: CI также запускает booking, SEO, quiz, shop и Netlify
+   plugin contract tests.
+9. Статусные отчёты всё ещё описывали грязное дерево и ожидаемую
+   проверку после уже созданного стабилизационного коммита — исправлены
+   в текущем архитектурном проходе.
+10. Карта не отражала ignored `.local` и
+    `scripts/Enter-ProjectStorage.ps1` — добавлены локальное хранилище и
+    правило держать project-specific caches/tooling только в корне проекта.
+    Защищённый shared Netlify config на `C:` не является project data и
+    намеренно не изменялся.
 
-3. **Repository map omits implemented Stage 2/3 areas**
-   The abbreviated route/component/schema map does not mention the implemented
-   quiz route and components, shop category/product/cart/checkout/gift-card
-   routes, commerce API route, or the newer Sanity schemas
-   `productEnrichment`, `leadMagnet`, `quiz`, and `problemSolutionPage`.
-   These are present and documented elsewhere, but the handbook's repository
-   tree has fallen behind the code.
+После этих правок известных расхождений между `PROJECT-MAP.md` и
+локальным кодом не осталось. Production не менялся; последний manual
+test-shop preview до остановки вернул HTTP 502, а последующий локальный
+plugin fix ещё не deployed. GitHub остаётся заблокирован и запрещён.
 
-4. **Assets wording is stale**
-   The map says `assets/photos` “will appear in TC.1”; the directory already
-   exists and `STATUS.md` reports TC.1 implemented locally.
-
-5. **Vercel cleanup remains outstanding**
-   The map correctly marks Vercel stale, and the checkout still contains
-   `apps/web/vercel.json`. This is consistent with open bug B2, not a silent
-   implementation discrepancy.
-
-6. **Netlify docs-only skip remains outstanding**
-   The current `netlify.toml` has no documented `ignore` command. This is
-   consistent with open bug B1.
-
-7. **Railway authorization wording is ambiguous**
-   `PROJECT-MAP.md` says Codex is authorized to create Railway resources,
-   while `CLAUDE.md` says creation/funding of the account and billing plan is
-   a principal action. `STATUS.md` and `NEXT_TASK.md` resolve the current
-   operational state: no resource exists and the principal must select a plan.
-   No Railway action should proceed until that owner action is complete.
-
-8. **Current-task sources conflict by age**
-   `PROJECT-MAP.md` calls `NEXT_TASK.md` the sole source of current work, and
-   `NEXT_TASK.md` still selects T2.3. The owner's newer direct instruction
-   explicitly selects B1–B14 after this review. The direct owner instruction
-   is therefore the current task authority; the stale `NEXT_TASK.md` should
-   be updated when backlog implementation begins.
-
-## Files touched
+## Файлы
 
 - `AGENTS.md`
 - `CLAUDE.md`
+- `NEXT_TASK.md`
 - `docs/PROJECT-MAP.md`
 - `docs/BUGFIX-BACKLOG.md`
 - `docs/KBEAUTY-SOURCING.md`
 - `docs/NATALYA-QUESTIONNAIRE.md`
 - `docs/reports/DOCS-REVIEW.md`
-- local `.git/config` author fields only
+- `docs/reports/PROJECT-STORAGE.md`
+- `.gitignore`
+- `scripts/Enter-ProjectStorage.ps1`
+- локальная `.git/config` (только author name/email)
 
-Pre-existing modified and untracked working-tree files were not altered as
-part of this review.
+## Решения / допущения
 
-## Open questions / blockers
+- Исторические commit-объекты не переписываются.
+- Отчёты различают локальную проверку и live-доказательства.
+- Неизвестные business/legal/runtime значения остаются fail-closed.
 
-- GitHub access remains owner-blocked. No GitHub action may be attempted until
-  the owner explicitly confirms the account is restored.
-- Before Railway provisioning, the principal must select/activate the
-  dedicated Natalya Milner plan.
-- The `C:` versus `D:` root statement needs an owner-approved documentation
-  correction because it is part of the project boundary.
+## Отклонения от спецификации
+
+Нет.
+
+## Открытые вопросы / блокеры
+
+- Любое GitHub-действие ждёт явного сообщения владельца, что аккаунт
+  разблокирован.
+- Внешние половины B1/B2/B3/B4 требуют доступов или решений владельца.
