@@ -1,6 +1,7 @@
 # Project status
 
-Last verified: 2026-07-19 (Asia/Jerusalem)
+Last full system verification: 2026-07-19 (Asia/Jerusalem)
+Local repository/document audit: 2026-08-23 (Asia/Jerusalem)
 
 ## Current outcome
 
@@ -74,6 +75,19 @@ Project-specific caches, temporary files, and optional CLI toolchains are now
 contained in ignored `D:\Natalya Milner\.local`. The protected shared Netlify
 configuration remaining on `C:` is not project data and was intentionally not
 modified.
+
+## Documentation recovery audit — 2026-08-23
+
+- `docs/KBEAUTY-SOURCING.md` and `docs/NATALYA-QUESTIONNAIRE.md` are already
+  present on the current local branch, introduced by `e9880dd`; no duplicates
+  were created.
+- The two files are absent from the local `main` ref. The named source archive
+  `C:\Users\USER\Downloads\Natalya-Milner-main.zip` was not present during
+  this audit, so it could not be inspected or used for restoration.
+- No GitHub action was attempted. Transfer to `main` remains blocked pending
+  explicit owner confirmation that GitHub activity is permitted.
+- See `docs/reports/ARCHIVE-RECOVERY-2026-08-23.md` for the bounded audit
+  evidence. This does not refresh the 2026-07-19 live deployment evidence.
 
 ## Stage 2
 
