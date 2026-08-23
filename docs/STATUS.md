@@ -23,8 +23,17 @@ validation succeeds. See `docs/reports/GIT-MIGRATION-2026-08-23.md`.
 Transfer audit: the empty target should receive the active local `HEAD` as
 new `main` and as `codex/stage3-conversion-foundation`, not all 34 local
 branch names. Twenty-one non-merged legacy branches, fourteen unreachable
-commits, and unrelated untracked NOMA assets (`color.pdf`, `output/`, `tmp/`)
-remain local and are excluded pending a separate owner decision.
+commits remain local pending a separate owner decision. Untracked NOMA
+concept assets (`color.pdf`, `output/`, `tmp/`) are confirmed project
+materials; they remain local until they are deliberately organized and staged,
+not because they are unrelated.
+
+NOMA's reviewed August 2026 packaging concept defines four proposed SKU
+directions: Cleansing Balm, Hydrating Essence, Glow Serum and Hydration
+Perfecting Cream. It is a pre-production design hypothesis, not a sale-ready
+catalog: formulation/INCI, manufacturer, MOQ, packaging compatibility,
+claims, Hebrew/RTL labels, notifications, price and real product photography
+all remain owner/production decisions.
 
 ## Current outcome
 

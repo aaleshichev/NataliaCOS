@@ -30,8 +30,11 @@ Date: 2026-08-23
 - Current reachable refs had no matches for common private-key, GitHub-token,
   AWS-key or live Stripe-key markers. This is a narrow marker scan, not a
   substitute for a formal security audit.
-- Exclude untracked `color.pdf`, `output/` and `tmp/`. Their contents are
-  generated NOMA packaging/PDF assets unrelated to Natalya Milner.
+- The owner confirmed that untracked `color.pdf`, `output/` and `tmp/` are
+  Natalya Milner materials for the NOMA Skin Longevity concept. They are not
+  part of the minimal code transfer only because they are currently untracked
+  and need an intentional project location and approval state before staging;
+  they must not be deleted or treated as unrelated.
 
 ## Files touched
 
