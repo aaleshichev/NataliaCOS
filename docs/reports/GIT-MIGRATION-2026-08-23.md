@@ -12,6 +12,26 @@ Date: 2026-08-23
   required by the owner-authorized migration exception.
 - Preserved `topbnia-prog/Natalya-Milner` as historical provenance only. It
   will not be contacted while blocked.
+- Performed a read-only transfer audit before publishing any local history.
+  The target repository is empty; the current branch contains local `main`
+  and the full active Stage 2/3 implementation.
+
+## Transfer audit
+
+- Recommended transfer set: current `HEAD` (`codex/stage3-conversion-foundation`)
+  to the new `main`, plus the same named working branch for traceability.
+  This preserves every commit reachable from the active implementation while
+  avoiding publication of obsolete branch names.
+- Do not transfer the 21 non-merged historical branches without a separate
+  review. They contain 1–10 commits each that are not reachable from the
+  active branch; they remain preserved locally.
+- Do not transfer the 14 unreachable commits or run `git gc`/pruning. They
+  remain recoverable in the local object database pending a separate decision.
+- Current reachable refs had no matches for common private-key, GitHub-token,
+  AWS-key or live Stripe-key markers. This is a narrow marker scan, not a
+  substitute for a formal security audit.
+- Exclude untracked `color.pdf`, `output/` and `tmp/`. Their contents are
+  generated NOMA packaging/PDF assets unrelated to Natalya Milner.
 
 ## Files touched
 
@@ -24,8 +44,8 @@ Date: 2026-08-23
 
 - The supplied URL is an owner-created, owner-controlled destination, as
   required by `AGENTS.md`.
-- The transfer will use one validation and, only after it succeeds, one
-  human-paced push of the existing local Git history.
+- The transfer must use explicit owner approval of the recommended two-ref
+  payload; it must not use `push --all`.
 
 ## Deviations from the spec in docs/TASKS.md or docs/ARCHITECTURE.md
 
@@ -33,4 +53,5 @@ Date: 2026-08-23
 
 ## Open questions / blockers
 
-- Destination reachability and write authorization have not yet been checked.
+- Destination reachability was checked once and the repository was empty.
+- Owner approval is still required for the reduced two-ref payload.

@@ -20,6 +20,12 @@ record it as canonical before any network action. The historical
 The next action is one target validation, followed by one history push only if
 validation succeeds. See `docs/reports/GIT-MIGRATION-2026-08-23.md`.
 
+Transfer audit: the empty target should receive the active local `HEAD` as
+new `main` and as `codex/stage3-conversion-foundation`, not all 34 local
+branch names. Twenty-one non-merged legacy branches, fourteen unreachable
+commits, and unrelated untracked NOMA assets (`color.pdf`, `output/`, `tmp/`)
+remain local and are excluded pending a separate owner decision.
+
 ## Current outcome
 
 `codex/stage3-conversion-foundation` is locally stable after the Stage 2/3
