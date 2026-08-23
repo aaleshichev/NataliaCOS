@@ -20,7 +20,9 @@
 аккаунтах и юридике — принципал (брат Натальи). Разработку ведёт Codex,
 ревью и координацию — Claude.
 
-- **Репозиторий (единственный)**: `topbnia-prog/Natalya-Milner`
+- **Репозиторий (единственный)**: `aaleshichev/NataliaCOS`
+  (`https://github.com/aaleshichev/NataliaCOS.git`; migration from the blocked
+  historical `topbnia-prog/Natalya-Milner` is being prepared locally)
 - **Живой сайт**: https://natalya-milner.netlify.app (`/he`, `/ru`)
 - **Правила поведения агентов**: `AGENTS.md` (корень) — читать первым,
   особенно раздел GitHub Conduct.
@@ -130,7 +132,7 @@ netlify.toml                 деплой витрины на Netlify (base=apps
 | Сервис | Статус | Что дальше |
 |---|---|---|
 | Netlify | ✅ Выделенный site ID `9c89b30b-c062-4176-84dd-9f6f2673e5c2` переименован в `natalya-milner`; безопасные env настроены; TEST deploy `6a5cd67c13e70a88cebf2541` прошёл 42/42 route smoke, 20/20 visual QA и 4/4 Lighthouse median gates | Владелец проверяет `https://test-shop--natalya-milner.netlify.app`; production promotion — отдельное решение |
-| GitHub | ⛔ Аккаунт владельца сейчас заблокирован | Никаких push/fetch/API/PR/issues до явного подтверждения владельца; всегда соблюдать AGENTS.md §GitHub Conduct |
+| GitHub | ⏳ Owner-authorized target `aaleshichev/NataliaCOS` is pending one validation and history transfer; historical `topbnia-prog` account remains blocked | Validate and push once under `AGENTS.md` single-target migration exception; stop immediately on any abuse/rate-limit response |
 | Railway (Medusa+Postgres) | ⏸ Проект не создан; создание авторизовано, но trial истёк | Владелец выбирает/активирует план; только после подтверждения продолжить по NEXT_TASK и `commerce/RAILWAY.md` |
 | Sanity Cloud | ✅ Выделенный project `bvbkguk9`, private dataset `production`, Studio `https://natalya-milner.sanity.studio` | Viewer-token для Netlify остаётся fail-closed до отдельного разрешения на передачу секрета |
 | Google Calendar | ❌ Кредов нет (принципал) | Модуль работает на mock |

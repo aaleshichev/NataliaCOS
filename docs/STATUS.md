@@ -11,6 +11,15 @@ has been supplied and no network or GitHub action was taken. Until that URL is
 provided, the existing GitHub remote remains documented only and all work
 continues locally. See `docs/reports/GIT-HOSTING-POLICY-2026-08-23.md`.
 
+## Git migration — 2026-08-23
+
+The owner explicitly selected `https://github.com/aaleshichev/NataliaCOS.git`
+as the single replacement repository. `AGENTS.md` and `PROJECT-MAP.md` now
+record it as canonical before any network action. The historical
+`topbnia-prog/Natalya-Milner` remote remains blocked and will not be contacted.
+The next action is one target validation, followed by one history push only if
+validation succeeds. See `docs/reports/GIT-MIGRATION-2026-08-23.md`.
+
 ## Current outcome
 
 `codex/stage3-conversion-foundation` is locally stable after the Stage 2/3
