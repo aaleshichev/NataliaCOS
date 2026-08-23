@@ -37,6 +37,12 @@
 > plan confirmation and B3 acceptance → owner decision on TEST-to-production
 > promotion, followed by fresh production smoke. Remaining T2.x resumes only
 > under this sequencing or a newer direct owner instruction.
+>
+> **Migration checkpoint 2026-08-23:** the owner-authorized target
+> `aaleshichev/NataliaCOS` returned GitHub HTTP 403 `Your account is
+> suspended` during the single permitted push attempt. No refs were
+> transferred. Do not retry or perform any GitHub action until the owner
+> resolves the account state; continue only with local work and documentation.
 > All project-specific caches/tooling on this machine are contained in ignored
 > `D:\Natalya Milner\.local`; the protected shared Netlify config on `C:` is
 > non-project state and must remain untouched.

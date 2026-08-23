@@ -1,6 +1,6 @@
 # GIT-MIGRATION-2026-08-23 — move to owner-selected repository
 
-Status: partial
+Status: blocked
 Date: 2026-08-23
 
 ## What was done
@@ -12,6 +12,9 @@ Date: 2026-08-23
   required by the owner-authorized migration exception.
 - Preserved `topbnia-prog/Natalya-Milner` as historical provenance only. It
   will not be contacted while blocked.
+- Updated the local `origin` to the owner-selected target and made one
+  owner-authorized two-ref push attempt. GitHub returned HTTP 403 with
+  `Your account is suspended`; no refs were transferred and no retry was made.
 - Performed a read-only transfer audit before publishing any local history.
   The target repository is empty; the current branch contains local `main`
   and the full active Stage 2/3 implementation.
@@ -57,4 +60,5 @@ Date: 2026-08-23
 ## Open questions / blockers
 
 - Destination reachability was checked once and the repository was empty.
-- Owner approval is still required for the reduced two-ref payload.
+- The destination GitHub account is suspended. GitHub must resolve that owner
+  account before any transfer can continue; do not retry the push.

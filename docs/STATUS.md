@@ -17,8 +17,12 @@ The owner explicitly selected `https://github.com/aaleshichev/NataliaCOS.git`
 as the single replacement repository. `AGENTS.md` and `PROJECT-MAP.md` now
 record it as canonical before any network action. The historical
 `topbnia-prog/Natalya-Milner` remote remains blocked and will not be contacted.
-The next action is one target validation, followed by one history push only if
-validation succeeds. See `docs/reports/GIT-MIGRATION-2026-08-23.md`.
+One owner-authorized push attempt of only `HEAD` to `main` and
+`codex/stage3-conversion-foundation` returned GitHub HTTP 403,
+`Your account is suspended`. No refs were transferred and no retry will be
+made. The local `origin` now points to the selected target; all GitHub activity
+is blocked pending owner account resolution. See
+`docs/reports/GIT-MIGRATION-2026-08-23.md`.
 
 Transfer audit: the empty target should receive the active local `HEAD` as
 new `main` and as `codex/stage3-conversion-foundation`, not all 34 local
