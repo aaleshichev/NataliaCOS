@@ -86,6 +86,9 @@ modified.
   this audit, so it could not be inspected or used for restoration.
 - No GitHub action was attempted. Transfer to `main` remains blocked pending
   explicit owner confirmation that GitHub activity is permitted.
+- Commit `e0d3be6` changes documentation only. The exact B1 Netlify
+  `build.ignore` predicate returns `skip` for its local diff; its real
+  deployment result remains pending explicit permission for GitHub activity.
 - See `docs/reports/ARCHIVE-RECOVERY-2026-08-23.md` for the bounded audit
   evidence. This does not refresh the 2026-07-19 live deployment evidence.
 

@@ -20,17 +20,23 @@
 > 4. Stage 2 feature work (T2.x, TC.x not yet done) resumes after P1/P2,
 >    unless the owner says otherwise.
 >
-> **Local checkpoint after the 2026-07-19 architecture review:**
-> `STAGE2-3-STATUS.md` is current; the branch passes local web, Sanity and
-> Medusa verification. B1/B2 local halves and B5–B11 local work are done.
-> B1/B2/B3/B4 and fresh B9 evidence still have external owner/deploy
-> blockers. Do not touch GitHub to resolve them. The next external sequence is
-> owner confirmation → B1/B2/B4 live cleanup → B3 Railway acceptance → fresh
-> smoke; remaining T2.x resumes only under this sequencing or a newer direct
-> owner instruction.
-> The latest manual test-shop preview before the stop returned HTTP 502. The
-> plugin fix was made locally afterward and has not been deployed; production
-> was not changed.
+> **Local checkpoint after the 2026-08-23 documentation audit:**
+> `STAGE2-3-STATUS.md` remains the last full Stage 2/3 verification; the
+> branch is locally clean and passes the recorded web, Sanity and Medusa
+> verification. B2 and B4 are complete. B5–B8, B10 and B11 are complete
+> locally; B9 is accepted on the isolated TEST deploy (production is
+> deliberately still stale). B1 is implemented and has a prepared docs-only
+> local commit `e0d3be6` whose local Netlify predicate correctly returns
+> `skip`; it still needs one real Netlify event after GitHub activity is
+> explicitly permitted. B3 remains blocked on the dedicated Railway
+> plan/project/Postgres.
+>
+> Do not touch GitHub until the owner explicitly confirms it is unblocked. The
+> next external sequence is: owner GitHub confirmation → deliver the prepared
+> docs-only commit and record its Netlify skip result (B1) → owner Railway
+> plan confirmation and B3 acceptance → owner decision on TEST-to-production
+> promotion, followed by fresh production smoke. Remaining T2.x resumes only
+> under this sequencing or a newer direct owner instruction.
 > All project-specific caches/tooling on this machine are contained in ignored
 > `D:\Natalya Milner\.local`; the protected shared Netlify config on `C:` is
 > non-project state and must remain untouched.
