@@ -3,6 +3,14 @@
 Last full system verification: 2026-07-19 (Asia/Jerusalem)
 Local repository/document audit: 2026-08-23 (Asia/Jerusalem)
 
+## Git hosting policy — 2026-08-23
+
+At the owner's explicit request, `AGENTS.md` now permits a future migration
+to one owner-created, explicitly named replacement repository. No target URL
+has been supplied and no network or GitHub action was taken. Until that URL is
+provided, the existing GitHub remote remains documented only and all work
+continues locally. See `docs/reports/GIT-HOSTING-POLICY-2026-08-23.md`.
+
 ## Current outcome
 
 `codex/stage3-conversion-foundation` is locally stable after the Stage 2/3
