@@ -51,6 +51,17 @@ preferences — they are absolute.
    wording, secondary rate limit), STOP all GitHub activity, record it
    in the session report, and wait for the owner — do not retry.
 
+### Owner-authorized credential-verification exception — 23 August 2026
+
+After clearing the local GitHub credential, the owner explicitly authorizes
+exactly one read-only credential verification against the canonical target:
+`git ls-remote --heads origin`. It may prompt Git Credential Manager for the
+owner-controlled `aaleshichev` account, but it must not push, fetch history,
+create any GitHub resource, or contact the historical `topbnia-prog` remote.
+Record the result. If it returns 403 or abuse/rate-limit language again, stop
+all GitHub activity immediately and require a new explicit owner exception
+before any further network action.
+
 ### Owner-authorized single-target migration exception
 
 The owner has explicitly authorized a single migration away from the blocked

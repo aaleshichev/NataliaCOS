@@ -22,9 +22,12 @@ One owner-authorized push attempt of only `HEAD` to `main` and
 `Your account is suspended`. No refs were transferred and no retry will be
 made. After owner browser sign-in, a second authorized push returned the same
 403 response; browser authentication does not remove the server-side account
-suspension. The local `origin` now points to the selected target; all GitHub
-activity is blocked pending owner account resolution. See
-`docs/reports/GIT-MIGRATION-2026-08-23.md`.
+suspension. After the owner cleared the local GitHub credential and explicitly
+authorized one credential check, `git ls-remote --heads origin` completed with
+exit code 0 and no output: the canonical target is reachable and currently has
+no branches. No refs have been transferred. The local `origin` points only to
+the selected target. See `docs/reports/GIT-MIGRATION-2026-08-23.md` and
+`docs/reports/GIT-CREDENTIAL-VERIFICATION-2026-08-23.md`.
 
 Transfer audit: the empty target should receive the active local `HEAD` as
 new `main` and as `codex/stage3-conversion-foundation`, not all 34 local
@@ -54,7 +57,9 @@ This is not a production release. Production Netlify still serves the older
 Stage 1 application. The current TEST build is live only at
 `https://test-shop--natalya-milner.netlify.app` and cannot accept real
 payments. No GitHub API, fetch, push, PR or issue action was performed because
-the owner's account is still treated as suspended.
+the owner had not yet cleared the terminal's cached GitHub credential. The
+subsequent owner-authorized read-only credential check succeeded; no GitHub
+write has followed it.
 
 ## Local verification
 
@@ -93,7 +98,7 @@ resolves both Next and Tailwind to 8.5.19.
 | Last published app SHA | `a9fdc259d2ab4f5aba85bcc1091db63cc50ee9df` |
 | Production content | Stage 1; current branch is not deployed to production |
 | Current local branch | `codex/stage3-conversion-foundation` |
-| GitHub delivery | blocked until explicit owner confirmation |
+| GitHub delivery | target access verified; no refs transferred yet |
 | TEST preview URL | `https://test-shop--natalya-milner.netlify.app` |
 | Immutable TEST URL | `https://6a5cd67c13e70a88cebf2541--natalya-milner.netlify.app` |
 | TEST deploy / source | `6a5cd67c13e70a88cebf2541` / `cb9d76a1001458c1a9d5c31a4eb0eeee2c211086` |
