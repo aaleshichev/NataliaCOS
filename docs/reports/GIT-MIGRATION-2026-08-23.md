@@ -15,6 +15,10 @@ Date: 2026-08-23
 - Updated the local `origin` to the owner-selected target and made one
   owner-authorized two-ref push attempt. GitHub returned HTTP 403 with
   `Your account is suspended`; no refs were transferred and no retry was made.
+- After the owner completed a browser sign-in, a second owner-authorized
+  two-ref push attempt on the same day returned the identical HTTP 403
+  suspension response. Browser sign-in did not clear the server-side account
+  block. No refs were transferred; all future GitHub activity is stopped.
 - Performed a read-only transfer audit before publishing any local history.
   The target repository is empty; the current branch contains local `main`
   and the full active Stage 2/3 implementation.
@@ -61,4 +65,5 @@ Date: 2026-08-23
 
 - Destination reachability was checked once and the repository was empty.
 - The destination GitHub account is suspended. GitHub must resolve that owner
-  account before any transfer can continue; do not retry the push.
+  account before any transfer can continue. Two attempted transfers returned
+  the identical suspension response; do not retry the push.

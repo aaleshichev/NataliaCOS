@@ -43,6 +43,9 @@
 > suspended` during the single permitted push attempt. No refs were
 > transferred. Do not retry or perform any GitHub action until the owner
 > resolves the account state; continue only with local work and documentation.
+> A browser sign-in and second owner-authorized transfer attempt returned the
+> identical suspension response, so the block is server-side rather than a
+> missing browser login.
 > All project-specific caches/tooling on this machine are contained in ignored
 > `D:\Natalya Milner\.local`; the protected shared Netlify config on `C:` is
 > non-project state and must remain untouched.

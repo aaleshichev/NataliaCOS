@@ -20,8 +20,10 @@ record it as canonical before any network action. The historical
 One owner-authorized push attempt of only `HEAD` to `main` and
 `codex/stage3-conversion-foundation` returned GitHub HTTP 403,
 `Your account is suspended`. No refs were transferred and no retry will be
-made. The local `origin` now points to the selected target; all GitHub activity
-is blocked pending owner account resolution. See
+made. After owner browser sign-in, a second authorized push returned the same
+403 response; browser authentication does not remove the server-side account
+suspension. The local `origin` now points to the selected target; all GitHub
+activity is blocked pending owner account resolution. See
 `docs/reports/GIT-MIGRATION-2026-08-23.md`.
 
 Transfer audit: the empty target should receive the active local `HEAD` as
